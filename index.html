@@ -114,6 +114,8 @@ main{padding:18px 0 40px}
 .row .nm{flex:1;cursor:pointer;padding:4px 0;font-weight:600}
 .row .nm small{display:block;color:var(--mute);font-size:13px;font-weight:400;line-height:1.45}
 .row .nm small.ok{color:var(--green)}.row .nm small.bad{color:var(--bad)}
+.tg{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:0 7px;margin-inline-start:4px;border:1px solid}
+.tg.new{color:var(--green);border-color:var(--green)}.tg.rep{color:#a8761c;border-color:#a8761c}.tg.mix{color:var(--mute);border-color:var(--mute)}
 .chk{flex:none;width:30px;height:30px;min-height:30px;padding:0;background:var(--paper);border:1.5px solid var(--mute);border-radius:6px;color:transparent;font-size:17px;line-height:1}
 .chk.on{background:var(--green);border-color:var(--green);color:var(--on)}
 .go{flex:none;min-height:38px;padding:0 12px;font-size:14px;background:transparent;color:var(--green);border-color:var(--rule)}
@@ -197,7 +199,7 @@ th{font-weight:700;background:var(--soft)}
 <fieldset><legend>الشعر</legend>
 <label class="lbl">القصيدة<select id="f-poem"></select></label>
 <input id="f-poem-new" type="text" placeholder="اسم القصيدة الجديدة" aria-label="اسم القصيدة الجديدة" style="display:none">
-<label class="lbl">عدد الأبيات<input id="f-verses" type="number" inputmode="numeric" min="1"></label>
+<div class="two"><label class="lbl">من بيت<input id="f-pfrom" type="number" inputmode="numeric" min="1"></label><label class="lbl">إلى بيت<input id="f-pto" type="number" inputmode="numeric" min="1"></label></div>
 </fieldset>
 <label class="lbl" style="margin-top:12px">ملاحظات<textarea id="f-notes" rows="2"></textarea></label>
 <div class="acts"><button id="f-save">حفظ</button><button class="lite" id="f-cancel">إلغاء</button></div>
@@ -274,7 +276,7 @@ const summ=r=>{
   if(!r.present)return"غائب";
   const p=[];
   if(r.surah)p.push("سورة "+r.surah+(r.from?" من "+r.from+(r.to?" إلى "+r.to:""):""));
-  if(r.poem)p.push("قصيدة "+r.poem+(r.verses?"، "+r.verses+" بيتا":""));
+  if(r.poem)p.push(r.poem+(r.pfrom?" من بيت "+r.pfrom+(r.pto&&r.pto!==r.pfrom?" إلى "+r.pto:""):(r.verses?"، "+r.verses+" بيتا":"")));
   return(p.join("، ")||"حاضر")+(r.sheikhName?"، عند "+r.sheikhName:"");
 };
 
@@ -282,7 +284,7 @@ function render(){
   if(!S.ready)return;
   const a=document.activeElement;
   if(a&&$("#view").contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){pending=true;return}
-  pending=false;clearIdx();
+  pending=false;clearIdx();PROG=null;
   const v=view();
   document.querySelectorAll("nav a").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
   $("#view").innerHTML={today:vToday,students:vStudents,sheikhs:vSheikhs,reports:vReports}[v]();
@@ -328,7 +330,7 @@ function vToday(){
     else if(!a.absent&&names.length>1)h+=`<div class="gtools"><span class="note">حضر اليوم:</span><div class="pills" role="group" aria-label="من حضر">${names.map(n=>`<button data-a="who" data-sh="${esc(s.id)}" data-n="${esc(n)}" class="${(a.who||s.name)===n?"on":""}" aria-pressed="${(a.who||s.name)===n}">${esc(n)}</button>`).join("")}</div></div>`;
     h+=list.length?list.map(st=>{const r=S.records[rid(cur.date,st.id)];const on=r&&r.present;const auto=!r&&passed(cur.date)&&recs.length>0&&joined(st,cur.date);const sm=summ(r)||(auto?"غائب، لم يُسجَّل حضوره":"");
       return`<div class="row"><button class="chk${on?" on":""}" data-a="tog" data-s="${esc(st.id)}" aria-pressed="${on?"true":"false"}" aria-label="حضور ${esc(st.name)}">✓</button>
-      <div class="nm" data-a="open" data-s="${esc(st.id)}">${esc(st.name)}${sm?`<small class="${on?"ok":(r&&!r.present)||auto?"bad":""}">${esc(sm)}</small>`:""}</div>
+      <div class="nm" data-a="open" data-s="${esc(st.id)}">${esc(st.name)}${sm?`<small class="${on?"ok":(r&&!r.present)||auto?"bad":""}">${esc(sm)}${on&&tagOf(r)?` <span class="tg ${tagOf(r)}">${TAG[tagOf(r)]}</span>`:""}</small>`:""}</div>
       <button class="go" data-a="open" data-s="${esc(st.id)}">تسميع</button></div>`}).join(""):`<div class="none">لا طلاب في هذا الدور.</div>`;
     h+=`</section>`;
   });
@@ -439,7 +441,7 @@ function openSheet(sid){
   $("#f-sh").innerHTML=o;
   $("#f-surah").value=r.surah||"";$("#f-surah").dispatchEvent(new Event("change"));
   $("#f-from").value=r.from||"";$("#f-to").value=r.to||"";
-  fillPoems(r.poem||"");$("#f-verses").value=r.verses||"";$("#f-notes").value=r.notes||"";
+  fillPoems(r.poem||"");$("#f-pfrom").value=r.pfrom||"";$("#f-pto").value=r.pto||(r.pfrom?"":(r.verses||""));$("#f-notes").value=r.notes||"";
   $("#ov").classList.add("on");$("#sheet").scrollTop=0;$("#f-yes").focus({preventScroll:true});
 }
 const closeSheet=()=>{$("#ov").classList.remove("on");sheetSid=""};
@@ -450,11 +452,12 @@ $("#f-save").onclick=()=>{
   const num=k=>{const v=parseInt($(k).value,10);return v>0?v:null};
   const from=num("#f-from"),to=num("#f-to"),i=SURAH.indexOf($("#f-surah").value);
   if(i>=0){const m=AYAT[i];if(from>m||to>m){toast("عدد آيات سورة "+SURAH[i]+" "+m);return}if(from&&to&&to<from){toast("آية النهاية قبل آية البداية");return}}
+  const pf=num("#f-pfrom"),pt=num("#f-pto");if(pf&&pt&&pt<pf){toast("بيت النهاية قبل بيت البداية");return}
   if($("#f-poem").value==="__new"&&!$("#f-poem-new").value.trim()){toast("اكتب اسم القصيدة الجديدة");$("#f-poem-new").focus();return}
   const v=$("#f-sh").value,cut=v.indexOf("|");
   const r=S.records[rid(cur.date,sheetSid)]||baseRec(sheetSid);
   saveRec({...r,type:cur.type,present:PRES,sheikhId:cut<0?"":v.slice(0,cut),sheikhName:cut<0?"":v.slice(cut+1),surah:$("#f-surah").value,from,to,
-    poem:pickPoem(),verses:num("#f-verses"),notes:$("#f-notes").value.trim()});
+    poem:pickPoem(),pfrom:pf,pto:pt,verses:pf&&pt?pt-pf+1:(pf||pt?1:null),notes:$("#f-notes").value.trim()});
   closeSheet();toast("حُفظ");
 };
 
@@ -470,6 +473,26 @@ function keepPlaces(change){
 /* ---------- التقارير ---------- */
 const joined=(st,d)=>!st.created||ymd(new Date(st.created))<=d;
 const passed=d=>d<today;
+/* جديد أم تكرار: يقارن كل تسميع بما سبق للطالب نفسه من السورة أو القصيدة نفسها */
+const TAG={new:"جديد",rep:"تكرار",mix:"جديد مع تكرار"};
+let PROG=null;
+function progress(){
+  if(PROG)return PROG;
+  const out={},seen={};
+  const list=Object.values(S.records).filter(r=>r.present&&(r.surah||r.poem)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
+  const one=(r,kind)=>{
+    const name=kind==="q"?r.surah:r.poem;if(!name)return null;
+    const a=kind==="q"?r.from:r.pfrom,b=kind==="q"?r.to:r.pto;
+    const key=r.studentId+"|"+kind+"|"+name,cov=seen[key]=seen[key]||{set:new Set(),any:false,max:0};
+    let res;
+    if(a){const lo=a,hi=b&&b>=a?b:a;let nw=0;for(let x=lo;x<=hi;x++){if(!cov.set.has(x)){nw++;cov.set.add(x)}}
+      const tot=hi-lo+1;res={tag:nw===0?"rep":nw===tot?"new":"mix",nw,tot};cov.max=Math.max(cov.max,hi)}
+    else res={tag:cov.any?"rep":"new",nw:0,tot:0};
+    cov.any=true;return res};
+  list.forEach(r=>{out[rid(r.date,r.studentId)]={q:one(r,"q"),p:one(r,"p")}});
+  return PROG=out;
+}
+const tagOf=r=>{const g=progress()[rid(r.date,r.studentId)];if(!g)return"";const t=[g.q,g.p].filter(Boolean).map(x=>x.tag);if(!t.length)return"";return t.includes("mix")||(t.includes("new")&&t.includes("rep"))?"mix":t[0]};
 function stats(){
   const inR=(d,t)=>d>=R.from&&d<=R.to&&(R.type==="الكل"||t===R.type);
   const real=Object.values(S.records).filter(r=>inR(r.date,r.type));
@@ -493,11 +516,17 @@ function stats(){
   const heldS=sessions.filter(x=>x.held);
   const stu=S.students.map(st=>{const ds=heldS.filter(x=>wdOf(x.date)===hq(st)&&joined(st,x.date)&&(passed(x.date)||S.records[rid(x.date,st.id)]));
     const p=ds.filter(x=>(S.records[rid(x.date,st.id)]||{}).present).length;return{id:st.id,name:st.name,h:hq(st),n:ds.length,p,a:ds.length-p}}).filter(x=>x.n).sort((a,b)=>b.a-a.a||a.name.localeCompare(b.name,"ar"));
-  return{recs,pres,sessions,sh,stu};
+  const pg=progress();
+  const prog=S.students.map(st=>{const rs=pres.filter(r=>r.studentId===st.id&&(r.surah||r.poem)).sort((a,b)=>a.date<b.date?-1:1);if(!rs.length)return null;
+    const o={id:st.id,name:st.name,h:hq(st),n:rs.length,nw:0,rep:0,mix:0,ay:0,vs:0,last:summ(rs[rs.length-1]).replace(/، عند .*$/,""),streak:0};
+    rs.forEach(r=>{const t=tagOf(r);if(t==="new")o.nw++;else if(t==="rep")o.rep++;else if(t==="mix")o.mix++;const g=pg[rid(r.date,r.studentId)]||{};if(g.q)o.ay+=g.q.nw;if(g.p)o.vs+=g.p.nw});
+    for(let i=rs.length-1;i>=0&&tagOf(rs[i])==="rep";i--)o.streak++;
+    return o}).filter(Boolean).sort((a,b)=>b.streak-a.streak||a.name.localeCompare(b.name,"ar"));
+  return{recs,pres,sessions,sh,stu,prog};
 }
 function vReports(){
   loadXlsx().catch(()=>{});
-  const{recs,pres,sessions,sh,stu}=stats();
+  const{recs,pres,sessions,sh,stu,prog}=stats();
   const held=sessions.filter(s=>s.held);
   const avg=held.length?Math.round(held.reduce((a,s)=>a+(s.exp?s.p/s.exp:0),0)/held.length*100):0;
   const log=recs.filter(r=>!R.student||r.studentId===R.student);
@@ -509,9 +538,12 @@ function vReports(){
   h+=sessions.length?`<table class="stack"><thead><tr><th>التاريخ</th><th>الحلقة</th><th>الحضور</th><th>الغائبون</th><th>غياب المشايخ</th></tr></thead><tbody>${sessions.map(s=>{const pc=s.exp?Math.min(100,Math.round(s.p/s.exp*100)):0;
     return`<tr><td>${esc(fmt(s.date))}</td><td>${esc(HN[wdOf(s.date)]||"")}</td><td>${s.cancelled?"لم يُعقد":s.held?`${s.p} من ${s.exp}<div class="meter"><i style="width:${pc}%"></i></div>`:""}</td><td>${s.a.length?`<b style="color:var(--bad)">${s.a.length}</b>: ${esc(s.a.join("، "))}`:""}</td><td>${esc(s.abs)}</td></tr>`}).join("")}</tbody></table>`:`<p class="empty">لا توجد دروس مسجلة في هذه الفترة.</p>`;
   h+=`<h2 class="sec">حضور الطلاب</h2>`+(stu.length?`<table class="num"><thead><tr><th>الطالب</th><th>حضر</th><th>غاب</th><th>النسبة</th></tr></thead><tbody>${stu.map(x=>`<tr><td>${esc(x.name)}<br><small class="note">${HN[x.h]}</small></td><td>${x.p}</td><td${x.a?' style="color:var(--bad);font-weight:700"':""}>${x.a}</td><td>${Math.round(x.p/x.n*100)}%</td></tr>`).join("")}</tbody></table>`:`<p class="empty">لا يوجد حضور مسجل.</p>`);
+  h+=`<h2 class="sec">جديد أم تكرار</h2><p class="note" style="margin-top:-4px">يُقارن كل تسميع بما سمّعه الطالب سابقا من السورة أو القصيدة نفسها: «جديد» إن لم يقرأه من قبل، و«تكرار» إن أعاد ما قرأه، و«جديد مع تكرار» إن جمع بينهما.</p>`;
+  {const alert=prog.filter(x=>x.streak>=3);if(alert.length)h+=`<div class="notice" style="border-color:var(--bad)">يكررون المقطع نفسه في آخر ثلاث مرات أو أكثر: <b>${alert.map(x=>esc(x.name)+" ("+x.streak+")").join("، ")}</b></div>`}
+  h+=prog.length?`<table class="num"><thead><tr><th>الطالب</th><th>جديد</th><th>تكرار</th><th>مختلط</th><th>آيات جديدة</th><th>أبيات جديدة</th></tr></thead><tbody>${prog.map(x=>`<tr><td>${esc(x.name)}<br><small class="note">آخر ما قرأ: ${esc(x.last)}</small>${x.streak>=2?`<br><small style="color:var(--bad)">كرّر آخر ${x.streak} مرات</small>`:""}</td><td>${x.nw}</td><td${x.rep>x.nw?' style="color:#a8761c;font-weight:700"':""}>${x.rep}</td><td>${x.mix}</td><td>${x.ay}</td><td>${x.vs}</td></tr>`).join("")}</tbody></table>`:`<p class="empty">لا يوجد تسميع في هذه الفترة.</p>`;
   h+=`<h2 class="sec">المشايخ</h2>`+(sh.length?`<table class="num"><thead><tr><th>الشيخ</th><th>قرأ عنده</th><th>قرآن</th><th>شعر</th><th>أبيات</th></tr></thead><tbody>${sh.map(s=>`<tr><td>${esc(s.name)}</td><td>${s.att}</td><td>${s.q}</td><td>${s.p}</td><td>${s.v}</td></tr>`).join("")}</tbody></table>`:`<p class="empty">لا يوجد تسميع مسجل.</p>`);
   h+=`<h2 class="sec">سجل كل طالب</h2><label class="lbl" style="max-width:320px;margin-bottom:8px">الطالب<select id="r-st"><option value="">كل الطلاب</option>${[...S.students].sort((a,b)=>a.name.localeCompare(b.name,"ar")).map(s=>`<option value="${esc(s.id)}"${s.id===R.student?" selected":""}>${esc(s.name)}</option>`).join("")}</select></label>`;
-  h+=log.length?`<table class="stack"><thead><tr><th>التاريخ</th><th>الطالب</th><th>الحضور وما قرأ</th><th>ملاحظات</th></tr></thead><tbody>${log.slice(0,300).map(r=>`<tr><td>${esc(fmt(r.date))}</td><td>${esc(r.studentName)}</td><td${r.present?"":' style="color:var(--bad)"'}>${esc(r.auto?"غائب (لم يُسجَّل حضوره)":summ(r))}</td><td>${esc(r.notes)}</td></tr>`).join("")}</tbody></table>${log.length>300?`<p class="note">يظهر أحدث 300 سجل، والتصدير يشمل الجميع.</p>`:""}`:`<p class="empty">لا يوجد شيء في هذه الفترة.</p>`;
+  h+=log.length?`<table class="stack"><thead><tr><th>التاريخ</th><th>الطالب</th><th>الحضور وما قرأ</th><th>ملاحظات</th></tr></thead><tbody>${log.slice(0,300).map(r=>`<tr><td>${esc(fmt(r.date))}</td><td>${esc(r.studentName)}</td><td${r.present?"":' style="color:var(--bad)"'}>${esc(r.auto?"غائب (لم يُسجَّل حضوره)":summ(r))}${r.present&&tagOf(r)?` <span class="tg ${tagOf(r)}">${TAG[tagOf(r)]}</span>`:""}</td><td>${esc(r.notes)}</td></tr>`).join("")}</tbody></table>${log.length>300?`<p class="note">يظهر أحدث 300 سجل، والتصدير يشمل الجميع.</p>`:""}`:`<p class="empty">لا يوجد شيء في هذه الفترة.</p>`;
   return h;
 }
 let xl=null;
@@ -519,12 +551,13 @@ function loadXlsx(){if(window.XLSX)return Promise.resolve();if(xl)return xl;xl=n
 async function exportXlsx(){
   try{
     await loadXlsx();
-    const{recs,sessions,sh,stu}=stats();
+    const{recs,sessions,sh,stu,prog}=stats();
     const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
     const add=(rows,name,w)=>{const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{"":"لا توجد بيانات"}]);ws["!cols"]=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,name)};
-    add(recs.map(r=>({"التاريخ":r.date,"اليوم":DAYS[parse(r.date).getDay()],"الحلقة":HN[wdOf(r.date)]||r.type,"الطالب":r.studentName,"الحضور":r.present?"حاضر":"غائب","عند الشيخ":r.sheikhName||"","السورة":r.surah||"","من آية":r.from||"","إلى آية":r.to||"","القصيدة":r.poem||"","عدد الأبيات":r.verses||"","ملاحظات":r.auto?"لم يُسجَّل حضوره":(r.notes||"")})),"السجل",[12,10,10,22,8,20,12,8,8,22,10,24]);
+    add(recs.map(r=>({"التاريخ":r.date,"اليوم":DAYS[parse(r.date).getDay()],"الحلقة":HN[wdOf(r.date)]||r.type,"الطالب":r.studentName,"الحضور":r.present?"حاضر":"غائب","عند الشيخ":r.sheikhName||"","السورة":r.surah||"","من آية":r.from||"","إلى آية":r.to||"","القصيدة":r.poem||"","من بيت":r.pfrom||"","إلى بيت":r.pto||"","جديد أم تكرار":r.present&&tagOf(r)?TAG[tagOf(r)]:"","ملاحظات":r.auto?"لم يُسجَّل حضوره":(r.notes||"")})),"السجل",[12,10,10,22,8,20,12,8,8,22,10,24]);
     add(sessions.map(s=>({"التاريخ":s.date,"اليوم":DAYS[parse(s.date).getDay()],"الحلقة":HN[wdOf(s.date)]||"","الحالة":s.cancelled?"لم يُعقد":s.held?"عُقد":"لم يُسجَّل فيه حضور","الحاضرون":s.held?s.p:"","عدد الطلاب":s.held?s.exp:"","الغائبون":s.a.join("، "),"غياب المشايخ":s.abs})),"الدروس",[12,10,12,10,10,10,40,40]);
     add(stu.map(x=>({"الطالب":x.name,"الحلقة":HN[x.h],"دروس محسوبة":x.n,"حضر":x.p,"غاب":x.a,"نسبة الحضور %":Math.round(x.p/x.n*100)})),"حضور الطلاب",[22,12,12,8,8,14]);
+    add(prog.map(x=>({"الطالب":x.name,"الحلقة":HN[x.h],"تسميعات":x.n,"جديد":x.nw,"تكرار":x.rep,"جديد مع تكرار":x.mix,"آيات جديدة":x.ay,"أبيات جديدة":x.vs,"تكرار متتال في آخر المرات":x.streak,"آخر ما قرأ":x.last})),"جديد أم تكرار",[22,12,9,8,8,12,10,10,14,40]);
     add(sh.map(s=>({"الشيخ":s.name,"قرأ عنده":s.att,"تسميع قرآن":s.q,"تسميع شعر":s.p,"مجموع الأبيات":s.v})),"المشايخ",[22,10,10,10,12]);
     const out=XLSX.write(wb,{bookType:"xlsx",type:"array"});
     const url=URL.createObjectURL(new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));

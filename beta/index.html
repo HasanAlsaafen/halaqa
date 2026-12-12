@@ -194,12 +194,13 @@ th{font-weight:700;background:var(--soft)}
 <div class="top"><h3 id="s-title"></h3><div id="s-sub"></div></div>
 <div class="body">
 <div class="att" role="group" aria-label="الحضور"><button type="button" id="f-yes">حاضر</button><button type="button" class="off" id="f-no">غائب</button></div>
-<label class="lbl" style="margin-top:12px">قرأ عند<select id="f-sh"></select></label>
 <fieldset><legend>القرآن</legend>
+<label class="lbl">قرأ القرآن عند<select id="f-sh"></select></label>
 <label class="lbl">السورة<select id="f-surah"></select></label>
 <div class="two"><label class="lbl">من آية<input id="f-from" type="number" inputmode="numeric" min="1"></label><label class="lbl">إلى آية<input id="f-to" type="number" inputmode="numeric" min="1"></label></div>
 </fieldset>
 <fieldset><legend>الشعر</legend>
+<label class="lbl">قرأ الشعر عند<select id="f-psh"></select></label>
 <label class="lbl">القصيدة<select id="f-poem"></select></label>
 <input id="f-poem-new" type="text" placeholder="اسم القصيدة الجديدة" aria-label="اسم القصيدة الجديدة" style="display:none">
 <div class="two"><label class="lbl">من بيت<input id="f-pfrom" type="number" inputmode="numeric" min="1"></label><label class="lbl">إلى بيت<input id="f-pto" type="number" inputmode="numeric" min="1"></label></div>
@@ -319,8 +320,11 @@ const clearIdx=()=>{for(const k in idxCache)delete idxCache[k]};
 const hq=st=>st.halaqa===3?3:5;
 /* لكل حلقة ترتيبها الخاص ومشاركوها */
 const ord=(s,wd)=>s["o"+wd]!=null?s["o"+wd]:(s.order||0);
-const SH=wd=>S.sheikhs.filter(s=>s["in"+wd]!==false).sort((a,b)=>ord(a,wd)-ord(b,wd));
-const SHall=wd=>[...S.sheikhs].sort((a,b)=>(a["in"+wd]===false)-(b["in"+wd]===false)||ord(a,wd)-ord(b,wd));
+const isP=s=>!!s&&s.kind==="p";
+const QSH=()=>S.sheikhs.filter(s=>!isP(s)),PSH=()=>S.sheikhs.filter(isP);
+const DEFAULT_PSH=["رائد الهنيني","فايز الشماس"];
+const SH=wd=>QSH().filter(s=>s["in"+wd]!==false).sort((a,b)=>ord(a,wd)-ord(b,wd));
+const SHall=wd=>QSH().sort((a,b)=>(a["in"+wd]===false)-(b["in"+wd]===false)||ord(a,wd)-ord(b,wd));
 const slotOf=(st,d)=>{const n=SH(hq(st)).length;return n?mod((st.offset||0)+idx(d,hq(st)),n):-1};
 const sheikhOf=(st,d)=>SH(hq(st))[slotOf(st,d)]||null;
 const nextLesson=(d,wd)=>{let x=addDays(d,1);for(let i=0;i<120;i++,x=addDays(x,1))if(isLesson(x,wd))return x;return""};
@@ -350,13 +354,15 @@ addEventListener("online",netUI);addEventListener("offline",netUI);
 const w=p=>{PEND++;netUI();return Promise.resolve(p).catch(e=>toast("لم يُحفظ: "+((e&&e.message)||"خطأ في الاتصال"))).finally(()=>{PEND=Math.max(0,PEND-1);netUI()})};
 const fail=t=>{const m=$("#msg");m.textContent=t;m.style.display="block";$("#view").innerHTML=""};
 const view=()=>{const h=location.hash.slice(1);if(ROLE&&ROLE.t==="sheikh")return"mine";return["today","students","sheikhs","reports"].includes(h)?h:"today"};
-const summ=r=>{
+const summ=(r,bare)=>{
   if(!r)return"";
   if(!r.present)return"غائب";
   const p=[];
   if(r.surah)p.push("سورة "+r.surah+(r.from?" من "+r.from+(r.to?" إلى "+r.to:""):""));
   if(r.poem)p.push(r.poem+(r.pfrom?" من بيت "+r.pfrom+(r.pto&&r.pto!==r.pfrom?" إلى "+r.pto:""):(r.verses?"، "+r.verses+" بيتا":"")));
-  return(p.join("، ")||"حاضر")+(r.sheikhName?"، عند "+r.sheikhName:"");
+  if(bare)return p.join("، ")||"حاضر";
+  const ps=r.poem&&r.psheikhName;
+  return(p.join("، ")||"حاضر")+(r.sheikhName&&(r.surah||!r.poem||!ps)?(ps?"، القرآن عند ":"، عند ")+r.sheikhName:"")+(ps?"، والشعر عند "+r.psheikhName:"");
 };
 
 function render(){
@@ -480,13 +486,18 @@ function vSheikhs(){
   let h=`<h2 class="sec" style="margin-top:0">ترتيب المشايخ</h2><p class="note" style="margin-top:-4px">لكل حلقة ترتيبها الخاص. يتقدم الطالب إلى الشيخ التالي مع كل درس من حلقته، وبعد الأخير يعود إلى الأول.</p>
   <div class="seg" role="group" aria-label="ترتيب أي حلقة" style="margin-bottom:12px">${[3,5].map(d=>`<button data-a="shh" data-h="${d}" class="${d===wd?"on":""}" aria-pressed="${d===wd}">ترتيب ${HN[d]}</button>`).join("")}</div>`;
   const L=SH(wd);
-  h+=S.sheikhs.length?SHall(wd).map(s=>{const i=L.findIndex(x=>x.id===s.id),inn=i>=0,k="sh:"+s.id,c=inn?S.students.filter(st=>hq(st)===wd&&slotOf(st,refDate(wd))===i).length:0;
+  h+=QSH().length?SHall(wd).map(s=>{const i=L.findIndex(x=>x.id===s.id),inn=i>=0,k="sh:"+s.id,c=inn?S.students.filter(st=>hq(st)===wd&&slotOf(st,refDate(wd))===i).length:0;
     return`<div class="sh"${inn?"":' style="opacity:.6"'}><span class="oct"${inn?"":' style="background:var(--mute)"'}>${inn?i+1:"·"}</span>
     <div class="t"><input value="${esc(s.name)}" data-a="rensh" data-s="${esc(s.id)}" aria-label="اسم الشيخ"><input value="${esc(s.alt||"")}" data-a="altsh" data-s="${esc(s.id)}" placeholder="شيخ بديل في نفس الدور (اختياري)" aria-label="الشيخ البديل">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><label class="n" style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-a="part" data-s="${esc(s.id)}"${inn?" checked":""} style="width:20px;min-height:20px"> يشارك في ${HN[wd]}${inn?" ("+cnt(c)+")":""}</label><span>${s.pin?`<button class="txt" data-a="pinreset" data-s="${esc(s.id)}" style="font-size:14px">إلغاء رمز الدخول</button>`:`<span class="n">لم يدخل بعد</span>`} <button class="${confirmKey===k?"warn":"txt"}" data-a="delsh" data-s="${esc(s.id)}" style="${confirmKey===k?"min-height:36px":"color:var(--bad);font-size:14px"}">${confirmKey===k?"تأكيد الحذف":"حذف"}</button></span></div></div>
     ${inn?`<div class="mv"><button class="lite" data-a="up" data-s="${esc(s.id)}" aria-label="تقديم"${i?"":" disabled"}>▲</button><button class="lite" data-a="down" data-s="${esc(s.id)}" aria-label="تأخير"${i<L.length-1?"":" disabled"}>▼</button></div>`:""}</div>`}).join(""):`<div class="card"><p style="margin-top:0">السجل جديد. أضف المشايخ يدويا، أو استورد ترتيب الحلقة المعتمد:</p><p class="note">${DEFAULT_SH.map((x,i)=>(i+1)+". "+x.name+(x.alt?" أو "+x.alt:"")).join("، ")}</p><button data-a="importsh" style="width:100%">استيراد هذا الترتيب</button></div>`;
-  h+=`<div class="card" style="margin-top:14px"><label class="f">شيخ جديد<input id="n-sh" autocomplete="off" placeholder="اسم الشيخ"></label><button data-a="addsh" style="width:100%;margin-top:10px">إضافة إلى آخر الترتيب</button></div>
+  h+=`<div class="card" style="margin-top:14px"><label class="f">شيخ قرآن جديد<input id="n-sh" autocomplete="off" placeholder="اسم الشيخ"></label><button data-a="addsh" style="width:100%;margin-top:10px">إضافة إلى آخر الترتيب</button></div>
   <p class="note">تغيير الترتيب أو عدد المشايخ لا ينقل أحدا من مكانه في أقرب درس، بل يغير ما بعده فقط.</p>`;
+  h+=`<h2 class="sec">مشايخ الشعر</h2><p class="note" style="margin-top:-4px">يحضرون في الحلقتين، ولا دور لهم: يقرأ الطالب الشعر عند من يكون متاحا منهم، ويُسجَّل اسمه مع التسميع.</p>`;
+  h+=PSH().map(s=>{const k="sh:"+s.id;return`<div class="sh" style="align-items:center"><span class="oct" style="background:var(--gold)">ش</span><div class="t"><input value="${esc(s.name)}" data-a="rensh" data-s="${esc(s.id)}" aria-label="اسم شيخ الشعر">
+    <div style="display:flex;justify-content:flex-end;gap:8px">${s.pin?`<button class="txt" data-a="pinreset" data-s="${esc(s.id)}" style="font-size:14px">إلغاء رمز الدخول</button>`:`<span class="n">لم يدخل بعد</span>`} <button class="${confirmKey===k?"warn":"txt"}" data-a="delsh" data-s="${esc(s.id)}" style="${confirmKey===k?"min-height:36px":"color:var(--bad);font-size:14px"}">${confirmKey===k?"تأكيد الحذف":"حذف"}</button></div></div></div>`}).join("");
+  {const miss=DEFAULT_PSH.filter(n=>!PSH().some(x=>x.name===n));if(miss.length)h+=`<div class="card" style="margin-top:10px"><p style="margin-top:0">مشايخ الشعر المعتمدون: ${miss.map(esc).join("، ")}</p><button data-a="importpsh" style="width:100%">إضافتهم</button></div>`}
+  h+=`<div class="card" style="margin-top:10px"><label class="f">شيخ شعر جديد<input id="n-psh" autocomplete="off" placeholder="اسم الشيخ"></label><button data-a="addpsh" style="width:100%;margin-top:10px">إضافة</button></div>`;
   h+=`<h2 class="sec" id="poems">القصائد</h2><p class="note" style="margin-top:-4px">هذه قائمة القصائد التي تظهر للاختيار عند تسجيل التسميع. يمكن أيضا إضافة قصيدة جديدة من نافذة التسميع مباشرة.</p>`;
   h+=S.poems.length?S.poems.map(x=>{const k="po:"+x.id,used=Object.values(S.records).filter(r=>r.poem===x.name).length;
     return`<div class="sh" style="align-items:center"><div class="t"><input value="${esc(x.name)}" data-a="renpoem" data-s="${esc(x.id)}" aria-label="اسم القصيدة"><span class="n">سُمّعت ${used} ${used===1?"مرة":"مرات"}</span></div>
@@ -520,10 +531,12 @@ function openSheet(sid){
   $("#s-sub").textContent=fmt(cur.date)+"، "+HN[wdOf(cur.date)];
   setPres(r.present!==false);
   const seen=new Set();let o=`<option value="">غير محدد</option>`;
-  S.sheikhs.forEach((s,i)=>{const a=at(cur.date,s.id);[s.name,s.alt,a.absent?a.sub:""].filter(Boolean).forEach(n=>{const v=s.id+"|"+n;if(seen.has(v))return;seen.add(v);
+  QSH().forEach((s,i)=>{const a=at(cur.date,s.id);[s.name,s.alt,a.absent?a.sub:""].filter(Boolean).forEach(n=>{const v=s.id+"|"+n;if(seen.has(v))return;seen.add(v);
     o+=`<option value="${esc(v)}"${r.sheikhId===s.id&&r.sheikhName===n?" selected":""}>${i+1}. ${esc(n)}${a.absent&&n===a.sub?" (نائب عن "+esc(s.name)+")":""}</option>`})});
   if(r.sheikhName&&!seen.has(r.sheikhId+"|"+r.sheikhName))o+=`<option value="${esc(r.sheikhId+"|"+r.sheikhName)}" selected>${esc(r.sheikhName)}</option>`;
   $("#f-sh").innerHTML=o;
+  {let q=`<option value="">غير محدد</option>`+PSH().map(s=>`<option value="${esc(s.id)}"${r.psheikhId===s.id?" selected":""}>${esc(s.name)}</option>`).join("");
+   if(r.psheikhId&&!PSH().some(s=>s.id===r.psheikhId))q+=`<option value="${esc(r.psheikhId)}" selected>${esc(r.psheikhName||"")}</option>`;$("#f-psh").innerHTML=q}
   $("#f-surah").value=r.surah||"";$("#f-surah").dispatchEvent(new Event("change"));
   $("#f-from").value=r.from||"";$("#f-to").value=r.to||"";
   fillPoems(r.poem||"");$("#f-pfrom").value=r.pfrom||"";$("#f-pto").value=r.pto||(r.pfrom?"":(r.verses||""));$("#f-notes").value=r.notes||"";
@@ -542,7 +555,7 @@ $("#f-save").onclick=()=>{
   const v=$("#f-sh").value,cut=v.indexOf("|");
   const r=S.records[rid(cur.date,sheetSid)]||baseRec(sheetSid);
   saveRec({...r,type:cur.type,present:PRES,sheikhId:cut<0?"":v.slice(0,cut),sheikhName:cut<0?"":v.slice(cut+1),surah:$("#f-surah").value,from,to,
-    poem:pickPoem(),pfrom:pf,pto:pt,verses:pf&&pt?pt-pf+1:(pf||pt?1:null),notes:$("#f-notes").value.trim()});
+    poem:pickPoem(),psheikhId:$("#f-psh").value,psheikhName:$("#f-psh").value?($("#f-psh").selectedOptions[0]||{}).textContent||"":"",pfrom:pf,pto:pt,verses:pf&&pt?pt-pf+1:(pf||pt?1:null),notes:$("#f-notes").value.trim()});
   closeSheet();toast("حُفظ");
 };
 
@@ -594,7 +607,10 @@ function stats(){
     return x});
   const recs=real.concat(synth).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.studentName||"").localeCompare(b.studentName||"","ar"));
   const pres=recs.filter(r=>r.present);
-  const by={};pres.forEach(r=>{const n=r.sheikhName||"غير محدد";const o=by[n]=by[n]||{name:n,att:0,q:0,p:0,v:0};o.att++;if(r.surah)o.q++;if(r.poem)o.p++;o.v+=r.verses||0});
+  const by={},E=n=>by[n]=by[n]||{name:n,att:0,q:0,p:0,v:0};
+  pres.forEach(r=>{const qn=r.sheikhName||"غير محدد",pn=r.poem?(r.psheikhName||qn):"",ns=new Set();
+    if(r.surah||!r.poem)ns.add(qn);if(pn)ns.add(pn);ns.forEach(n=>E(n).att++);
+    if(r.surah)E(qn).q++;if(pn){E(pn).p++;E(pn).v+=r.verses||0}});
   const order=n=>{const i=S.sheikhs.findIndex(s=>s.name===n||s.alt===n);return i<0?99:i};
   const sh=Object.values(by).sort((a,b)=>order(a.name)-order(b.name)||b.att-a.att);
   const heldS=sessions.filter(x=>x.held);
@@ -602,7 +618,7 @@ function stats(){
     const p=ds.filter(x=>(S.records[rid(x.date,st.id)]||{}).present).length;return{id:st.id,name:st.name,h:hq(st),n:ds.length,p,a:ds.length-p}}).filter(x=>x.n).sort((a,b)=>b.a-a.a||a.name.localeCompare(b.name,"ar"));
   const pg=progress();
   const prog=S.students.map(st=>{const rs=pres.filter(r=>r.studentId===st.id&&(r.surah||r.poem)).sort((a,b)=>a.date<b.date?-1:1);if(!rs.length)return null;
-    const o={id:st.id,name:st.name,h:hq(st),n:rs.length,nw:0,rep:0,mix:0,ay:0,vs:0,last:summ(rs[rs.length-1]).replace(/، عند .*$/,""),streak:0};
+    const o={id:st.id,name:st.name,h:hq(st),n:rs.length,nw:0,rep:0,mix:0,ay:0,vs:0,last:summ(rs[rs.length-1],1),streak:0};
     rs.forEach(r=>{const t=tagOf(r);if(t==="new")o.nw++;else if(t==="rep")o.rep++;else if(t==="mix")o.mix++;const g=pg[rid(r.date,r.studentId)]||{};if(g.q)o.ay+=g.q.nw;if(g.p)o.vs+=g.p.nw});
     for(let i=rs.length-1;i>=0&&tagOf(rs[i])==="rep";i--)o.streak++;
     return o}).filter(Boolean).sort((a,b)=>b.streak-a.streak||a.name.localeCompare(b.name,"ar"));
@@ -638,7 +654,7 @@ async function exportXlsx(){
     const{recs,sessions,sh,stu,prog}=stats();
     const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
     const add=(rows,name,w)=>{const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{"":"لا توجد بيانات"}]);ws["!cols"]=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,name)};
-    add(recs.map(r=>({"التاريخ":r.date,"اليوم":DAYS[parse(r.date).getDay()],"الحلقة":HN[wdOf(r.date)]||r.type,"الطالب":r.studentName,"الحضور":r.present?"حاضر":"غائب","عند الشيخ":r.sheikhName||"","السورة":r.surah||"","من آية":r.from||"","إلى آية":r.to||"","القصيدة":r.poem||"","من بيت":r.pfrom||"","إلى بيت":r.pto||"","جديد أم تكرار":r.present&&tagOf(r)?TAG[tagOf(r)]:"","ملاحظات":r.auto?"لم يُسجَّل حضوره":(r.notes||"")})),"السجل",[12,10,10,22,8,20,12,8,8,22,10,24]);
+    add(recs.map(r=>({"التاريخ":r.date,"اليوم":DAYS[parse(r.date).getDay()],"الحلقة":HN[wdOf(r.date)]||r.type,"الطالب":r.studentName,"الحضور":r.present?"حاضر":"غائب","عند شيخ القرآن":r.sheikhName||"","السورة":r.surah||"","من آية":r.from||"","إلى آية":r.to||"","القصيدة":r.poem||"","من بيت":r.pfrom||"","إلى بيت":r.pto||"","عند شيخ الشعر":r.poem?(r.psheikhName||""):"","جديد أم تكرار":r.present&&tagOf(r)?TAG[tagOf(r)]:"","ملاحظات":r.auto?"لم يُسجَّل حضوره":(r.notes||"")})),"السجل",[12,10,10,22,8,20,12,8,8,22,8,8,20,12,24]);
     add(sessions.map(s=>({"التاريخ":s.date,"اليوم":DAYS[parse(s.date).getDay()],"الحلقة":HN[wdOf(s.date)]||"","الحالة":s.cancelled?"لم يُعقد":s.held?"عُقد":"لم يُسجَّل فيه حضور","الحاضرون":s.held?s.p:"","عدد الطلاب":s.held?s.exp:"","الغائبون":s.a.join("، "),"غياب المشايخ":s.abs})),"الدروس",[12,10,12,10,10,10,40,40]);
     add(stu.map(x=>({"الطالب":x.name,"الحلقة":HN[x.h],"دروس محسوبة":x.n,"حضر":x.p,"غاب":x.a,"نسبة الحضور %":Math.round(x.p/x.n*100)})),"حضور الطلاب",[22,12,12,8,8,14]);
     add(prog.map(x=>({"الطالب":x.name,"الحلقة":HN[x.h],"تسميعات":x.n,"جديد":x.nw,"تكرار":x.rep,"جديد مع تكرار":x.mix,"آيات جديدة":x.ay,"أبيات جديدة":x.vs,"تكرار متتال في آخر المرات":x.streak,"آخر ما قرأ":x.last})),"جديد أم تكرار",[22,12,9,8,8,12,10,10,14,40]);
@@ -661,7 +677,7 @@ function whoUI(){const e=$("#who");if(!e)return;
 function vLogin(){
   const list=[...S.sheikhs].sort((a,b)=>(a.order||0)-(b.order||0));
   if(!LG.who)return`<div class="login card"><h2 style="font-size:24px">من أنت؟</h2><p class="note" style="margin:4px 0 0">يدخل كل شيخ إلى حسابه ليرى طلابه فقط. اختر اسمك.</p>
-    <div class="opt">${list.map(s=>`<button data-a="lgwho" data-s="${esc(s.id)}">${esc(full(s))}</button>`).join("")}<button class="adm" data-a="lgwho" data-s="_admin">المسؤول (كل الصلاحيات)</button></div></div>`;
+    <div class="opt">${list.map(s=>`<button data-a="lgwho" data-s="${esc(s.id)}">${esc(full(s))}${isP(s)?" (الشعر)":""}</button>`).join("")}<button class="adm" data-a="lgwho" data-s="_admin">المسؤول (كل الصلاحيات)</button></div></div>`;
   const isA=LG.who==="_admin",doc=isA?S.admin:S.sheikhs.find(x=>x.id===LG.who),nm=isA?"المسؤول":full(doc||{});
   const has=!!(doc&&doc.pin);
   return`<div class="login card"><button class="txt" data-a="lgback">رجوع</button><h2 style="font-size:22px;margin:6px 0">${esc(nm)}</h2>
@@ -715,27 +731,30 @@ function myDate(){const s=me();if(!s)return cur.date;const ok=wd=>s["in"+wd]!==f
   const c=[3,5].filter(ok).map(x=>lessonFrom(today,x)).filter(Boolean).sort();return c[0]||cur.date}
 const sessKey=()=>"halaqa-sess:"+cur.date+":"+(ROLE&&ROLE.id);
 const getSess=()=>{try{return JSON.parse(localStorage.getItem(sessKey())||"null")}catch(_){return null}};
-function myStudents(){const s=me();if(!s)return[];const wd=wdOf(cur.date);return S.students.filter(st=>hq(st)===wd&&(sheikhOf(st,cur.date)||{}).id===s.id).sort((a,b)=>a.name.localeCompare(b.name,"ar"))}
-const recDone=st=>{const r=S.records[rid(cur.date,st.id)];return r&&r.present&&(r.surah||r.poem)};
+function myStudents(){const s=me();if(!s)return[];const wd=wdOf(cur.date);return S.students.filter(st=>hq(st)===wd&&(isP(s)||(sheikhOf(st,cur.date)||{}).id===s.id)).sort((a,b)=>a.name.localeCompare(b.name,"ar"))}
+const recDone=st=>{const r=S.records[rid(cur.date,st.id)];return!!(r&&r.present&&(isP(me())?r.poem&&r.psheikhId:r.surah))};
+const myPart=g=>isP(me())?{q:null,p:g.p}:{q:g.q,p:null};
 const isAbs=st=>{const r=S.records[rid(cur.date,st.id)];return r&&!r.present};
-function alloc(){const se=getSess();if(!se)return null;const left=ishaAt(cur.date)-Date.now(),pend=myStudents().filter(st=>!recDone(st)&&!isAbs(st)).length;return{left,pend,per:pend?Math.max(0,left/pend):0}}
+function alloc(){const se=getSess();if(!se)return null;const left=ishaAt(cur.date)-Date.now(),pend=myStudents().filter(st=>!recDone(st)&&!isAbs(st)).length,k=isP(me())?Math.max(1,PSH().length):1;return{left,pend,per:pend?Math.max(0,left*k/pend):0}}
 function vMine(){
   const s=me();if(!s)return"";
   const d=myDate();if(d!==cur.date){cur.date=d;cur.type=typeFor(d)}
   const wd=wdOf(cur.date);
-  let h=`<h2 style="font-size:24px">السلام عليكم، الشيخ ${esc(s.name)}</h2><p class="note" style="margin:2px 0 0">${esc(HN[wd]||"")}، ${esc(fmt(cur.date))}${cur.date===today?"":" (الدرس القادم)"}</p>`;
+  let h=`<h2 style="font-size:24px">السلام عليكم، الشيخ ${esc(s.name)}</h2>${isP(s)?`<p class="note" style="margin:2px 0 0">شيخ الشعر: يظهر لك كل طلاب الحلقة.</p>`:""}<p class="note" style="margin:2px 0 0">${esc(HN[wd]||"")}، ${esc(fmt(cur.date))}${cur.date===today?"":" (الدرس القادم)"}</p>`;
   if(s["in"+wd]===false)return h+`<div class="notice">لست مشاركا في ${HN[wd]}.</div>`;
   const list=myStudents(),se=getSess(),isha=ishaAt(cur.date),isToday=cur.date===today;
   h+=`<div class="isha">${isToday?`<small>متبقٍ على أذان العشاء في ${esc(CITY)} (${hhmm(isha)})</small><div class="t" id="isha-left">${dur(isha-Date.now())}</div>`:`<small>أذان العشاء في ${esc(CITY)} يوم الدرس</small><div class="t">${hhmm(isha)}</div>`}
-    ${se?`<div class="per" id="per-line"></div><button class="stop" data-a="sessend">إنهاء جلسة القراءة</button>`:isToday?`<button data-a="sessgo">ابدأ القراءة</button><small>يُقسَم الوقت المتبقي حتى العشاء على طلابك الذين لم يقرؤوا بعد</small>`:""}
+    ${se?`<div class="per" id="per-line"></div><button class="stop" data-a="sessend">إنهاء جلسة القراءة</button>`:isToday?`<button data-a="sessgo">ابدأ القراءة</button><small>${isP(s)?"يُقسَم الوقت المتبقي حتى العشاء على الطلاب الذين لم يقرؤوا الشعر بعد، بين مشايخ الشعر":"يُقسَم الوقت المتبقي حتى العشاء على طلابك الذين لم يقرؤوا بعد"}</small>`:""}
     <select data-a="city" aria-label="المدينة" style="margin-top:6px;background:transparent;color:#d6c189;border-color:#d6c18944;min-height:36px;font-size:14px">${Object.keys(CITIES).map(c=>`<option${c===CITY?" selected":""}>${c}</option>`).join("")}</select></div>`;
   if(!list.length)return h+`<div class="notice">لا يوجد طلاب عندك في هذا الدرس.</div>`;
   const done=list.filter(recDone).length;
   h+=`<p class="line" style="margin:8px 0">طلابك اليوم: <b>${list.length}</b>، قرأ منهم <b>${done}</b>.</p>`;
-  h+=list.map(st=>{const g=reached(st.id),r=S.records[rid(cur.date,st.id)],dn=recDone(st),ab=isAbs(st);
+  const P=isP(s);
+  h+=list.map(st=>{const g=myPart(reached(st.id)),r=S.records[rid(cur.date,st.id)],dn=recDone(st),ab=isAbs(st);
+    const today_=dn?(P?summ({present:true,poem:r.poem,pfrom:r.pfrom,pto:r.pto,verses:r.verses},1)+(r.psheikhId!==s.id&&r.psheikhName?"، عند "+r.psheikhName:"")+(r.pdur?" ("+Math.max(1,Math.round(r.pdur/60))+" د)":""):summ({present:true,surah:r.surah,from:r.from,to:r.to},1)+(r.dur?" ("+Math.max(1,Math.round(r.dur/60))+" د)":"")):"";
     return`<div class="mst${dn?" done":ab?" abs":""}"><div class="hd"><div class="t"><b>${esc(st.name)}</b>
       <span class="ln">وصل إلى: <em>${esc(reachedTxt(g))}</em></span>
-      ${dn?`<span class="nx" style="color:var(--green)">قرأ اليوم: ${esc(summ(r).replace(/، عند .*$/,""))}${r.dur?" ("+Math.round(r.dur/60)+" د)":""}</span>`:ab?`<span class="ln" style="color:var(--bad)">غائب</span>`:nextTxt(g)?`<span class="nx">يكمل اليوم: ${esc(nextTxt(g))}</span>`:""}
+      ${dn?`<span class="nx" style="color:var(--green)">${P?"قرأ الشعر اليوم":"قرأ اليوم"}: ${esc(today_)}</span>`:ab?`<span class="ln" style="color:var(--bad)">غائب</span>`:nextTxt(g)?`<span class="nx">يكمل اليوم: ${esc(nextTxt(g))}</span>`:""}
       ${se&&!dn&&!ab?`<span class="alloc" data-alloc>&nbsp;</span>`:""}</div></div>
       <div class="acts">${dn?`<button class="lite" data-a="read" data-s="${esc(st.id)}">تعديل القراءة</button>`:ab?`<button class="lite" data-a="mabs" data-s="${esc(st.id)}">حاضر</button>`:`<button data-a="read" data-s="${esc(st.id)}">ابدأ القراءة</button><button class="lite" data-a="mabs" data-s="${esc(st.id)}" style="flex:0 0 auto">غائب</button>`}</div></div>`}).join("");
   h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0. نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0.</p>`;
@@ -757,7 +776,7 @@ const M={sid:"",surah:"",a:null,b:null,poem:"",pf:null,pt:null,tab:"q",t0:0,allo
 async function openMus(sid){
   const st=S.students.find(x=>x.id===sid);if(!st)return;
   const r=S.records[rid(cur.date,sid)],g=reached(sid),a=alloc();
-  Object.assign(M,{sid,t0:Date.now(),allot:a?a.per:0,tab:"q"});
+  Object.assign(M,{sid,t0:Date.now(),allot:a?a.per:0,tab:isP(me())?"p":"q"});
   if(r&&r.surah){M.surah=r.surah;M.a=r.from||null;M.b=r.to||null}else{M.surah=g.q&&g.q.nx?g.q.nx.s:(g.q?g.q.s:"الفاتحة");M.a=g.q&&g.q.nx?g.q.nx.a:null;M.b=null}
   if(r&&r.poem){M.poem=r.poem;M.pf=r.pfrom||null;M.pt=r.pto||null}else{M.poem=g.p?g.p.n:"";M.pf=g.p?g.p.nx.v:null;M.pt=null}
   $("#mus").classList.add("on");document.body.style.overflow="hidden";drawMus(true);
@@ -769,7 +788,7 @@ function selTxt(){const q=M.surah&&M.a?`سورة ${M.surah} من آية ${M.a}${
 function drawMus(scroll){
   const st=S.students.find(x=>x.id===M.sid)||{},i=SURAH.indexOf(M.surah);
   let h=`<div class="bar"><div class="t"><b>${esc(st.name||"")}</b><small>${esc(fmt(cur.date))}</small></div><div class="clock" id="mclock"></div><button class="x" data-a="musx" aria-label="إغلاق">إغلاق</button></div>
-  <div class="tabs"><div class="seg" role="group" aria-label="نوع القراءة"><button data-a="mtab" data-t="q" class="${M.tab==="q"?"on":""}">القرآن</button><button data-a="mtab" data-t="p" class="${M.tab==="p"?"on":""}">الشعر</button></div>
+  <div class="tabs"><div class="seg" role="group" aria-label="نوع القراءة">${!me()||M.tab==="q"?`<button data-a="mtab" data-t="q" class="${M.tab==="q"?"on":""}">القرآن</button>`:""}${!me()||M.tab==="p"?`<button data-a="mtab" data-t="p" class="${M.tab==="p"?"on":""}">الشعر</button>`:""}</div>
   ${M.tab==="q"?`<select data-a="msurah" aria-label="السورة">${SURAH.map((s,k)=>`<option value="${s}"${s===M.surah?" selected":""}>${k+1}. ${s}</option>`).join("")}</select>`:`<select id="mpoem" data-a="mpoemsel" aria-label="القصيدة"><option value="">اختر القصيدة</option>${S.poems.map(x=>`<option${x.name===M.poem?" selected":""}>${esc(x.name)}</option>`).join("")}${M.poem&&!S.poems.some(x=>x.name===M.poem)?`<option selected>${esc(M.poem)}</option>`:""}</select>`}</div><div class="page" id="mpage">`;
   if(M.tab==="q"){
     if(!QURAN)h+=`<p class="empty" style="text-align:center">جارٍ تحميل المصحف...</p>`;
@@ -794,14 +813,18 @@ function tapAyah(n){if(!M.a||M.b){M.a=n;M.b=null}else if(n<M.a){M.b=M.a;M.a=n}el
 function readPoemFields(){if(M.tab!=="p")return;const v=k=>{const x=parseInt(($(k)||{}).value,10);return x>0?x:null};M.poem=($("#mpoem")||{}).value||M.poem;if($("#mpf")){M.pf=v("#mpf");M.pt=v("#mpt")}}
 function finishMus(){
   readPoemFields();
-  if(!(M.surah&&M.a)&&!(M.poem&&M.pf)){toast("حدّد أول آية أو بيت قرأه الطالب");return}
+  const pm=me();if(pm){if(isP(pm)){M.surah="";M.a=null}else{M.poem="";M.pf=null}}
+  if(!(M.surah&&M.a)&&!(M.poem&&M.pf)){toast(isP(pm)?"حدّد أول بيت قرأه الطالب":pm?"حدّد أول آية قرأها الطالب":"حدّد أول آية أو بيت قرأه الطالب");return}
   if(M.pf&&M.pt&&M.pt<M.pf){toast("بيت النهاية قبل بيت البداية");return}
-  const s=me()||sheikhOf(S.students.find(x=>x.id===M.sid),cur.date),old=S.records[rid(cur.date,M.sid)]||baseRec(M.sid);
+  const old=S.records[rid(cur.date,M.sid)]||baseRec(M.sid),el=Math.round((Date.now()-M.t0)/1000);
   const q=M.surah&&M.a,p=M.poem&&M.pf;
+  if(isP(pm)){saveRec({...old,type:cur.type,present:true,psheikhId:pm.id,psheikhName:pm.name,poem:M.poem,pfrom:M.pf,pto:M.pt||M.pf,verses:(M.pt||M.pf)-M.pf+1,pdur:el});
+    const nm=(S.students.find(x=>x.id===M.sid)||{}).name;closeMus();toast("حُفظت قراءة "+nm);return}
+  const s=(pm&&!isP(pm)?pm:null)||sheikhOf(S.students.find(x=>x.id===M.sid),cur.date);
   saveRec({...old,type:cur.type,present:true,sheikhId:s?s.id:old.sheikhId,sheikhName:s?teacher(cur.date,s):old.sheikhName,
     surah:q?M.surah:(old.surah||""),from:q?M.a:old.from||null,to:q?(M.b||M.a):old.to||null,
     poem:p?M.poem:(old.poem||""),pfrom:p?M.pf:old.pfrom||null,pto:p?(M.pt||M.pf):old.pto||null,verses:p?((M.pt||M.pf)-M.pf+1):old.verses||null,
-    dur:Math.round((Date.now()-M.t0)/1000)});
+    dur:el});
   const nm=(S.students.find(x=>x.id===M.sid)||{}).name;closeMus();toast("حُفظت قراءة "+nm)}
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b||!S.ready)return;const a=b.dataset.a;
@@ -864,7 +887,9 @@ document.addEventListener("click",e=>{
   else if(a==="xlsx")exportXlsx();
   else if(a==="importpoems"){let c=0;DEFAULT_POEMS.forEach(n=>{if(!S.poems.some(x=>x.name===n)){addPoem(n);c++}});render();toast("أُضيفت "+c+" منظومة")}
   else if(a==="addpoem"){const i=$("#n-poem");const n=i.value.trim();if(!n){toast("اكتب اسم القصيدة");i.focus();return}if(S.poems.some(x=>x.name===n)){toast("القصيدة موجودة في القائمة");return}addPoem(n);render();toast("أُضيفت القصيدة");const j=$("#n-poem");j&&j.focus()}
-  else if(a==="importsh"&&!S.sheikhs.length){DEFAULT_SH.forEach((x,i)=>{const id="sh"+(i+1),d={name:x.name,order:i+1,o3:i+1,o5:i+1};if(x.alt)d.alt=x.alt;S.sheikhs.push({id,...d});w(db.doc("sheikhs/"+id).set(d))});render();toast("أُضيف المشايخ")}
+  else if(a==="addpsh"||a==="importpsh"){const L=a==="addpsh"?[$("#n-psh").value.trim()].filter(Boolean):DEFAULT_PSH.filter(n=>!PSH().some(x=>x.name===n));if(!L.length){toast("اكتب اسم الشيخ");return}
+    L.forEach(n=>{const sid=uid(),d={name:n,kind:"p",order:900+PSH().length};S.sheikhs.push({id:sid,...d});w(db.doc("sheikhs/"+sid).set(d))});render();toast("أُضيف "+L.join(" و"))}
+  else if(a==="importsh"&&!QSH().length){DEFAULT_SH.forEach((x,i)=>{const id="sh"+(i+1),d={name:x.name,order:i+1,o3:i+1,o5:i+1};if(x.alt)d.alt=x.alt;S.sheikhs.push({id,...d});w(db.doc("sheikhs/"+id).set(d))});render();toast("أُضيف المشايخ")}
 });
 document.addEventListener("change",e=>{
   const t=e.target;if(!S.ready)return;const a=t.dataset.a;

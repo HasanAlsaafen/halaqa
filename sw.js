@@ -1,5 +1,5 @@
 /* سجل الحلقة: حفظ الصفحة ومكتباتها على الجهاز للعمل دون اتصال */
-const V = 'halaqa-v6';
+const V = 'halaqa-v7';
 const LOCAL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 const REMOTE = [
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
@@ -20,7 +20,8 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== V) await caches.delete(k);
+    const pre = V.replace(/\d+$/, '');
+    for (const k of await caches.keys()) if (k !== V && k.startsWith(pre)) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -38,10 +39,12 @@ self.addEventListener('fetch', e => {
       const c = await caches.open(V);
       try {
         const r = await fetch(req);
-        if (r.ok) c.put('./index.html', r.clone());
+        const key = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
+        if (r.ok) c.put(key, r.clone());
         return r;
       } catch (_) {
-        return (await c.match('./index.html')) || (await c.match('./')) || Response.error();
+        const key = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
+        return (await c.match(key)) || (await c.match('./index.html')) || Response.error();
       }
     })());
     return;

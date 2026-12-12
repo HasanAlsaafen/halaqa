@@ -664,7 +664,7 @@ document.addEventListener("keydown",e=>{
   let got=0;const need=5;
   const sub=(c,fn)=>{let first=true;db.collection(c).onSnapshot(sn=>{fn(sn.docs.map(d=>({id:d.id,...d.data()})));if(first){first=false;if(++got===need){S.ready=true;clearTimeout(timer);$("#msg").style.display="none";render()}}else render()},
     err=>{clearTimeout(timer);fail("تعذرت قراءة السجل"+(err&&err.message?": "+err.message:""))})};
-  sub("sheikhs",d=>S.sheikhs=d.sort((a,b)=>(a.order||0)-(b.order||0)));
+  sub("sheikhs",d=>S.sheikhs=d.filter(x=>x.id[0]!=="_").sort((a,b)=>(a.order||0)-(b.order||0)));
   sub("students",d=>S.students=d);
   sub("records",d=>{const m={};d.forEach(r=>{m[rid(r.date,r.studentId)]=r});S.records=m});
   sub("sessions",d=>{const m={};d.forEach(s=>{m[s.date||s.id]=s});S.sessions=m});

@@ -227,7 +227,7 @@ const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 const addDays=(s,n)=>{const x=parse(s);x.setDate(x.getDate()+n);return ymd(x)};
 const fmt=s=>{const d=parse(s);return DAYS[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear()};
 const hijri=s=>{try{return new Intl.DateTimeFormat("ar-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"}).format(parse(s))}catch(e){return""}};
-const today=ymd(new Date());
+let today=ymd(new Date());
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const mod=(a,n)=>((a%n)+n)%n;
 const rid=(d,s)=>d+"_"+s;
@@ -263,6 +263,10 @@ const teacher=(d,s)=>{const a=at(d,s.id);return a.absent?(a.sub||"نائب غي�
 const status=(d,s)=>{const a=at(d,s.id);return a.absent?s.name+" غائب، ناب عنه "+(a.sub||"لم يحدد"):(a.who||s.name)};
 
 const cur={date:firstLesson(today)};cur.type=typeFor(cur.date);
+/* يوم الأربعاء يفتح على حلقة الأربعاء ويوم الجمعة على حلقة الجمعة، حتى لو بقي التطبيق مفتوحا من يوم سابق */
+function newDay(){const t=ymd(new Date());if(t===today)return;today=t;cur.date=firstLesson(today);cur.type=typeFor(cur.date);R.addH=0;R.shH=0;confirmKey="";if(S.ready){const a=document.activeElement;if(a&&a.blur)a.blur();pending=false;render()}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)newDay()});
+addEventListener("focus",newDay);addEventListener("pageshow",newDay);setInterval(newDay,60000);
 const R={from:ymd(new Date(new Date().getFullYear(),new Date().getMonth(),1)),to:today,type:"الكل",student:""};
 
 let tt;const toast=t=>{const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(tt);tt=setTimeout(()=>e.style.display="none",3200)};

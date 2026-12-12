@@ -246,8 +246,12 @@ function idx(d,wd){
 }
 const clearIdx=()=>{for(const k in idxCache)delete idxCache[k]};
 const hq=st=>st.halaqa===3?3:5;
-const slotOf=(st,d)=>S.sheikhs.length?mod((st.offset||0)+idx(d,hq(st)),S.sheikhs.length):-1;
-const sheikhOf=(st,d)=>S.sheikhs[slotOf(st,d)]||null;
+/* لكل حلقة ترتيبها الخاص ومشاركوها */
+const ord=(s,wd)=>s["o"+wd]!=null?s["o"+wd]:(s.order||0);
+const SH=wd=>S.sheikhs.filter(s=>s["in"+wd]!==false).sort((a,b)=>ord(a,wd)-ord(b,wd));
+const SHall=wd=>[...S.sheikhs].sort((a,b)=>(a["in"+wd]===false)-(b["in"+wd]===false)||ord(a,wd)-ord(b,wd));
+const slotOf=(st,d)=>{const n=SH(hq(st)).length;return n?mod((st.offset||0)+idx(d,hq(st)),n):-1};
+const sheikhOf=(st,d)=>SH(hq(st))[slotOf(st,d)]||null;
 const nextLesson=(d,wd)=>{let x=addDays(d,1);for(let i=0;i<120;i++,x=addDays(x,1))if(isLesson(x,wd))return x;return""};
 const lessonFrom=(d,wd)=>isLesson(d,wd)?d:nextLesson(d,wd);
 const refDate=wd=>lessonFrom(cur.date,wd);
@@ -319,7 +323,7 @@ function vToday(){
   const pc=mine.length?Math.round(pres/mine.length*100):0;
   h+=`<div class="tally"><p>حضر <b>${pres}</b> من ${mine.length}</p><div class="bar" aria-hidden="true"><i style="width:${pc}%"></i></div><p>سمّع <b>${rec}</b></p></div>`;
   if(!mine.length)h+=`<div class="notice">لا يوجد طلاب في ${HN[wd]} بعد. أضفهم من صفحة <a href="#students">الطلاب</a>.</div>`;
-  S.sheikhs.forEach((s,i)=>{
+  SH(wd).forEach((s,i)=>{
     const list=mine.filter(st=>slotOf(st,cur.date)===i).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
     const a=at(cur.date,s.id);
     const p=list.filter(st=>(S.records[rid(cur.date,st.id)]||{}).present).length;
@@ -358,16 +362,15 @@ function keepPlaces(change){
   const was={};
   S.students.forEach(st=>{const s=sheikhOf(st,refDate(hq(st)));was[st.id]=s?s.id:null});
   change();clearIdx();
-  const N=S.sheikhs.length;if(!N)return;
-  S.students.forEach(st=>{const id=was[st.id];let i=S.sheikhs.findIndex(x=>x.id===id);if(i<0)i=0;const off=mod(i-idx(refDate(hq(st)),hq(st)),N);if(off!==st.offset){st.offset=off;w(db.doc("students/"+st.id).update({offset:off}))}});
+  S.students.forEach(st=>{const L=SH(hq(st)),N=L.length;if(!N)return;const id=was[st.id];let i=L.findIndex(x=>x.id===id);if(i<0)i=0;const off=mod(i-idx(refDate(hq(st)),hq(st)),N);if(off!==st.offset){st.offset=off;w(db.doc("students/"+st.id).update({offset:off}))}});
 }
 
 /* ---------- الطلاب ---------- */
 const cnt=n=>n===0?"لا أحد":n===1?"طالب واحد":n===2?"طالبان":n<=10?n+" طلاب":n+" طالبا";
-function loads(hh){const d=refDate(hh),c=S.sheikhs.map(()=>0);S.students.forEach(st=>{if(hq(st)===hh){const i=slotOf(st,d);if(i>=0)c[i]++}});return c}
+function loads(hh){const d=refDate(hh),c=SH(hh).map(()=>0);S.students.forEach(st=>{if(hq(st)===hh){const i=slotOf(st,d);if(i>=0)c[i]++}});return c}
 function least(hh){const c=loads(hh);let m=0;c.forEach((v,i)=>{if(v<c[m])m=i});return m}
-function addOpts(hh){const c=loads(hh),m=least(hh);return S.sheikhs.map((s,i)=>`<option value="${i}"${i===m?" selected":""}>${i+1}. ${esc(full(s))} (${cnt(c[i])})${i===m?"، الأقل":""}</option>`).join("")}
-function addHint(hh){const c=loads(hh),m=least(hh),s=S.sheikhs[m];return`أقل شيخ عنده طلاب في ${HN[hh]}: <b>${esc(full(s))}</b> (${c[m]?cnt(c[m]):"لا أحد"} في درس ${esc(fmt(refDate(hh)))}). اختير تلقائيا، ويمكنك تغييره.`}
+function addOpts(hh){const c=loads(hh),m=least(hh);return SH(hh).map((s,i)=>`<option value="${i}"${i===m?" selected":""}>${i+1}. ${esc(full(s))} (${cnt(c[i])})${i===m?"، الأقل":""}</option>`).join("")}
+function addHint(hh){const c=loads(hh),m=least(hh),s=SH(hh)[m];if(!s)return"لا يوجد مشايخ في هذه الحلقة.";return`أقل شيخ عنده طلاب في ${HN[hh]}: <b>${esc(full(s))}</b> (${c[m]?cnt(c[m]):"لا أحد"} في درس ${esc(fmt(refDate(hh)))}). اختير تلقائيا، ويمكنك تغييره.`}
 function vStudents(){
   if(!S.sheikhs.length)return`<p class="empty">أضف المشايخ أولا من صفحة <a href="#sheikhs">المشايخ</a>.</p>`;
   const hh=R.addH||(wdOf(cur.date)===3?3:5);R.addH=hh;
@@ -388,18 +391,21 @@ function vStudents(){
       ${n?`<span class="where">بعده: ${esc(full(n))}</span>`:""}</div>
       <button class="lite" data-a="edit" data-s="${esc(st.id)}" aria-expanded="${open}">${open?"إغلاق":"تعديل"}</button></div>
       ${open?`<div class="ed"><div class="grid2"><label class="f">الحلقة<select data-a="seth" data-s="${esc(st.id)}">${[3,5].map(x=>`<option value="${x}"${x===wd?" selected":""}>${HN[x]}</option>`).join("")}</select></label>
-      <label class="f">تصحيح دوره في ${esc(fmt(d))}<select data-a="setslot" data-s="${esc(st.id)}">${S.sheikhs.map((x,i)=>`<option value="${i}"${s&&s.id===x.id?" selected":""}>${i+1}. ${esc(full(x))}</option>`).join("")}</select></label></div>
+      <label class="f">تصحيح دوره في ${esc(fmt(d))}<select data-a="setslot" data-s="${esc(st.id)}">${SH(wd).map((x,i)=>`<option value="${i}"${s&&s.id===x.id?" selected":""}>${i+1}. ${esc(full(x))}</option>`).join("")}</select></label></div>
       <div><button class="${confirmKey===k?"warn":"lite"}" data-a="delst" data-s="${esc(st.id)}">${confirmKey===k?"تأكيد حذف الطالب":"حذف الطالب"}</button></div></div>`:""}</div>`}).join("");
 }
 
 /* ---------- المشايخ ---------- */
 function vSheikhs(){
-  let h=`<h2 class="sec" style="margin-top:0">ترتيب المشايخ</h2><p class="note" style="margin-top:-4px">الترتيب واحد للحلقتين، ولكل حلقة دورها: يتقدم طالب الأربعاء مع كل أربعاء، وطالب الجمعة مع كل جمعة، وبعد الأخير يعود إلى الأول.</p>`;
-  h+=S.sheikhs.length?S.sheikhs.map((s,i)=>{const k="sh:"+s.id,c3=S.students.filter(st=>hq(st)===3&&slotOf(st,refDate(3))===i).length,c5=S.students.filter(st=>hq(st)===5&&slotOf(st,refDate(5))===i).length;
-    return`<div class="sh"><span class="oct">${i+1}</span>
+  const wd=R.shH||(wdOf(cur.date)===3?3:5);R.shH=wd;
+  let h=`<h2 class="sec" style="margin-top:0">ترتيب المشايخ</h2><p class="note" style="margin-top:-4px">لكل حلقة ترتيبها الخاص. يتقدم الطالب إلى الشيخ التالي مع كل درس من حلقته، وبعد الأخير يعود إلى الأول.</p>
+  <div class="seg" role="group" aria-label="ترتيب أي حلقة" style="margin-bottom:12px">${[3,5].map(d=>`<button data-a="shh" data-h="${d}" class="${d===wd?"on":""}" aria-pressed="${d===wd}">ترتيب ${HN[d]}</button>`).join("")}</div>`;
+  const L=SH(wd);
+  h+=S.sheikhs.length?SHall(wd).map(s=>{const i=L.findIndex(x=>x.id===s.id),inn=i>=0,k="sh:"+s.id,c=inn?S.students.filter(st=>hq(st)===wd&&slotOf(st,refDate(wd))===i).length:0;
+    return`<div class="sh"${inn?"":' style="opacity:.6"'}><span class="oct"${inn?"":' style="background:var(--mute)"'}>${inn?i+1:"·"}</span>
     <div class="t"><input value="${esc(s.name)}" data-a="rensh" data-s="${esc(s.id)}" aria-label="اسم الشيخ"><input value="${esc(s.alt||"")}" data-a="altsh" data-s="${esc(s.id)}" placeholder="شيخ بديل في نفس الدور (اختياري)" aria-label="الشيخ البديل">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="n">الأربعاء: ${cnt(c3)} · الجمعة: ${cnt(c5)}</span><button class="${confirmKey===k?"warn":"txt"}" data-a="delsh" data-s="${esc(s.id)}" style="${confirmKey===k?"min-height:36px":"color:var(--bad);font-size:14px"}">${confirmKey===k?"تأكيد الحذف":"حذف"}</button></div></div>
-    <div class="mv"><button class="lite" data-a="up" data-s="${esc(s.id)}" aria-label="تقديم"${i?"":" disabled"}>▲</button><button class="lite" data-a="down" data-s="${esc(s.id)}" aria-label="تأخير"${i<S.sheikhs.length-1?"":" disabled"}>▼</button></div></div>`}).join(""):`<div class="card"><p style="margin-top:0">السجل جديد. أضف المشايخ يدويا، أو استورد ترتيب الحلقة المعتمد:</p><p class="note">${DEFAULT_SH.map((x,i)=>(i+1)+". "+x.name+(x.alt?" أو "+x.alt:"")).join("، ")}</p><button data-a="importsh" style="width:100%">استيراد هذا الترتيب</button></div>`;
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><label class="n" style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-a="part" data-s="${esc(s.id)}"${inn?" checked":""} style="width:20px;min-height:20px"> يشارك في ${HN[wd]}${inn?" ("+cnt(c)+")":""}</label><button class="${confirmKey===k?"warn":"txt"}" data-a="delsh" data-s="${esc(s.id)}" style="${confirmKey===k?"min-height:36px":"color:var(--bad);font-size:14px"}">${confirmKey===k?"تأكيد الحذف":"حذف"}</button></div></div>
+    ${inn?`<div class="mv"><button class="lite" data-a="up" data-s="${esc(s.id)}" aria-label="تقديم"${i?"":" disabled"}>▲</button><button class="lite" data-a="down" data-s="${esc(s.id)}" aria-label="تأخير"${i<L.length-1?"":" disabled"}>▼</button></div>`:""}</div>`}).join(""):`<div class="card"><p style="margin-top:0">السجل جديد. أضف المشايخ يدويا، أو استورد ترتيب الحلقة المعتمد:</p><p class="note">${DEFAULT_SH.map((x,i)=>(i+1)+". "+x.name+(x.alt?" أو "+x.alt:"")).join("، ")}</p><button data-a="importsh" style="width:100%">استيراد هذا الترتيب</button></div>`;
   h+=`<div class="card" style="margin-top:14px"><label class="f">شيخ جديد<input id="n-sh" autocomplete="off" placeholder="اسم الشيخ"></label><button data-a="addsh" style="width:100%;margin-top:10px">إضافة إلى آخر الترتيب</button></div>
   <p class="note">تغيير الترتيب أو عدد المشايخ لا ينقل أحدا من مكانه في أقرب درس، بل يغير ما بعده فقط.</p>`;
   h+=`<h2 class="sec" id="poems">القصائد</h2><p class="note" style="margin-top:-4px">هذه قائمة القصائد التي تظهر للاختيار عند تسجيل التسميع. يمكن أيضا إضافة قصيدة جديدة من نافذة التسميع مباشرة.</p>`;
@@ -466,8 +472,7 @@ function keepPlaces(change){
   const was={};
   S.students.forEach(st=>{const s=sheikhOf(st,refDate(hq(st)));was[st.id]=s?s.id:null});
   change();clearIdx();
-  const N=S.sheikhs.length;if(!N)return;
-  S.students.forEach(st=>{const id=was[st.id];let i=S.sheikhs.findIndex(x=>x.id===id);if(i<0)i=0;const off=mod(i-idx(refDate(hq(st)),hq(st)),N);if(off!==st.offset){st.offset=off;w(db.doc("students/"+st.id).update({offset:off}))}});
+  S.students.forEach(st=>{const L=SH(hq(st)),N=L.length;if(!N)return;const id=was[st.id];let i=L.findIndex(x=>x.id===id);if(i<0)i=0;const off=mod(i-idx(refDate(hq(st)),hq(st)),N);if(off!==st.offset){st.offset=off;w(db.doc("students/"+st.id).update({offset:off}))}});
 }
 
 /* ---------- التقارير ---------- */
@@ -582,7 +587,7 @@ document.addEventListener("click",e=>{
   else if(a==="subsave"){const v=($("#sub-in")||{}).value||"";UI.abs="";setTeacher(b.dataset.sh,o=>({...o,absent:true,sub:v.trim()}))}
   else if(a==="here"){UI.abs="";setTeacher(b.dataset.sh,o=>({absent:false,who:o.who||"",sub:""}))}
   else if(a==="addh"){const hh=+b.dataset.h;R.addH=hh;document.querySelectorAll('[data-a="addh"]').forEach(x=>{const on=+x.dataset.h===hh;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});$("#n-st-sh").innerHTML=addOpts(hh);$("#n-hint").innerHTML=addHint(hh)}
-  else if(a==="addst"){const n=$("#n-st").value.trim();if(!n){toast("اكتب اسم الطالب");$("#n-st").focus();return}const slot=+$("#n-st-sh").value,hh=R.addH;const st={name:n,halaqa:hh,offset:mod(slot-idx(refDate(hh),hh),S.sheikhs.length),created:Date.now()};const sid=uid();S.students.push({id:sid,...st});w(db.doc("students/"+sid).set(st));$("#n-st").value="";render();toast("أُضيف "+n+" عند "+full(S.sheikhs[slot]));const i=$("#n-st");i&&i.focus()}
+  else if(a==="addst"){const n=$("#n-st").value.trim();if(!n){toast("اكتب اسم الطالب");$("#n-st").focus();return}const slot=+$("#n-st-sh").value,hh=R.addH;const st={name:n,halaqa:hh,offset:mod(slot-idx(refDate(hh),hh),Math.max(1,SH(hh).length)),created:Date.now()};const sid=uid();S.students.push({id:sid,...st});w(db.doc("students/"+sid).set(st));$("#n-st").value="";render();toast("أُضيف "+n+" عند "+full(SH(hh)[slot]));const i=$("#n-st");i&&i.focus()}
   else if(a==="fh"){R.h=b.dataset.h;render()}
   else if(a==="edit"){UI.edit=UI.edit===id?"":id;render()}
   else if(needsConfirm){const k=a==="cancel"?"cancel:"+cur.date:({delst:"st:",delsh:"sh:",delpoem:"po:"}[a])+id;
@@ -594,22 +599,27 @@ document.addEventListener("click",e=>{
     else keepPlaces(()=>{S.sheikhs=S.sheikhs.filter(x=>x.id!==id);w(db.doc("sheikhs/"+id).delete())});
     render()}
   else if(a==="uncancel"){saveSession(cur.date,n=>{n.cancelled=false});render()}
-  else if(a==="addsh"){const n=$("#n-sh").value.trim();if(!n){toast("اكتب اسم الشيخ");return}const o=S.sheikhs.reduce((m,s)=>Math.max(m,s.order||0),0)+1;const sid=uid();keepPlaces(()=>{S.sheikhs.push({id:sid,name:n,order:o});w(db.doc("sheikhs/"+sid).set({name:n,order:o}))});render()}
-  else if(a==="up"||a==="down"){const i=S.sheikhs.findIndex(x=>x.id===id),j=a==="up"?i-1:i+1;if(!S.sheikhs[j])return;
-    keepPlaces(()=>{const A=S.sheikhs[i],B=S.sheikhs[j];[S.sheikhs[i],S.sheikhs[j]]=[B,A];S.sheikhs.forEach((s,k)=>{if(s.order!==k+1){s.order=k+1;w(db.doc("sheikhs/"+s.id).update({order:k+1}))}})});render()}
+  else if(a==="addsh"){const n=$("#n-sh").value.trim();if(!n){toast("اكتب اسم الشيخ");return}const o=S.sheikhs.reduce((m,s)=>Math.max(m,s.order||0,ord(s,3),ord(s,5)),0)+1;const sid=uid(),d={name:n,order:o,o3:o,o5:o};keepPlaces(()=>{S.sheikhs.push({id:sid,...d});w(db.doc("sheikhs/"+sid).set(d))});render()}
+  else if(a==="up"||a==="down"){const wd=R.shH||5,L=SH(wd),i=L.findIndex(x=>x.id===id),j=a==="up"?i-1:i+1;if(i<0||!L[j])return;
+    keepPlaces(()=>{[L[i],L[j]]=[L[j],L[i]];L.forEach((s,k)=>{if(ord(s,wd)!==k+1||s["o"+wd]==null){s["o"+wd]=k+1;w(db.doc("sheikhs/"+s.id).update({["o"+wd]:k+1}))}})});render()}
+  else if(a==="shh"){R.shH=+b.dataset.h;render()}
   else if(a==="xlsx")exportXlsx();
   else if(a==="importpoems"){let c=0;DEFAULT_POEMS.forEach(n=>{if(!S.poems.some(x=>x.name===n)){addPoem(n);c++}});render();toast("أُضيفت "+c+" منظومة")}
   else if(a==="addpoem"){const i=$("#n-poem");const n=i.value.trim();if(!n){toast("اكتب اسم القصيدة");i.focus();return}if(S.poems.some(x=>x.name===n)){toast("القصيدة موجودة في القائمة");return}addPoem(n);render();toast("أُضيفت القصيدة");const j=$("#n-poem");j&&j.focus()}
-  else if(a==="importsh"&&!S.sheikhs.length){DEFAULT_SH.forEach((x,i)=>{const id="sh"+(i+1),d={name:x.name,order:i+1};if(x.alt)d.alt=x.alt;S.sheikhs.push({id,...d});w(db.doc("sheikhs/"+id).set(d))});render();toast("أُضيف المشايخ")}
+  else if(a==="importsh"&&!S.sheikhs.length){DEFAULT_SH.forEach((x,i)=>{const id="sh"+(i+1),d={name:x.name,order:i+1,o3:i+1,o5:i+1};if(x.alt)d.alt=x.alt;S.sheikhs.push({id,...d});w(db.doc("sheikhs/"+id).set(d))});render();toast("أُضيف المشايخ")}
 });
 document.addEventListener("change",e=>{
   const t=e.target;if(!S.ready)return;const a=t.dataset.a;
   if(t.id==="t-date"&&t.value){cur.date=t.value;cur.type=typeFor(cur.date);confirmKey="";UI.abs="";t.blur();render()}
-  else if(a==="seth"){const st=S.students.find(x=>x.id===t.dataset.s);const cs=slotOf(st,refDate(hq(st)));st.halaqa=+t.value;st.offset=mod(cs-idx(refDate(st.halaqa),st.halaqa),S.sheikhs.length);w(db.doc("students/"+st.id).update({halaqa:st.halaqa,offset:st.offset}));t.blur();render();toast("نُقل إلى "+HN[st.halaqa])}
-  else if(a==="setslot"){const st=S.students.find(x=>x.id===t.dataset.s);st.offset=mod(+t.value-idx(refDate(hq(st)),hq(st)),S.sheikhs.length);w(db.doc("students/"+st.id).update({offset:st.offset}));t.blur();render();toast("صُحّح الدور")}
+  else if(a==="seth"){const st=S.students.find(x=>x.id===t.dataset.s);const cur0=sheikhOf(st,refDate(hq(st)));st.halaqa=+t.value;const L=SH(st.halaqa);let cs=L.findIndex(x=>cur0&&x.id===cur0.id);if(cs<0)cs=0;st.offset=mod(cs-idx(refDate(st.halaqa),st.halaqa),Math.max(1,L.length));w(db.doc("students/"+st.id).update({halaqa:st.halaqa,offset:st.offset}));t.blur();render();toast("نُقل إلى "+HN[st.halaqa])}
+  else if(a==="setslot"){const st=S.students.find(x=>x.id===t.dataset.s);st.offset=mod(+t.value-idx(refDate(hq(st)),hq(st)),Math.max(1,SH(hq(st)).length));w(db.doc("students/"+st.id).update({offset:st.offset}));t.blur();render();toast("صُحّح الدور")}
   else if(a==="renpoem"){const n=t.value.trim();const x=S.poems.find(y=>y.id===t.dataset.s);if(!x||!n||n===x.name){if(x)t.value=x.name;return}
     const old=x.name;x.name=n;w(db.doc("poems/"+x.id).update({name:n}));
     Object.values(S.records).filter(r=>r.poem===old).forEach(r=>{r.poem=n;w(db.doc("records/"+rid(r.date,r.studentId)).update({poem:n}))});toast("حُدّث اسم القصيدة في القائمة وفي السجلات")}
+  else if(a==="part"){const wd=R.shH||5,sh=S.sheikhs.find(x=>x.id===t.dataset.s);if(!sh)return;
+    if(!t.checked&&SH(wd).length<=1){t.checked=true;toast("يلزم شيخ واحد على الأقل في الحلقة");return}
+    keepPlaces(()=>{sh["in"+wd]=t.checked;if(t.checked){const mx=SH(wd).filter(x=>x.id!==sh.id).reduce((m,x)=>Math.max(m,ord(x,wd)),0);sh["o"+wd]=mx+1}
+      w(db.doc("sheikhs/"+sh.id).update({["in"+wd]:t.checked,["o"+wd]:ord(sh,wd)}))});t.blur();render()}
   else if(a==="rensh"||a==="altsh"){const n=t.value.trim();const s=S.sheikhs.find(x=>x.id===t.dataset.s);const f=a==="rensh"?"name":"alt";if(s&&(n||f==="alt")&&n!==(s[f]||"")){s[f]=n;w(db.doc("sheikhs/"+s.id).update({[f]:n}));toast("حُفظ")}}
   else if(t.id==="r-from"&&t.value){R.from=t.value;t.blur();render()}
   else if(t.id==="r-to"&&t.value){R.to=t.value;t.blur();render()}

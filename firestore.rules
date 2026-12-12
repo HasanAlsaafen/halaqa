@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // كل سجل محفوظ تحت مفتاح سري طويل موجود في الرابط فقط
+    match /h/{key}/{coll}/{doc} {
+      allow read, write: if key.size() >= 20
+        && coll in ['sheikhs', 'students', 'records', 'sessions'];
+    }
+  }
+}

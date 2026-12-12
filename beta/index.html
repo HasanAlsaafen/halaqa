@@ -263,6 +263,15 @@ th{font-weight:700;background:var(--soft)}
 #mus .sel b{color:var(--green)}
 #mus .foot .row2{display:flex;gap:8px}
 #mus .foot .row2 button{flex:1;min-height:50px;font-size:17px}
+#mus .ptitle{text-align:center;font:700 21px "Amiri",serif;color:var(--green);margin:4px 0 2px}
+#mus .pauth{text-align:center;font-size:13px;color:var(--mute);margin-bottom:10px}
+#mus .bab{text-align:center;font:700 18px "Amiri",serif;color:var(--gold);margin:16px 0 6px}
+#mus .bt{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 10px;align-items:baseline;padding:6px 6px;border-radius:6px;cursor:pointer;font:400 19px/1.9 "Amiri",serif}
+#mus .bt .bn{font:700 13px "Amiri",serif;color:var(--gold);min-width:26px;text-align:center}
+#mus .bt .sd{text-align:center}#mus .bt .aj{text-align:center}
+#mus .bt.in{background:color-mix(in srgb,var(--green) 14%,transparent)}
+#mus .bt.a,#mus .bt.b{background:color-mix(in srgb,var(--gold) 32%,transparent)}
+@media(max-width:480px){#mus .bt{grid-template-columns:auto 1fr;font-size:18px}#mus .bt .aj{grid-column:2}#mus .bt .sd{text-align:right}#mus .bt .aj{text-align:left}}
 .credit{font-size:11px;color:var(--mute);text-align:center;margin-top:18px}
 </style>
 <div id="mus" role="dialog" aria-modal="true" aria-label="المصحف"></div>
@@ -729,7 +738,7 @@ function vMine(){
       ${dn?`<span class="nx" style="color:var(--green)">قرأ اليوم: ${esc(summ(r).replace(/، عند .*$/,""))}${r.dur?" ("+Math.round(r.dur/60)+" د)":""}</span>`:ab?`<span class="ln" style="color:var(--bad)">غائب</span>`:nextTxt(g)?`<span class="nx">يكمل اليوم: ${esc(nextTxt(g))}</span>`:""}
       ${se&&!dn&&!ab?`<span class="alloc" data-alloc>&nbsp;</span>`:""}</div></div>
       <div class="acts">${dn?`<button class="lite" data-a="read" data-s="${esc(st.id)}">تعديل القراءة</button>`:ab?`<button class="lite" data-a="mabs" data-s="${esc(st.id)}">حاضر</button>`:`<button data-a="read" data-s="${esc(st.id)}">ابدأ القراءة</button><button class="lite" data-a="mabs" data-s="${esc(st.id)}" style="flex:0 0 auto">غائب</button>`}</div></div>`}).join("");
-  h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0.</p>`;
+  h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0. نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0.</p>`;
   return h}
 let mineTimer=null;
 function tickMine(){clearInterval(mineTimer);const f=()=>{if(view()!=="mine"||!$("#isha-left")&&!$("#per-line")){return}
@@ -740,6 +749,10 @@ function tickMine(){clearInterval(mineTimer);const f=()=>{if(view()!=="mine"||!$
 /* ---------- المصحف ---------- */
 let QURAN=null,qp=null;
 function loadQuran(){if(QURAN)return Promise.resolve(QURAN);if(qp)return qp;qp=fetch("quran.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>QURAN=j).catch(e=>{qp=null;throw e});return qp}
+let POEMS=null,pp=null;
+function loadPoems(){if(POEMS)return Promise.resolve(POEMS);if(pp)return pp;pp=fetch("poems.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>POEMS=j).catch(e=>{pp=null;throw e});return pp}
+const poemKey=n=>!n?"":/تحفة الأطفال/.test(n)?"tuhfa":/الجزرية|المقدمة الجزري/.test(n)?"jazariyya":/الشاطبية|حرز الأماني/.test(n)?"shatibiyya":"";
+const poemText=n=>POEMS&&POEMS[poemKey(n)]||null;
 const M={sid:"",surah:"",a:null,b:null,poem:"",pf:null,pt:null,tab:"q",t0:0,allot:0,timer:null};
 async function openMus(sid){
   const st=S.students.find(x=>x.id===sid);if(!st)return;
@@ -748,7 +761,7 @@ async function openMus(sid){
   if(r&&r.surah){M.surah=r.surah;M.a=r.from||null;M.b=r.to||null}else{M.surah=g.q&&g.q.nx?g.q.nx.s:(g.q?g.q.s:"الفاتحة");M.a=g.q&&g.q.nx?g.q.nx.a:null;M.b=null}
   if(r&&r.poem){M.poem=r.poem;M.pf=r.pfrom||null;M.pt=r.pto||null}else{M.poem=g.p?g.p.n:"";M.pf=g.p?g.p.nx.v:null;M.pt=null}
   $("#mus").classList.add("on");document.body.style.overflow="hidden";drawMus(true);
-  try{await loadQuran()}catch(_){toast("تعذر تحميل نص المصحف. افتح التطبيق مرة وأنت متصل بالإنترنت.")}
+  try{await Promise.all([loadQuran(),loadPoems().catch(()=>{})])}catch(_){toast("تعذر تحميل نص المصحف. افتح التطبيق مرة وأنت متصل بالإنترنت.")}
   drawMus(true);clearInterval(M.timer);M.timer=setInterval(musClock,1000);musClock()}
 function closeMus(){$("#mus").classList.remove("on");document.body.style.overflow="";clearInterval(M.timer);M.sid=""}
 function musClock(){const e=$("#mclock");if(!e)return;const el=Date.now()-M.t0;e.innerHTML=dur(el)+(M.allot?`<small>من ${dur(M.allot)}</small>`:"<small>مدة القراءة</small>");e.classList.toggle("over",!!M.allot&&el>M.allot)}
@@ -757,21 +770,28 @@ function drawMus(scroll){
   const st=S.students.find(x=>x.id===M.sid)||{},i=SURAH.indexOf(M.surah);
   let h=`<div class="bar"><div class="t"><b>${esc(st.name||"")}</b><small>${esc(fmt(cur.date))}</small></div><div class="clock" id="mclock"></div><button class="x" data-a="musx" aria-label="إغلاق">إغلاق</button></div>
   <div class="tabs"><div class="seg" role="group" aria-label="نوع القراءة"><button data-a="mtab" data-t="q" class="${M.tab==="q"?"on":""}">القرآن</button><button data-a="mtab" data-t="p" class="${M.tab==="p"?"on":""}">الشعر</button></div>
-  ${M.tab==="q"?`<select data-a="msurah" aria-label="السورة">${SURAH.map((s,k)=>`<option value="${s}"${s===M.surah?" selected":""}>${k+1}. ${s}</option>`).join("")}</select>`:""}</div><div class="page" id="mpage">`;
+  ${M.tab==="q"?`<select data-a="msurah" aria-label="السورة">${SURAH.map((s,k)=>`<option value="${s}"${s===M.surah?" selected":""}>${k+1}. ${s}</option>`).join("")}</select>`:`<select id="mpoem" data-a="mpoemsel" aria-label="القصيدة"><option value="">اختر القصيدة</option>${S.poems.map(x=>`<option${x.name===M.poem?" selected":""}>${esc(x.name)}</option>`).join("")}${M.poem&&!S.poems.some(x=>x.name===M.poem)?`<option selected>${esc(M.poem)}</option>`:""}</select>`}</div><div class="page" id="mpage">`;
   if(M.tab==="q"){
     if(!QURAN)h+=`<p class="empty" style="text-align:center">جارٍ تحميل المصحف...</p>`;
     else{const ay=QURAN[i]||[];h+=`<div class="sname">سورة ${esc(M.surah)}</div>${i>0&&i!==8?`<div class="basmala">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`:""}<div class="qtext">${ay.map((t,k)=>{const n=k+1,lo=M.a,hi=M.b||M.a,cls=lo&&n>=lo&&n<=hi?(n===lo?" a in":n===hi?" b in":" in"):"";return`<span class="ay${cls}" data-a="ayah" data-n="${n}" id="ay${n}">${esc(t)} <span class="an">﴿${n}﴾</span></span> `}).join("")}</div>`}
   }else{
-    h+=`<div class="poem"><label class="f">القصيدة<select id="mpoem"><option value="">اختر القصيدة</option>${S.poems.map(x=>`<option${x.name===M.poem?" selected":""}>${esc(x.name)}</option>`).join("")}${M.poem&&!S.poems.some(x=>x.name===M.poem)?`<option selected>${esc(M.poem)}</option>`:""}</select></label>
-      <div class="two"><label class="f">من بيت<input id="mpf" type="number" inputmode="numeric" min="1" value="${M.pf||""}"></label><label class="f">إلى بيت<input id="mpt" type="number" inputmode="numeric" min="1" value="${M.pt||""}"></label></div></div>`}
-  h+=`</div><div class="foot"><div class="sel" id="msel">${M.tab==="q"?(M.a?(M.b?"":"اضغط على آخر آية قرأها. "):"اضغط على أول آية يبدأ منها. "):""}${selTxt()?`<b>${esc(selTxt())}</b>`:"لم يُحدَّد شيء بعد"}</div>
+    const P=poemText(M.poem);
+    if(!M.poem)h+=`<p class="empty" style="text-align:center">اختر القصيدة من القائمة أعلاه.</p>`;
+    else if(P){const hs=new Map(P.h.map(([i,t])=>[i,t]));h+=`<div class="ptitle">${esc(P.t)}</div><div class="pauth">${esc(P.a)}</div>`;
+      h+=P.v.map(([sd,aj],k)=>{const n=k+1,lo=M.pf,hi=M.pt||M.pf,cls=lo&&n>=lo&&n<=hi?(n===lo?" a in":n===hi?" b in":" in"):"";return(hs.has(k)?`<div class="bab">${esc(hs.get(k))}</div>`:"")+`<div class="bt${cls}" data-a="bayt" data-n="${n}" id="bt${n}"><span class="bn">${n}</span><span class="sd">${esc(sd)}</span><span class="aj">${esc(aj)}</span></div>`}).join("")}
+    else h+=`<div class="poem"><p class="notice" style="margin:0">لا يتوفر نص محقق لهذه القصيدة في التطبيق بعد، فاكتب رقمي البيتين.</p><div class="two"><label class="f">من بيت<input id="mpf" type="number" inputmode="numeric" min="1" value="${M.pf||""}"></label><label class="f">إلى بيت<input id="mpt" type="number" inputmode="numeric" min="1" value="${M.pt||""}"></label></div></div>`}
+  h+=`</div><div class="foot"><div class="sel" id="msel">${M.tab==="q"?(M.a?(M.b?"":"اضغط على آخر آية قرأها. "):"اضغط على أول آية يبدأ منها. "):poemText(M.poem)?(M.pf?(M.pt?"":"اضغط على آخر بيت قرأه. "):"اضغط على أول بيت يبدأ منه. "):""}${selTxt()?`<b>${esc(selTxt())}</b>`:"لم يُحدَّد شيء بعد"}</div>
     <div class="row2"><button class="lite" data-a="mclear">مسح التحديد</button><button data-a="mdone">إنهاء القراءة</button></div></div>`;
   $("#mus").innerHTML=h;musClock();
-  if(scroll&&M.tab==="q"&&M.a){const e=$("#ay"+M.a);if(e)setTimeout(()=>e.scrollIntoView({block:"center"}),30)}}
+  if(scroll&&M.tab==="q"&&M.a){const e=$("#ay"+M.a);if(e)setTimeout(()=>e.scrollIntoView({block:"center"}),30)}
+  if(scroll&&M.tab==="p"&&M.pf){const e=$("#bt"+M.pf);if(e)setTimeout(()=>e.scrollIntoView({block:"center"}),30)}}
+function tapBayt(n){if(!M.pf||M.pt){M.pf=n;M.pt=null}else if(n<M.pf){M.pt=M.pf;M.pf=n}else M.pt=n;
+  const lo=M.pf,hi=M.pt||M.pf;document.querySelectorAll("#mus .bt").forEach(e=>{const k=+e.dataset.n;e.className="bt"+(k>=lo&&k<=hi?(k===lo?" a in":k===hi?" b in":" in"):"")});
+  $("#msel").innerHTML=(M.pt?"":"اضغط على آخر بيت قرأه. ")+`<b>${esc(selTxt())}</b>`}
 function tapAyah(n){if(!M.a||M.b){M.a=n;M.b=null}else if(n<M.a){M.b=M.a;M.a=n}else M.b=n;
   const lo=M.a,hi=M.b||M.a;document.querySelectorAll("#mus .ay").forEach(e=>{const k=+e.dataset.n;e.className="ay"+(k>=lo&&k<=hi?(k===lo?" a in":k===hi?" b in":" in"):"")});
   $("#msel").innerHTML=(M.b?"":"اضغط على آخر آية قرأها. ")+`<b>${esc(selTxt())}</b>`}
-function readPoemFields(){if(M.tab!=="p")return;const v=k=>{const x=parseInt(($(k)||{}).value,10);return x>0?x:null};M.poem=($("#mpoem")||{}).value||"";M.pf=v("#mpf");M.pt=v("#mpt")}
+function readPoemFields(){if(M.tab!=="p")return;const v=k=>{const x=parseInt(($(k)||{}).value,10);return x>0?x:null};M.poem=($("#mpoem")||{}).value||M.poem;if($("#mpf")){M.pf=v("#mpf");M.pt=v("#mpt")}}
 function finishMus(){
   readPoemFields();
   if(!(M.surah&&M.a)&&!(M.poem&&M.pf)){toast("حدّد أول آية أو بيت قرأه الطالب");return}
@@ -796,6 +816,7 @@ document.addEventListener("click",e=>{
   else if(a==="musx")closeMus();
   else if(a==="mtab"){readPoemFields();M.tab=b.dataset.t;drawMus(true)}
   else if(a==="ayah")tapAyah(+b.dataset.n);
+  else if(a==="bayt")tapBayt(+b.dataset.n);
   else if(a==="mclear"){if(M.tab==="q"){M.a=null;M.b=null}else{M.pf=null;M.pt=null;M.poem=""}drawMus(false)}
   else if(a==="mdone")finishMus();
   else if(a==="pinreset"){const s=S.sheikhs.find(x=>x.id===b.dataset.s);if(s){delete s.pin;w(db.doc("sheikhs/"+s.id).update({pin:firebase.firestore.FieldValue.delete()}));render();toast("أُلغي رمز "+s.name+"، ويختار رمزا جديدا عند دخوله")}}
@@ -803,7 +824,8 @@ document.addEventListener("click",e=>{
 document.addEventListener("change",e=>{const t=e.target,a=t.dataset.a;
   if(a==="msurah"){M.surah=t.value;M.a=null;M.b=null;drawMus(false);$("#mpage").scrollTop=0}
   else if(a==="city"){CITY=t.value;try{localStorage.setItem("halaqa-city",CITY)}catch(_){}t.blur();render()}
-  else if(t.id==="mpoem"||t.id==="mpf"||t.id==="mpt"){readPoemFields();$("#msel").innerHTML=selTxt()?`<b>${esc(selTxt())}</b>`:"لم يُحدَّد شيء بعد"}});
+  else if(t.id==="mpoem"){M.poem=t.value;const g=reached(M.sid);M.pf=g.p&&g.p.n===M.poem?g.p.nx.v:null;M.pt=null;drawMus(true)}
+  else if(t.id==="mpf"||t.id==="mpt"){readPoemFields();$("#msel").innerHTML=selTxt()?`<b>${esc(selTxt())}</b>`:"لم يُحدَّد شيء بعد"}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="pin1"||e.target.id==="pin2")){e.preventDefault();doLogin()}if(e.key==="Escape"&&M.sid)closeMus()});
 
 /* ---------- الأحداث ---------- */

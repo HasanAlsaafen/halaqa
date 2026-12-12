@@ -4,7 +4,7 @@ service cloud.firestore {
     // كل سجل محفوظ تحت مفتاح سري طويل موجود في الرابط فقط
     match /h/{key}/{coll}/{doc} {
       allow read, write: if key.size() >= 20
-        && coll in ['sheikhs', 'students', 'records', 'sessions'];
+        && coll in ['sheikhs', 'students', 'records', 'sessions', 'poems'];
     }
   }
 }

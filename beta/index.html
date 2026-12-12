@@ -941,9 +941,14 @@ document.addEventListener("keydown",e=>{
   const base="h/"+KEY+"/";
   db={collection:c=>fs.collection(base+c),doc:p=>fs.doc(base+p)};
   let got=0;const need=5;
-  const sub=(c,fn)=>{let first=true;db.collection(c).onSnapshot(sn=>{fn(sn.docs.map(d=>({id:d.id,...d.data()})));if(first){first=false;if(++got===need){S.ready=true;clearTimeout(timer);$("#msg").style.display="none";render()}}else render()},
+  const sub=(c,fn)=>{let first=true;db.collection(c).onSnapshot(sn=>{fn(sn.docs.map(d=>({id:d.id,...d.data()})),sn);if(first){first=false;if(++got===need){S.ready=true;clearTimeout(timer);$("#msg").style.display="none";render()}}else render()},
     err=>{clearTimeout(timer);fail("تعذرت قراءة السجل"+(err&&err.message?": "+err.message:""))})};
-  sub("sheikhs",d=>{S.admin=d.find(x=>x.id==="_admin")||null;S.sheikhs=d.filter(x=>x.id[0]!=="_").sort((a,b)=>(a.order||0)-(b.order||0))});
+  let pshDone=false;
+  sub("sheikhs",(d,sn)=>{S.admin=d.find(x=>x.id==="_admin")||null;S.sheikhs=d.filter(x=>x.id[0]!=="_").sort((a,b)=>(a.order||0)-(b.order||0));
+    /* إضافة مشايخ الشعر المعتمدين مرة واحدة تلقائيا، بعد قراءة الخادم لا الذاكرة المحلية */
+    if(!pshDone&&!(sn&&sn.metadata&&sn.metadata.fromCache)){pshDone=true;const c=d.find(x=>x.id==="_cfg");
+      if(!(c&&c.psh)){DEFAULT_PSH.forEach((n,i)=>{if(!d.some(x=>x.kind==="p"&&x.name===n)){const v={name:n,kind:"p",order:901+i};w(db.doc("sheikhs/psh"+(i+1)).set(v,{merge:true}));S.sheikhs.push({id:"psh"+(i+1),...v})}});
+        w(db.doc("sheikhs/_cfg").set({psh:true},{merge:true}))}}});
   sub("students",d=>S.students=d);
   sub("records",d=>{const m={};d.forEach(r=>{m[rid(r.date,r.studentId)]=r});S.records=m});
   sub("sessions",d=>{const m={};d.forEach(s=>{m[s.date||s.id]=s});S.sessions=m});

@@ -598,10 +598,16 @@ document.addEventListener("keydown",e=>{
   let KEY=new URLSearchParams(location.search).get("k")||"";
   try{if(KEY.length>=20)localStorage.setItem("halaqa-key",KEY);else{const k=localStorage.getItem("halaqa-key")||"";if(k.length>=20){KEY=k;history.replaceState(null,"","?k="+encodeURIComponent(k)+location.hash)}}}catch(_){}
   netUI();
+  if(KEY.length>=20){try{const base=new URL("./",location.href).href,mf={name:"سجل الحلقة",short_name:"سجل الحلقة",lang:"ar",dir:"rtl",display:"standalone",background_color:"#f4efe2",theme_color:"#1c3c29",scope:base,start_url:base+"?k="+encodeURIComponent(KEY),icons:[{src:base+"icon-192.png",sizes:"192x192",type:"image/png"},{src:base+"icon-512.png",sizes:"512x512",type:"image/png"}]};
+    const l=document.querySelector('link[rel="manifest"]');if(l)l.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:"application/manifest+json"}))}catch(_){}}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
   if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
   if(!FIREBASE.apiKey){clearTimeout(timer);fail("لم تُضبط قاعدة البيانات بعد.");return}
-  if(KEY.length<20){clearTimeout(timer);fail("الرابط ناقص. افتح السجل من الرابط الكامل الذي أُرسل إليك.");return}
+  if(KEY.length<20){clearTimeout(timer);$("#msg").style.display="none";
+    $("#view").innerHTML=`<div class="card"><h2 style="font-size:22px;margin-bottom:6px">فتح السجل</h2><p class="note" style="margin-top:0">الصق هنا رابط السجل الكامل الذي أُرسل إليك، مرة واحدة فقط، ويُحفظ على هذا الجهاز.</p><input id="lnk" placeholder="https://hasanalsaafen.github.io/halaqa/?k=..." dir="ltr" autocomplete="off"><button id="lnk-go" style="width:100%;margin-top:10px">فتح السجل</button></div>`;
+    const go=()=>{const v=$("#lnk").value.trim();let k="";try{k=new URL(v).searchParams.get("k")||""}catch(_){const m=v.match(/[?&]k=([^&#\s]+)/);k=m?decodeURIComponent(m[1]):(v.length>=20&&!/\s/.test(v)?v:"")}
+      if(k.length<20){toast("الرابط غير صحيح، تأكد أنك نسخته كاملا");return}try{localStorage.setItem("halaqa-key",k)}catch(_){}location.replace(location.pathname+"?k="+encodeURIComponent(k)+"#today")};
+    $("#lnk-go").onclick=go;$("#lnk").addEventListener("keydown",e=>{if(e.key==="Enter")go()});return}
   if(!window.firebase){clearTimeout(timer);fail("تعذر تحميل السجل. افتحه مرة واحدة على الأقل وأنت متصل بالإنترنت حتى يُحفظ على الجهاز.");return}
   firebase.initializeApp(FIREBASE);
   const fs=firebase.firestore();

@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="سجل الحلقة">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231c3c29'/%3E%3Cpath d='M32 10l6 6h8v8l6 6-6 6v8h-8l-6 6-6-6h-8v-8l-6-6 6-6v-8h8z' fill='none' stroke='%23c9a85a' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -51,6 +53,11 @@ nav a.on{color:var(--green);border-bottom-color:var(--gold)}
  nav a.on{border-top-color:var(--gold)}
 }
 </style>
+<style>
+#net{display:none;background:#7a5b12;color:#fff8e6;text-align:center;font-size:14px;padding:6px 12px}
+#net.on{display:block}#net.sync{background:#1f5130}
+</style>
+<div id="net" role="status"></div>
 <header>
 <div class="basm">بسم الله الرحمن الرحيم</div>
 <h1>سجل الحلقة</h1>
@@ -251,7 +258,13 @@ const cur={date:firstLesson(today)};cur.type=typeFor(cur.date);
 const R={from:ymd(new Date(new Date().getFullYear(),new Date().getMonth(),1)),to:today,type:"الكل",student:""};
 
 let tt;const toast=t=>{const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(tt);tt=setTimeout(()=>e.style.display="none",3200)};
-const w=p=>Promise.resolve(p).catch(e=>toast("لم يُحفظ: "+((e&&e.message)||"خطأ في الاتصال")));
+let PEND=0;
+function netUI(){const n=$("#net");if(!n)return;const off=!navigator.onLine;
+  if(off){n.className="on";n.textContent="أنت غير متصل بالإنترنت. السجل يعمل كالمعتاد، وكل ما تسجله محفوظ على الجهاز"+(PEND?" ("+PEND+" تغييرات بانتظار الرفع)":"")+" وسيُرفع تلقائيا عند الاتصال."}
+  else if(PEND){n.className="on sync";n.textContent="جارٍ رفع "+PEND+" تغييرات..."}
+  else{n.className="";n.textContent=""}}
+addEventListener("online",netUI);addEventListener("offline",netUI);
+const w=p=>{PEND++;netUI();return Promise.resolve(p).catch(e=>toast("لم يُحفظ: "+((e&&e.message)||"خطأ في الاتصال"))).finally(()=>{PEND=Math.max(0,PEND-1);netUI()})};
 const fail=t=>{const m=$("#msg");m.textContent=t;m.style.display="block";$("#view").innerHTML=""};
 const view=()=>{const h=location.hash.slice(1);return["today","students","sheikhs","reports"].includes(h)?h:"today"};
 const summ=r=>{
@@ -555,11 +568,15 @@ document.addEventListener("keydown",e=>{
 
 /* ---------- البيانات ---------- */
 (()=>{
-  const timer=setTimeout(()=>{if(!S.ready)fail("تعذر فتح السجل. تأكد من الاتصال بالإنترنت ثم أعد فتح الصفحة.")},12000);
-  const KEY=new URLSearchParams(location.search).get("k")||"";
+  const timer=setTimeout(()=>{if(!S.ready)fail(navigator.onLine?"تعذر فتح السجل. تأكد من الاتصال بالإنترنت ثم أعد فتح الصفحة.":"لا توجد بيانات محفوظة على هذا الجهاز بعد. افتح السجل مرة واحدة وأنت متصل بالإنترنت، وبعدها يعمل دون اتصال.")},12000);
+  let KEY=new URLSearchParams(location.search).get("k")||"";
+  try{if(KEY.length>=20)localStorage.setItem("halaqa-key",KEY);else{const k=localStorage.getItem("halaqa-key")||"";if(k.length>=20){KEY=k;history.replaceState(null,"","?k="+encodeURIComponent(k)+location.hash)}}}catch(_){}
+  netUI();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
   if(!FIREBASE.apiKey){clearTimeout(timer);fail("لم تُضبط قاعدة البيانات بعد.");return}
   if(KEY.length<20){clearTimeout(timer);fail("الرابط ناقص. افتح السجل من الرابط الكامل الذي أُرسل إليك.");return}
-  if(!window.firebase){clearTimeout(timer);fail("تعذر تحميل قاعدة البيانات. تأكد من الاتصال بالإنترنت.");return}
+  if(!window.firebase){clearTimeout(timer);fail("تعذر تحميل السجل. افتحه مرة واحدة على الأقل وأنت متصل بالإنترنت حتى يُحفظ على الجهاز.");return}
   firebase.initializeApp(FIREBASE);
   const fs=firebase.firestore();
   try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(_){}

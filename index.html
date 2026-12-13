@@ -9,6 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="سجل الحلقة">
 <link rel="manifest" href="manifest.json">
+<script>var IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);</script>
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231c3c29'/%3E%3Cpath d='M32 10l6 6h8v8l6 6-6 6v8h-8l-6 6-6-6h-8v-8l-6-6 6-6v-8h8z' fill='none' stroke='%23c9a85a' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -645,7 +646,7 @@ document.addEventListener("keydown",e=>{
   let KEY=new URLSearchParams(location.search).get("k")||"";
   try{if(KEY.length>=20)localStorage.setItem("halaqa-key",KEY);else{const k=localStorage.getItem("halaqa-key")||"";if(k.length>=20){KEY=k;history.replaceState(null,"","?k="+encodeURIComponent(k)+location.hash)}}}catch(_){}
   netUI();
-  if(KEY.length>=20){try{const base=new URL("./",location.href).href,mf={name:"سجل الحلقة",short_name:"سجل الحلقة",lang:"ar",dir:"rtl",display:"standalone",background_color:"#f4efe2",theme_color:"#1c3c29",scope:base,start_url:base+"?k="+encodeURIComponent(KEY),icons:[{src:base+"icon-192.png",sizes:"192x192",type:"image/png"},{src:base+"icon-512.png",sizes:"512x512",type:"image/png"}]};
+  if(KEY.length>=20&&IOS){try{const base=new URL("./",location.href).href,mf={name:"سجل الحلقة",short_name:"سجل الحلقة",lang:"ar",dir:"rtl",display:"standalone",background_color:"#f4efe2",theme_color:"#1c3c29",scope:base,start_url:base+"?k="+encodeURIComponent(KEY),icons:[{src:base+"icon-192.png",sizes:"192x192",type:"image/png"},{src:base+"icon-512.png",sizes:"512x512",type:"image/png"}]};
     const l=document.querySelector('link[rel="manifest"]');if(l)l.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:"application/manifest+json"}))}catch(_){}}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
   if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
@@ -672,5 +673,22 @@ document.addEventListener("keydown",e=>{
 })();
 }
 </script>
+<div id="inst" hidden role="dialog" aria-label="تثبيت التطبيق"><div class="ib"><b>ثبّت «سجل الحلقة» على هاتفك</b><span id="inst-t">يفتح كتطبيق مستقل من الشاشة الرئيسية، ويعمل دون إنترنت.</span></div><div class="ia"><button id="inst-no" class="lite">لاحقا</button><button id="inst-go">تثبيت</button></div></div>
+<style>#inst{position:fixed;inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:var(--paper,#fffaf0);color:var(--ink,#222);border:1.5px solid #b8963f;border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px #0003;display:grid;gap:10px;max-width:520px;margin-inline:auto}
+#inst[hidden]{display:none}#inst .ib{display:grid;gap:3px;font-size:14px}#inst .ib b{font-size:16px;color:var(--green,#1c3c29)}#inst .ia{display:flex;gap:8px}#inst .ia button{flex:1;min-height:44px}</style>
+<script>(function(){
+  var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;if(standalone)return;
+  var box=document.getElementById("inst"),txt=document.getElementById("inst-t"),go=document.getElementById("inst-go"),no=document.getElementById("inst-no"),ev=null,K="halaqa-inst-later";
+  function later(){try{return Date.now()-(+localStorage.getItem(K)||0)<3*864e5}catch(_){return false}}
+  function show(){if(!later())box.hidden=false}
+  addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;show()});
+  addEventListener("appinstalled",function(){box.hidden=true});
+  no.onclick=function(){box.hidden=true;try{localStorage.setItem(K,Date.now())}catch(_){}};
+  go.onclick=function(){
+    if(ev){ev.prompt();ev.userChoice.then(function(){ev=null;box.hidden=true});return}
+    if(IOS){txt.innerHTML="افتح الرابط في <b>Safari</b>، ثم اضغط زر المشاركة <b>⬆︎</b> أسفل الشاشة، واختر <b>«إضافة إلى الشاشة الرئيسية»</b>، ثم <b>«إضافة»</b>.";go.hidden=true;return}
+    txt.innerHTML="افتح قائمة المتصفح <b>⋮</b> واختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.";go.hidden=true};
+  if(IOS)setTimeout(show,2500);
+})();</script>
 </body>
 </html>

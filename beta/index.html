@@ -442,6 +442,10 @@ function vToday(){
   return h;
 }
 function baseRec(sid){const st=S.students.find(x=>x.id===sid)||{};const s=sheikhOf(st,cur.date);return{date:cur.date,type:cur.type,studentId:sid,studentName:st.name||"",sheikhId:s?s.id:"",sheikhName:s?teacher(cur.date,s):"",present:false}}
+/* حفظ جزء الشيخ فقط (القرآن أو الشعر) دمجا مع السجل، حتى لا يمحو حفظُ أحدهما ما سجله الآخر ولو كان أحدهما دون إنترنت */
+function saveRecPart(n,keys){const id=rid(n.date,n.studentId);n.ts=Date.now();S.records[id]=n;render();
+  const part={date:n.date,studentId:n.studentId,studentName:n.studentName||"",type:n.type,present:true,ts:n.ts};keys.forEach(k=>part[k]=n[k]===undefined?null:n[k]);
+  w(db.doc("records/"+id).set(part,{merge:true}))}
 function saveRec(n){const id=rid(n.date,n.studentId);n.ts=Date.now();S.records[id]=n;render();w(db.doc("records/"+id).set(n))}
 function saveSession(d,fn){
   const old=S.sessions[d]||{date:d,at:{}};const n=JSON.parse(JSON.stringify(old));n.at=n.at||{};fn(n);n.type=cur.type;n.date=d;
@@ -918,13 +922,13 @@ function finishMus(){
   if(M.pf&&M.pt&&M.pt<M.pf){toast("بيت النهاية قبل بيت البداية");return}
   const old=S.records[rid(cur.date,M.sid)]||baseRec(M.sid),el=Math.round((Date.now()-M.t0)/1000);
   const q=M.qs&&M.a,p=M.poem&&M.pf;
-  if(isP(pm)){saveRec({...old,type:cur.type,present:true,psheikhId:pm.id,psheikhName:pm.name,poem:M.poem,pfrom:M.pf,pto:M.pt||M.pf,verses:(M.pt||M.pf)-M.pf+1,pdur:el,ptest:M.isTest||false,ptres:M.isTest?(old.ptres||""):""});
+  if(isP(pm)){saveRecPart({...old,type:cur.type,present:true,psheikhId:pm.id,psheikhName:pm.name,poem:M.poem,pfrom:M.pf,pto:M.pt||M.pf,verses:(M.pt||M.pf)-M.pf+1,pdur:el,ptest:M.isTest||false,ptres:M.isTest?(old.ptres||""):""},["psheikhId","psheikhName","poem","pfrom","pto","verses","pdur","ptest","ptres"]);
     clearInterval(M.timer);startNext();drawMus(false);toast("حُفظت القراءة");return}
   const s=(pm&&!isP(pm)?pm:null)||sheikhOf(S.students.find(x=>x.id===M.sid),cur.date);
-  saveRec({...old,type:cur.type,present:true,sheikhId:s?s.id:old.sheikhId,sheikhName:s?teacher(cur.date,s):old.sheikhName,
+  (pm?saveRecPart:(n=>saveRec(n)))({...old,type:cur.type,present:true,sheikhId:s?s.id:old.sheikhId,sheikhName:s?teacher(cur.date,s):old.sheikhName,
     surah:q?M.qs:(old.surah||""),esurah:q?mRec().esurah:(old.esurah||""),from:q?M.a:old.from||null,to:q?(M.b||M.a):old.to||null,
     poem:p?M.poem:(old.poem||""),pfrom:p?M.pf:old.pfrom||null,pto:p?(M.pt||M.pf):old.pto||null,verses:p?((M.pt||M.pf)-M.pf+1):old.verses||null,
-    dur:el});
+    dur:el},pm?["sheikhId","sheikhName","surah","esurah","from","to","dur"]:null);
   const nm=(S.students.find(x=>x.id===M.sid)||{}).name;closeMus();toast("حُفظت قراءة "+nm)}
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b||!S.ready)return;const a=b.dataset.a;

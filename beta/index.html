@@ -843,7 +843,7 @@ function vMine(){
       ${pq?`<span class="pn">المطلوب للدرس القادم: ${esc(pnTxt(pq))}</span>`:""}
       ${se&&!dn&&!ab?`<span class="alloc" data-alloc>&nbsp;</span>`:""}</div></div>
       <div class="acts"${OPEN?"":" hidden"}>${dn?`<button class="lite" data-a="read" data-s="${esc(st.id)}">تعديل القراءة</button>${P?`<button class="lite" data-a="nextset" data-s="${esc(st.id)}">${pq?"تعديل المطلوب":"المطلوب القادم"}</button>`:""}`:ab?`<button class="lite" data-a="mabs" data-s="${esc(st.id)}">حاضر</button>`:`<button data-a="read" data-s="${esc(st.id)}">ابدأ القراءة</button><button class="lite" data-a="mabs" data-s="${esc(st.id)}" style="flex:0 0 auto">غائب</button>`}</div></div>`}).join("");
-  h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0. نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0.</p>`;
+  h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0. نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0. ونصا الدرة المضية وطيبة النشر مؤقتان غير مشكولين، من المكتبة الشاملة عبر مشروع OpenITI.</p>`;
   return h}
 let mineTimer=null,lastOpen=null;
 setInterval(()=>{if(!ROLE||ROLE.t==="admin")return;const o=editOpen();if(lastOpen!==null&&o!==lastOpen&&view()==="mine"&&!$("#mus:not([hidden])"))render();lastOpen=o},20000);
@@ -857,7 +857,7 @@ let QURAN=null,qp=null;
 function loadQuran(){if(QURAN)return Promise.resolve(QURAN);if(qp)return qp;qp=fetch("quran.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>QURAN=j).catch(e=>{qp=null;throw e});return qp}
 let POEMS=null,pp=null;
 function loadPoems(){if(POEMS)return Promise.resolve(POEMS);if(pp)return pp;pp=fetch("poems.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>POEMS=j).catch(e=>{pp=null;throw e});return pp}
-const poemKey=n=>!n?"":/تحفة الأطفال/.test(n)?"tuhfa":/الجزرية|المقدمة الجزري/.test(n)?"jazariyya":/الشاطبية|حرز الأماني/.test(n)?"shatibiyya":"";
+const poemKey=n=>!n?"":/تحفة الأطفال/.test(n)?"tuhfa":/الجزرية|المقدمة الجزري/.test(n)?"jazariyya":/الشاطبية|حرز الأماني/.test(n)?"shatibiyya":/الدرة المضية/.test(n)?"durra":/طيبة النشر/.test(n)?"tayyiba":"";
 const poemText=n=>POEMS&&POEMS[poemKey(n)]||null;
 const pnTxt=x=>!x?"":x.k==="t"?`اختبار في ${x.poem} كاملة`:`${x.poem} من بيت ${x.from}${x.to&&x.to!==x.from?" إلى "+x.to:""}`;
 /* المطلوب الذي حدده شيخ الشعر، ويبقى قائما حتى يقرأ الطالب الشعر في درس بعد تحديده */
@@ -923,7 +923,7 @@ function drawMus(scroll){
   }else{
     const P=poemText(M.poem);
     if(!M.poem)h+=`<p class="empty" style="text-align:center">اختر القصيدة من القائمة أعلاه.</p>`;
-    else if(P){const hs=new Map(P.h.map(([i,t])=>[i,t]));h+=`<div class="ptitle">${esc(P.t)}</div><div class="pauth">${esc(P.a)}</div>`;
+    else if(P){const hs=new Map(P.h.map(([i,t])=>[i,t]));h+=`<div class="ptitle">${esc(P.t)}</div><div class="pauth">${esc(P.a)}</div>${P.u?`<p class="notice" style="max-width:560px;margin:0 auto 10px;font-size:14px">نص مؤقت غير مشكول، من ${esc(P.src||"")}. سيُستبدل بنص مشكول محقق عند توفره، وقد يختلف ترقيم بعض الأبيات عن طبعتكم.</p>`:""}`;
       h+=P.v.map(([sd,aj],k)=>{const n=k+1,lo=M.pf,hi=M.pt||M.pf,cls=lo&&n>=lo&&n<=hi?(n===lo?" a in":n===hi?" b in":" in"):"";return(hs.has(k)?`<div class="bab">${esc(hs.get(k))}</div>`:"")+`<div class="bt${cls}" data-a="bayt" data-n="${n}" id="bt${n}"><span class="bn">${n}</span><span class="sd">${esc(sd)}</span><span class="aj">${esc(aj)}</span></div>`}).join("")}
     else h+=`<div class="poem"><p class="notice" style="margin:0">لا يتوفر نص محقق لهذه القصيدة في التطبيق بعد، فاكتب رقمي البيتين.</p><div class="two"><label class="f">من بيت<input id="mpf" type="number" inputmode="numeric" min="1" value="${M.pf||""}"></label><label class="f">إلى بيت<input id="mpt" type="number" inputmode="numeric" min="1" value="${M.pt||""}"></label></div></div>`}
   h+=`</div><div class="foot"><div class="sel" id="msel">${M.tab==="p"&&M.isTest?"اختبار في القصيدة كاملة. ":""}${M.tab==="q"?(M.a?(M.b?"":"اضغط على آخر آية قرأها، ولو في سورة أخرى من القائمة. "):"اضغط على أول آية يبدأ منها. "):poemText(M.poem)?(M.pf?(M.pt?"":"اضغط على آخر بيت قرأه. "):"اضغط على أول بيت يبدأ منه. "):""}${selTxt()?`<b>${esc(selTxt())}</b>`:"لم يُحدَّد شيء بعد"}</div>

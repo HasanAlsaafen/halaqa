@@ -768,10 +768,10 @@ function sunPos(jd){const D=jd-2451545,g=fixA(357.529+0.98560028*D),q=fixA(280.4
 function sunEv(dateStr,alt){const[y,m,d]=dateStr.split("-").map(Number),[lat,lng]=CITIES[CITY]||CITIES["الخليل"],j0=julian(y,m,d)-lng/360;
   let t=19-2;for(let k=0;k<3;k++){const sp=sunPos(j0+t/24),noon=12-lng/15-sp.eqt,c=(Math.sin(rad(alt))-Math.sin(rad(sp.decl))*Math.sin(rad(lat)))/(Math.cos(rad(sp.decl))*Math.cos(rad(lat)));t=noon+deg(Math.acos(Math.max(-1,Math.min(1,c))))/15}
   return Date.UTC(y,m-1,d)+t*3600e3}
-const ishaAt=ds=>sunEv(ds,-17.5),maghribAt=ds=>sunEv(ds,-0.833);
+const ishaAt=ds=>sunEv(ds,-17.5),maghribAt=ds=>sunEv(ds,-0.833),GRACE=10*60e3,closeAt=ds=>ishaAt(ds)+GRACE;
 /* التسجيل للمشايخ مفتوح فقط يومي الأربعاء والجمعة بين المغرب والعشاء؛ المسؤول غير مقيد */
-function editOpen(){if(!ROLE||ROLE.t==="admin")return true;const wd=wdOf(today);if(wd!==3&&wd!==5)return false;const n=Date.now();return n>=maghribAt(today)&&n<=ishaAt(today)}
-function lockMsg(){let d=today;for(let k=0;k<8;k++,d=addDays(d,1)){const wd=wdOf(d);if((wd===3||wd===5)&&(d!==today||Date.now()<ishaAt(d)))return`التسجيل مغلق الآن. يُفتح ${d===today?"اليوم":"يوم "+DAYS[wd]+" "+fmt(d).replace(/^\S+\s/,"")} من المغرب (${hhmm(maghribAt(d))}) حتى العشاء (${hhmm(ishaAt(d))}).`}return"التسجيل مغلق الآن."}
+function editOpen(){if(!ROLE||ROLE.t==="admin")return true;const wd=wdOf(today);if(wd!==3&&wd!==5)return false;const n=Date.now();return n>=maghribAt(today)&&n<=closeAt(today)}
+function lockMsg(){let d=today;for(let k=0;k<8;k++,d=addDays(d,1)){const wd=wdOf(d);if((wd===3||wd===5)&&(d!==today||Date.now()<closeAt(d)))return`التسجيل مغلق الآن. يُفتح ${d===today?"اليوم":"يوم "+DAYS[wd]+" "+fmt(d).replace(/^\S+\s/,"")} من المغرب (${hhmm(maghribAt(d))}) حتى ${hhmm(closeAt(d))}، أي بعد العشاء بعشر دقائق.`}return"التسجيل مغلق الآن."}
 function guard(){if(editOpen())return true;toast(lockMsg());return false}
 const hhmm=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())};
 const dur=ms=>{const neg=ms<0;ms=Math.abs(ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(neg?"-":"")+(h?h+":"+pad(m):m)+":"+pad(x)};

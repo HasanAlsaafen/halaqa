@@ -770,15 +770,15 @@ const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI,fixA=a=>((a%360)+360)%360,fixH=h
 function julian(y,m,d){if(m<=2){y--;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
 function sunPos(jd){const D=jd-2451545,g=fixA(357.529+0.98560028*D),q=fixA(280.459+0.98564736*D),L=fixA(q+1.915*Math.sin(rad(g))+0.020*Math.sin(rad(2*g))),e=23.439-0.00000036*D;
   const RA=fixH(deg(Math.atan2(Math.cos(rad(e))*Math.sin(rad(L)),Math.cos(rad(L))))/15);return{decl:deg(Math.asin(Math.sin(rad(e))*Math.sin(rad(L)))),eqt:q/15-RA}}
-/* العشاء بزاوية 17.5 درجة (الهيئة المصرية، المعتمدة في فلسطين) */
+/* حساب الشمس لوقتي المغرب والعشاء */
 function sunEv(dateStr,alt){const[y,m,d]=dateStr.split("-").map(Number),[lat,lng]=CITIES[CITY]||CITIES["الخليل"],j0=julian(y,m,d)-lng/360;
   let t=19-2;for(let k=0;k<3;k++){const sp=sunPos(j0+t/24),noon=12-lng/15-sp.eqt,c=(Math.sin(rad(alt))-Math.sin(rad(sp.decl))*Math.sin(rad(lat)))/(Math.cos(rad(sp.decl))*Math.cos(rad(lat)));t=noon+deg(Math.acos(Math.max(-1,Math.min(1,c))))/15}
   return Date.UTC(y,m-1,d)+t*3600e3}
 /* تعديل بالدقائق يضبطه المسؤول ليوافق أذان المسجد */
-/* الافتراضي موافق لتطبيق «مواقيت فلسطين» في الخليل (14/12/2026: المغرب 16:44، العشاء 18:04) */
-const ADJ0={madj:7,iadj:3};
+/* موافق لتطبيق «مواقيت فلسطين» في الخليل: العشاء بزاوية 18 درجة ودقيقة احتياط، والمغرب بعد الغروب بسبع دقائق (قورن في 26/7 و17/9 و14/12/2026) */
+const ADJ0={madj:7,iadj:1};
 const adj=k=>{const c=(typeof S!=="undefined"&&S.cfg)||{};const v=c[k]===undefined||c[k]===null?ADJ0[k]:+c[k];return isFinite(v)?v*60e3:0};
-const ishaAt=ds=>sunEv(ds,-17.5)+adj("iadj"),maghribAt=ds=>sunEv(ds,-0.833)+adj("madj"),GRACE=10*60e3,closeAt=ds=>ishaAt(ds)+GRACE;
+const ishaAt=ds=>sunEv(ds,-18)+adj("iadj"),maghribAt=ds=>sunEv(ds,-0.833)+adj("madj"),GRACE=10*60e3,closeAt=ds=>ishaAt(ds)+GRACE;
 /* التسجيل للمشايخ مفتوح فقط يومي الأربعاء والجمعة بين المغرب والعشاء؛ المسؤول غير مقيد */
 function editOpen(){if(!ROLE||ROLE.t==="admin")return true;const wd=wdOf(today);if(wd!==3&&wd!==5)return false;const n=Date.now();return n>=maghribAt(today)&&n<=closeAt(today)}
 function lockMsg(){let d=today;for(let k=0;k<8;k++,d=addDays(d,1)){const wd=wdOf(d);if((wd===3||wd===5)&&(d!==today||Date.now()<closeAt(d)))return`التسجيل مغلق الآن. يُفتح ${d===today?"اليوم":"يوم "+DAYS[wd]+" "+fmt(d).replace(/^\S+\s/,"")} من المغرب (${hhmm(maghribAt(d))}) حتى ${hhmm(closeAt(d))}، أي بعد العشاء بعشر دقائق.`}return"التسجيل مغلق الآن."}

@@ -536,7 +536,7 @@ function vSheikhs(){
    if(miss.length)h+=`<div class="card" style="margin-top:10px"><p style="margin-top:0">منظومات التجويد والقراءات المشهورة${miss.length<DEFAULT_POEMS.length?" (الناقص منها)":""}:</p><p class="note">${miss.map(esc).join("، ")}</p><button data-a="importpoems" style="width:100%">إضافتها إلى القائمة</button></div>`}
   h+=`<div class="card" style="margin-top:10px"><label class="f">قصيدة جديدة<input id="n-poem" autocomplete="off" placeholder="اسم القصيدة أو مطلعها"></label><button data-a="addpoem" style="width:100%;margin-top:10px">إضافة إلى القائمة</button></div>`;
   {const today_=today,m=maghribAt(today_),i=ishaAt(today_);
-  h+=`<h2 class="sec">ضبط أوقات الأذان</h2><div class="card"><p style="margin-top:0">يحسب التطبيق المغرب والعشاء فلكيا لمدينة ${esc(CITY)}. اليوم: المغرب <b>${hhmm(m)}</b>، والعشاء <b>${hhmm(i)}</b>. إن اختلف أذان مسجدكم فأضف الفرق بالدقائق (موجبا للتأخير، وسالبا للتقديم).</p>
+  h+=`<h2 class="sec">ضبط أوقات الأذان</h2><div class="card"><p style="margin-top:0">أوقات الأذان تقريبية، والعبرة بأذان المسجد. يحسب التطبيق المغرب والعشاء فلكيا لمدينة ${esc(CITY)}. اليوم: المغرب <b>${hhmm(m)}</b>، والعشاء <b>${hhmm(i)}</b>. إن اختلف أذان مسجدكم فأضف الفرق بالدقائق (موجبا للتأخير، وسالبا للتقديم).</p>
     <div class="two"><label class="f">تعديل المغرب (دقائق)<input id="c-madj" type="number" inputmode="numeric" step="1" value="${(S.cfg||{}).madj??ADJ0.madj}"></label><label class="f">تعديل العشاء (دقائق)<input id="c-iadj" type="number" inputmode="numeric" step="1" value="${(S.cfg||{}).iadj??ADJ0.iadj}"></label></div>
     <button data-a="cfgsave" style="width:100%;margin-top:10px">حفظ</button></div>`}
   h+=`<h2 class="sec">بيانات التجربة</h2><div class="card"><p style="margin-top:0">الحذف يشمل كل الطلاب وسجلات الحضور والتسميع والدروس، في النسختين، ولا يمكن التراجع عنه. المشايخ والقصائد لا تُحذف.</p>
@@ -781,7 +781,7 @@ const adj=k=>{const c=(typeof S!=="undefined"&&S.cfg)||{};const v=c[k]===undefin
 const ishaAt=ds=>sunEv(ds,-18)+adj("iadj"),maghribAt=ds=>sunEv(ds,-0.833)+adj("madj"),GRACE=10*60e3,closeAt=ds=>ishaAt(ds)+GRACE;
 /* التسجيل للمشايخ مفتوح فقط يومي الأربعاء والجمعة بين المغرب والعشاء؛ المسؤول غير مقيد */
 function editOpen(){if(!ROLE||ROLE.t==="admin")return true;const wd=wdOf(today);if(wd!==3&&wd!==5)return false;const n=Date.now();return n>=maghribAt(today)&&n<=closeAt(today)}
-function lockMsg(){let d=today;for(let k=0;k<8;k++,d=addDays(d,1)){const wd=wdOf(d);if((wd===3||wd===5)&&(d!==today||Date.now()<closeAt(d)))return`التسجيل مغلق الآن. يُفتح ${d===today?"اليوم":"يوم "+DAYS[wd]+" "+fmt(d).replace(/^\S+\s/,"")} من المغرب (${hhmm(maghribAt(d))}) حتى ${hhmm(closeAt(d))}، أي بعد العشاء بعشر دقائق.`}return"التسجيل مغلق الآن."}
+function lockMsg(){let d=today;for(let k=0;k<8;k++,d=addDays(d,1)){const wd=wdOf(d);if((wd===3||wd===5)&&(d!==today||Date.now()<closeAt(d)))return`التسجيل مغلق الآن. يُفتح ${d===today?"اليوم":"يوم "+DAYS[wd]+" "+fmt(d).replace(/^\S+\s/,"")} من المغرب (${hhmm(maghribAt(d))}) حتى ${hhmm(closeAt(d))}، أي بعد العشاء بعشر دقائق (أوقات الأذان تقريبية، والعبرة بأذان المسجد).`}return"التسجيل مغلق الآن."}
 function guard(){if(editOpen())return true;toast(lockMsg());return false}
 const hhmm=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())};
 const dur=ms=>{const neg=ms<0;ms=Math.abs(ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(neg?"-":"")+(h?h+":"+pad(m):m)+":"+pad(x)};
@@ -821,6 +821,7 @@ function vMine(){
   const list=myStudents(),se=getSess(),isha=ishaAt(cur.date),isToday=cur.date===today;
   h+=`<div class="isha">${isToday?`<small>متبقٍ على أذان العشاء في ${esc(CITY)} (${hhmm(isha)})</small><div class="t" id="isha-left">${dur(isha-Date.now())}</div>`:`<small>أذان العشاء في ${esc(CITY)} يوم الدرس</small><div class="t">${hhmm(isha)}</div>`}
     ${se?`<div class="per" id="per-line"></div><button class="stop" data-a="sessend">إنهاء جلسة القراءة</button>`:isToday&&editOpen()?`<button data-a="sessgo">ابدأ القراءة</button><small>${isP(s)?"يُقسَم الوقت المتبقي حتى العشاء على الطلاب الذين لم يقرؤوا الشعر بعد، بين مشايخ الشعر":"يُقسَم الوقت المتبقي حتى العشاء على طلابك الذين لم يقرؤوا بعد"}</small>`:""}
+    <small class="approx" style="opacity:.75;font-size:12px">أوقات الأذان تقريبية، والعبرة بأذان المسجد.</small>
     <select data-a="city" aria-label="المدينة" style="margin-top:6px;background:transparent;color:#d6c189;border-color:#d6c18944;min-height:36px;font-size:14px">${Object.keys(CITIES).map(c=>`<option${c===CITY?" selected":""}>${c}</option>`).join("")}</select></div>`;
   if(!list.length)return h+`<div class="notice">لا يوجد طلاب عندك في هذا الدرس.</div>`;
   const OPEN=editOpen();

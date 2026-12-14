@@ -260,6 +260,15 @@ th{font-weight:700;background:var(--soft)}
 #mus .ay.in{background:color-mix(in srgb,var(--green) 16%,transparent)}
 #mus .ay.a,#mus .ay.b{background:color-mix(in srgb,var(--gold) 35%,transparent)}
 #mus .an{font:700 15px "Amiri",serif;color:var(--gold);white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}
+.stt{border:1px solid var(--line,#d9cfb5);border-radius:8px;padding:8px 4px;text-align:center;display:grid;gap:1px}
+.stt b{font:700 22px "Amiri",serif;line-height:1.2}.stt span{font-size:12px;color:var(--mute)}
+.stt.ok b{color:var(--green)}.stt.wait b{color:#9a6b14}.stt.bad b{color:var(--bad)}
+.sline{font-size:14px;color:var(--mute);margin:4px 0 10px;line-height:1.9}.sline b{color:var(--ink)}.sline i{font-style:normal;white-space:nowrap}.sline span{margin:0 8px;opacity:.6}
+.mst[hidden]{display:none!important}
+.mfil{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}
+.mfil button{flex:1 0 auto;min-height:38px;padding:0 12px;border-radius:999px;background:transparent;color:var(--ink);border:1.5px solid var(--line,#d9cfb5);font-size:15px}
+.mfil button.on{background:var(--green);color:var(--on,#fff);border-color:var(--green)}.mfil small{opacity:.75;margin-inline-start:3px}
 #mus .snav{text-align:center;margin:14px 0}#mus .snav button{min-height:42px}
 #mus .poem{display:grid;gap:12px;max-width:520px;margin:10px auto}
 #mus .foot{border-top:1px solid var(--rule);background:var(--paper);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px}
@@ -798,12 +807,29 @@ function vMine(){
     ${se?`<div class="per" id="per-line"></div><button class="stop" data-a="sessend">إنهاء جلسة القراءة</button>`:isToday?`<button data-a="sessgo">ابدأ القراءة</button><small>${isP(s)?"يُقسَم الوقت المتبقي حتى العشاء على الطلاب الذين لم يقرؤوا الشعر بعد، بين مشايخ الشعر":"يُقسَم الوقت المتبقي حتى العشاء على طلابك الذين لم يقرؤوا بعد"}</small>`:""}
     <select data-a="city" aria-label="المدينة" style="margin-top:6px;background:transparent;color:#d6c189;border-color:#d6c18944;min-height:36px;font-size:14px">${Object.keys(CITIES).map(c=>`<option${c===CITY?" selected":""}>${c}</option>`).join("")}</select></div>`;
   if(!list.length)return h+`<div class="notice">لا يوجد طلاب عندك في هذا الدرس.</div>`;
-  const done=list.filter(recDone).length;
-  h+=`<p class="line" style="margin:8px 0">طلابك اليوم: <b>${list.length}</b>، قرأ منهم <b>${done}</b>.</p>`;
-  const P=isP(s);
-  h+=list.map(st=>{const g=myPart(reached(st.id)),r=S.records[rid(cur.date,st.id)],dn=recDone(st),ab=isAbs(st),pn=P?activeNext(st):null,pq=P&&st.pnext&&st.pnext.d===cur.date?st.pnext:null;
+  const P=isP(s),dl=list.filter(recDone),al=list.filter(st=>!recDone(st)&&isAbs(st)),pl=list.filter(st=>!recDone(st)&&!isAbs(st));
+  /* إحصائيات اليوم */
+  {const rs=dl.map(st=>S.records[rid(cur.date,st.id)]),ds=rs.map(r=>P?r.pdur:r.dur).filter(x=>x>0),avg=ds.length?Math.max(1,Math.round(ds.reduce((a,b)=>a+b,0)/ds.length/60)):0;
+    const tile=(n,l,c)=>`<div class="stt${c?" "+c:""}"><b>${n}</b><span>${l}</span></div>`;
+    let t=tile(list.length,P?"طلاب الحلقة":"طلابك")+tile(dl.length,"قرأ","ok")+tile(pl.length,"لم يقرأ","wait")+tile(al.length,"غائب","bad");
+    let x=[];
+    if(P){const vs=rs.filter(r=>!r.ptest).reduce((a,r)=>a+(r.verses||0),0),ts=rs.filter(r=>r.ptest),ok=ts.filter(r=>r.ptres==="أتقن").length,by={};
+      rs.forEach(r=>{const n=r.psheikhName||"";if(n)by[n]=(by[n]||0)+1});
+      x.push(`مجموع الأبيات: <b>${vs}</b>`);if(ts.length)x.push(`اختبارات: <b>${ts.length}</b>، أتقن منها <b>${ok}</b>`);
+      Object.keys(by).forEach(n=>x.push(`عند ${esc(n)}: <b>${by[n]}</b>`))}
+    else{const ay=rs.reduce((a,r)=>a+qSegs(r).reduce((b,g)=>b+((g.b||g.a||0)-(g.a||0)+(g.a?1:0)),0),0);x.push(`مجموع الآيات: <b>${ay}</b>`)}
+    if(avg)x.push(`متوسط مدة القراءة: <b>${avg} د</b>`);
+    h+=`<div class="stats">${t}</div>${x.length?`<p class="sline">${x.map(v=>`<i>${v}</i>`).join("<span>·</span>")}</p>`:""}`}
+  /* فلاتر */
+  const F=(()=>{try{return localStorage.getItem("halaqa-mf")||"all"}catch(_){return"all"}})();
+  const chip=(k,l,n)=>`<button data-a="mfilt" data-v="${k}" class="${F===k?"on":""}" aria-pressed="${F===k}">${l} <small>${n}</small></button>`;
+  h+=`<div class="mfil" role="group" aria-label="تصفية الطلاب">${chip("all","الكل",list.length)}${chip("wait","لم يقرأ",pl.length)}${chip("done","قرأ",dl.length)}${chip("abs","غائب",al.length)}</div>
+    ${list.length>8?`<input id="msearch" type="search" placeholder="ابحث باسم الطالب" autocomplete="off" aria-label="ابحث باسم الطالب" style="margin-bottom:10px">`:""}`;
+  const shown=F==="wait"?pl:F==="done"?dl:F==="abs"?al:list;
+  if(!shown.length)h+=`<div class="notice">${F==="wait"?"قرأ كل الطلاب الحاضرين، بارك الله فيكم.":F==="done"?"لم يقرأ أحد بعد.":"لا غائبين."}</div>`;
+  h+=shown.map(st=>{const g=myPart(reached(st.id)),r=S.records[rid(cur.date,st.id)],dn=recDone(st),ab=isAbs(st),pn=P?activeNext(st):null,pq=P&&st.pnext&&st.pnext.d===cur.date?st.pnext:null;
     const today_=dn?(P?summ({present:true,poem:r.poem,pfrom:r.pfrom,pto:r.pto,verses:r.verses,ptest:r.ptest,ptres:r.ptres},1)+(r.psheikhId!==s.id&&r.psheikhName?"، عند "+r.psheikhName:"")+(r.pdur?" ("+Math.max(1,Math.round(r.pdur/60))+" د)":""):summ({present:true,surah:r.surah,esurah:r.esurah,from:r.from,to:r.to},1)+(r.dur?" ("+Math.max(1,Math.round(r.dur/60))+" د)":"")):"";
-    return`<div class="mst${dn?" done":ab?" abs":""}"><div class="hd"><div class="t"><b>${esc(st.name)}</b>
+    return`<div class="mst${dn?" done":ab?" abs":""}" data-name="${esc(st.name)}"><div class="hd"><div class="t"><b>${esc(st.name)}</b>
       <span class="ln">وصل إلى: <em>${esc(reachedTxt(g))}</em></span>
       ${dn?`<span class="nx" style="color:var(--green)">${P?"قرأ الشعر اليوم":"قرأ اليوم"}: ${esc(today_)}</span>`:ab?`<span class="ln" style="color:var(--bad)">غائب</span>`:pn?`<span class="nx">المطلوب اليوم: ${esc(pnTxt(pn))}</span>`:nextTxt(g)?`<span class="nx">يكمل اليوم: ${esc(nextTxt(g))}</span>`:""}
       ${pq?`<span class="pn">المطلوب للدرس القادم: ${esc(pnTxt(pq))}</span>`:""}
@@ -952,6 +978,7 @@ document.addEventListener("click",e=>{
   else if(a==="nsave")saveNext();
   else if(a==="nskip"){saveTres();closeMus();render()}
   else if(a==="nextset")openMus(b.dataset.s,"next");
+  else if(a==="mfilt"){try{localStorage.setItem("halaqa-mf",b.dataset.v)}catch(_){}render()}
   else if(a==="mclear"){if(M.tab==="q"){M.a=null;M.b=null;M.qs=M.qe=M.surah;paintQ()}else{M.pf=null;M.pt=null;M.poem="";drawMus(false)}}
   else if(a==="mdone")finishMus();
   else if(a==="pinreset"){const s=S.sheikhs.find(x=>x.id===b.dataset.s);if(s){delete s.pin;w(db.doc("sheikhs/"+s.id).update({pin:firebase.firestore.FieldValue.delete()}));render();toast("أُلغي رمز "+s.name+"، ويختار رمزا جديدا عند دخوله")}}
@@ -959,6 +986,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("change",e=>{const t=e.target,a=t.dataset.a;
   if(a==="msurah"){M.surah=t.value;M.chain=null;drawMus(false);$("#mpage").scrollTop=0}
   else if(a==="city"){CITY=t.value;try{localStorage.setItem("halaqa-city",CITY)}catch(_){}t.blur();render()}
+  else if(t.id==="msearch"){}
   else if(t.id==="mnpoem"){M.npoem=t.value;M.nf=null;M.nt=null;drawMus(true)}
   else if(t.id==="mnf"||t.id==="mnt"){const v=k=>{const x=parseInt(($(k)||{}).value,10);return x>0?x:null};M.nf=v("#mnf");M.nt=v("#mnt");$("#msel").innerHTML=nSel()}
   else if(t.id==="mpoem"){M.poem=t.value;const g=reached(M.sid);M.pf=g.p&&g.p.n===M.poem?g.p.nx.v:null;M.pt=null;drawMus(true)}
@@ -1027,7 +1055,8 @@ document.addEventListener("change",e=>{
   else if(t.id==="r-type"){R.type=t.value;t.blur();render()}
   else if(t.id==="r-st"){R.student=t.value;t.blur();render()}
 });
-document.addEventListener("input",e=>{if(e.target.id==="q-st"){R.q=e.target.value.trim();const pos=e.target.selectionStart;pending=false;
+document.addEventListener("input",e=>{if(e.target.id==="msearch"){const q=e.target.value.trim();document.querySelectorAll(".mst[data-name]").forEach(x=>x.hidden=!!q&&!x.dataset.name.includes(q));return}
+  if(e.target.id==="q-st"){R.q=e.target.value.trim();const pos=e.target.selectionStart;pending=false;
   e.target.blur();render();const q=$("#q-st");if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}}});
 document.addEventListener("keydown",e=>{
   const id=e.target.id;if(e.key!=="Enter")return;

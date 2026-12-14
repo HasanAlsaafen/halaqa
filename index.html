@@ -266,6 +266,8 @@ th{font-weight:700;background:var(--soft)}
 .stt.ok b{color:var(--green)}.stt.wait b{color:#9a6b14}.stt.bad b{color:var(--bad)}
 .sline{font-size:14px;color:var(--mute);margin:4px 0 10px;line-height:1.9}.sline b{color:var(--ink)}.sline i{font-style:normal;white-space:nowrap}.sline span{margin:0 8px;opacity:.6}
 .mst[hidden],.mst .acts[hidden]{display:none!important}
+.over-msg{position:absolute;inset-inline:12px;top:70px;z-index:5;background:#7a2e1f;color:#fff;border-radius:10px;padding:14px;display:grid;gap:6px;box-shadow:0 8px 28px #0006;max-width:520px;margin-inline:auto}
+.over-msg b{font:700 20px "Amiri",serif}.over-msg button{background:#fff;color:#7a2e1f;min-height:42px;margin-top:4px}
 .notice.lock{border-color:#b8963f;background:color-mix(in srgb,#b8963f 12%,transparent)}
 .mfil{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}
 .mfil button{flex:1 0 auto;min-height:38px;padding:0 12px;border-radius:999px;background:transparent;color:var(--ink);border:1.5px solid var(--line,#d9cfb5);font-size:15px}
@@ -866,7 +868,8 @@ function activeNext(st){const x=st&&st.pnext;if(!x||!(x.d<cur.date))return null;
 const M={sid:"",surah:"",qs:"",qe:"",a:null,b:null,poem:"",pf:null,pt:null,tab:"q",t0:0,allot:0,timer:null,stage:"",isTest:false,nk:"v",npoem:"",nf:null,nt:null,tres:""};
 async function openMus(sid,stage){
   const st=S.students.find(x=>x.id===sid);if(!st)return;
-  const r=S.records[rid(cur.date,sid)],g=reached(sid),a=alloc(),pn=isP(me())?activeNext(st):null;
+  if(me()&&!getSess()&&cur.date===today&&stage!=="next"){try{localStorage.setItem(sessKey(),JSON.stringify({start:Date.now()}))}catch(_){}}
+  const r=S.records[rid(cur.date,sid)],g=reached(sid),a=alloc(),pn=isP(me())?activeNext(st):null;M.warned=false;
   Object.assign(M,{sid,t0:Date.now(),allot:a?a.per:0,tab:isP(me())?"p":"q",stage:"",isTest:!!(r&&r.ptest)||!!(pn&&pn.k==="t"&&!(r&&r.poem)),tres:r&&r.ptres||""});
   M.chain=null;
   if(r&&r.surah){M.surah=M.qs=r.surah;M.qe=r.esurah||r.surah;M.a=r.from||null;M.b=r.to||null}else{M.surah=M.qs=M.qe=g.q&&g.q.nx?g.q.nx.s:(g.q?g.q.s:"الفاتحة");M.a=g.q&&g.q.nx?g.q.nx.a:null;M.b=null}
@@ -879,9 +882,18 @@ async function openMus(sid,stage){
   if(stage==="next")startNext();
   drawMus(stage!=="next");clearInterval(M.timer);M.timer=setInterval(musClock,1000);musClock()}
 function closeMus(){$("#mus").classList.remove("on");document.body.style.overflow="";clearInterval(M.timer);M.sid=""}
-function musClock(){const e=$("#mclock");if(!e)return;const el=Date.now()-M.t0;e.innerHTML=dur(el)+(M.allot?`<small>من ${dur(M.allot)}</small>`:"<small>مدة القراءة</small>");e.classList.toggle("over",!!M.allot&&el>M.allot)}
+function musClock(){const e=$("#mclock");if(!e)return;const el=Date.now()-M.t0,over=!!M.allot&&el>M.allot;
+  e.innerHTML=over?`+${dur(el-M.allot)}<small>تجاوز الوقت</small>`:M.allot?`${dur(M.allot-el)}<small>متبقٍ من ${dur(M.allot)}</small>`:dur(el)+"<small>مدة القراءة</small>";e.classList.toggle("over",over);
+  if(over&&!M.warned&&M.stage!=="next"){M.warned=true;overAlert()}}
+/* تنبيه عند تجاوز الوقت المخصص للطالب: رسالة واهتزاز ونغمة قصيرة */
+function overAlert(){const st=S.students.find(x=>x.id===M.sid)||{};
+  const d=document.createElement("div");d.className="over-msg";d.setAttribute("role","alert");
+  d.innerHTML=`<b>انتهى الوقت المخصص</b><span>تجاوز ${esc(st.name||"الطالب")} وقته (${dur(M.allot)}). يُستحسن إنهاء القراءة والانتقال إلى الطالب التالي.</span><button data-a="overok">حسنا</button>`;
+  const m=$("#mus");if(m)m.appendChild(d);
+  try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(_){}
+  try{const C=new(window.AudioContext||window.webkitAudioContext)(),o=C.createOscillator(),g=C.createGain();o.frequency.value=660;o.connect(g);g.connect(C.destination);g.gain.setValueAtTime(.0001,C.currentTime);g.gain.exponentialRampToValueAtTime(.25,C.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,C.currentTime+.9);o.start();o.stop(C.currentTime+1)}catch(_){}}
 const mRec=()=>({surah:M.qs,from:M.a,to:M.b,esurah:M.b&&M.qe!==M.qs?M.qe:""});
-function selTxt(){const q=M.qs&&M.a?qTxt(mRec()):"",p=M.poem&&M.pf?`${M.poem} من بيت ${M.pf}${M.pt&&M.pt!==M.pf?" إلى "+M.pt:""}`:"";return[q,p].filter(Boolean).join("، ")}
+function selTxt(){const q=M.qs&&M.a?qTxt(mRec()):"",p=M.poem&&M.pf?`${M.poem} من بيت ${M.pf}${M.pt&&M.pt!==M.pf?" إلى "+M.pt:""}`:"";const m=me();return(m?(isP(m)?[p]:[q]):[q,p]).filter(Boolean).join("، ")}
 function startNext(){const st=S.students.find(x=>x.id===M.sid)||{},x=st.pnext&&st.pnext.d===cur.date?st.pnext:null;
   M.stage="next";if(x){M.nk=x.k;M.npoem=x.poem;M.nf=x.from||null;M.nt=x.to||null;return}
   M.nk="v";M.npoem=M.poem;const P=poemText(M.poem),end=M.pt||M.pf;
@@ -984,6 +996,7 @@ document.addEventListener("click",e=>{
   else if(a==="sgo"){M.surah=SURAH[+b.dataset.i];M.chain=null;drawMus(false);$("#mpage").scrollTop=0}
   else if(a==="bayt")tapBayt(+b.dataset.n);
   else if(a==="nbayt")tapN(+b.dataset.n);
+  else if(a==="overok"){const x=b.closest(".over-msg");if(x)x.remove()}
   else if(a==="nkind"){M.nk=b.dataset.v;drawMus(true)}
   else if(a==="ntres"){M.tres=b.dataset.v;document.querySelectorAll('[data-a="ntres"]').forEach(x=>{const on=x.dataset.v===M.tres;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)})}
   else if(a==="nsave")saveNext();

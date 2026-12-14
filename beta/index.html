@@ -188,8 +188,8 @@ th{font-weight:700;background:var(--soft)}
 .att button{flex:1;min-height:46px;background:var(--paper);color:var(--ink);border-color:var(--rule)}
 .att button.on{background:var(--green);border-color:var(--green);color:var(--on)}
 .att button.off.on{background:var(--bad);border-color:var(--bad)}
-#toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));inset-inline:16px;max-width:460px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px;display:none;z-index:10;text-align:center}
-@media(min-width:761px){#toast{bottom:20px}}
+#toast{position:fixed;top:calc(12px + env(safe-area-inset-top));font-size:17px;box-shadow:0 6px 20px #0004;inset-inline:16px;max-width:460px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px;display:none;z-index:10;text-align:center}
+
 </style>
 <div id="ov"><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title">
 <div class="top"><h3 id="s-title"></h3><div id="s-sub"></div></div>
@@ -266,6 +266,11 @@ th{font-weight:700;background:var(--soft)}
 .stt.ok b{color:var(--green)}.stt.wait b{color:#9a6b14}.stt.bad b{color:var(--bad)}
 .sline{font-size:14px;color:var(--mute);margin:4px 0 10px;line-height:1.9}.sline b{color:var(--ink)}.sline i{font-style:normal;white-space:nowrap}.sline span{margin:0 8px;opacity:.6}
 .mst[hidden],.mst .acts[hidden]{display:none!important}
+.sum{font-size:18px;margin:12px 0 2px}.sum b{font-size:20px}
+.mseg{margin:8px 0 12px}.mseg button{font-size:16px;padding:0 6px}
+.cityd{margin-top:8px;font-size:14px;color:#d6c189}.cityd summary{cursor:pointer;list-style:none}.cityd summary::-webkit-details-marker{display:none}
+.mst .ln,.mst .nx,.mst .pn{font-size:16px}
+.note{font-size:15px}
 .over-msg{position:absolute;inset-inline:12px;top:70px;z-index:5;background:#7a2e1f;color:#fff;border-radius:10px;padding:14px;display:grid;gap:6px;box-shadow:0 8px 28px #0006;max-width:520px;margin-inline:auto}
 .over-msg b{font:700 20px "Amiri",serif}.over-msg button{background:#fff;color:#7a2e1f;min-height:42px;margin-top:4px}
 .notice.lock{border-color:#b8963f;background:color-mix(in srgb,#b8963f 12%,transparent)}
@@ -678,7 +683,7 @@ function vReports(){
   const log=recs.filter(r=>!R.student||r.studentId===R.student);
   let h=`<div class="card filters"><label class="f">من<input type="date" id="r-from" value="${esc(R.from)}"></label><label class="f">إلى<input type="date" id="r-to" value="${esc(R.to)}"></label>
   <label class="f">الحلقة<select id="r-type">${["الكل",...TYPES].map(t=>`<option value="${t}"${t===R.type?" selected":""}>${t==="الكل"?"الحلقتان":"حلقة "+t}</option>`).join("")}</select></label><button data-a="xlsx">تصدير إلى Excel</button></div>
-  <div class="figs"><div><b>${held.length}</b><span>دروس عُقدت</span></div><div><b>${avg}%</b><span>متوسط الحضور</span></div><div><b>${pres.filter(r=>r.surah).length}</b><span>تسميع قرآن</span></div><div><b>${pres.filter(r=>r.poem).length}</b><span>تسميع شعر</span></div></div>
+  <p class="sum">${held.length?`في هذه المدة عُقد <b>${held.length}</b> ${held.length>2&&held.length<11?"دروس":"درسا"}، وكان متوسط الحضور <b>${avg}%</b>. وسُمّع <b>${pres.filter(r=>r.surah).length}</b> مرة قرآنا، و<b>${pres.filter(r=>r.poem).length}</b> مرة شعرا.`:"لم يُعقد درس في هذه المدة."}</p>
   <p class="note">من لم يُعلَّم حضوره في درس مضى يُحسب غائبا. ولا يُحسب الدرس إلا إذا سُجّل فيه حضور طالب واحد على الأقل.</p>
   <h2 class="sec">الدروس</h2>`;
   h+=sessions.length?`<table class="stack"><thead><tr><th>التاريخ</th><th>الحلقة</th><th>الحضور</th><th>الغائبون</th><th>غياب المشايخ</th></tr></thead><tbody>${sessions.map(s=>{const pc=s.exp?Math.min(100,Math.round(s.p/s.exp*100)):0;
@@ -738,7 +743,8 @@ async function pinHash(id,pin){const k=new URLSearchParams(location.search).get(
 function whoUI(){const e=$("#who");if(!e)return;
   if(!ROLE){e.innerHTML="";return}
   const nm=ROLE.t==="admin"?"المسؤول":"الشيخ "+((S.sheikhs.find(x=>x.id===ROLE.id)||{}).name||"");
-  e.innerHTML=`<span>${esc(nm)}</span><button data-a="logout">تبديل المستخدم</button>`}
+  e.innerHTML=`<span>${esc(nm)}</span><button data-a="logout">${LOGOUT_ARM?"اضغط مرة أخرى للخروج":"خروج"}</button>`}
+let LOGOUT_ARM=0;
 function vLogin(){
   const list=[...S.sheikhs].sort((a,b)=>(a.order||0)-(b.order||0));
   if(!LG.who)return`<div class="login card"><h2 style="font-size:24px">من أنت؟</h2><p class="note" style="margin:4px 0 0">يدخل كل شيخ إلى حسابه ليرى طلابه فقط. اختر اسمك.</p>
@@ -747,8 +753,9 @@ function vLogin(){
   const has=!!(doc&&doc.pin);
   return`<div class="login card"><button class="txt" data-a="lgback">رجوع</button><h2 style="font-size:22px;margin:6px 0">${esc(nm)}</h2>
     <p class="note" style="margin-top:0">${has?"أدخل رمز الدخول المكوّن من أربعة أرقام.":"أول دخول: اختر رمزا من أربعة أرقام لحسابك، وتذكّره."}</p>
-    <input id="pin1" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="رمز الدخول">
-    ${has?"":`<input id="pin2" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="أعد الرمز" aria-label="تأكيد الرمز" style="margin-top:8px">`}
+    <label class="f" for="pin1" style="font-size:16px;color:var(--ink)">${has?"رمز الدخول":"الرمز الجديد (أربعة أرقام)"}</label>
+    <input id="pin1" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="رمز الدخول">
+    ${has?"":`<label class="f" for="pin2" style="font-size:16px;color:var(--ink);margin-top:10px">اكتب الرمز نفسه مرة ثانية</label><input id="pin2" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" pattern="[0-9]*" aria-label="تأكيد الرمز" style="margin-top:4px">`}
     <button data-a="lggo" style="width:100%;margin-top:12px">دخول</button></div>`;
 }
 async function doLogin(){
@@ -820,29 +827,28 @@ function vMine(){
   if(s["in"+wd]===false)return h+`<div class="notice">لست مشاركا في ${HN[wd]}.</div>`;
   const list=myStudents(),se=getSess(),isha=ishaAt(cur.date),isToday=cur.date===today;
   h+=`<div class="isha">${isToday?`<small>متبقٍ على أذان العشاء في ${esc(CITY)} (${hhmm(isha)})</small><div class="t" id="isha-left">${dur(isha-Date.now())}</div>`:`<small>أذان العشاء في ${esc(CITY)} يوم الدرس</small><div class="t">${hhmm(isha)}</div>`}
-    ${se?`<div class="per" id="per-line"></div><button class="stop" data-a="sessend">إنهاء جلسة القراءة</button>`:isToday&&editOpen()?`<button data-a="sessgo">ابدأ القراءة</button><small>${isP(s)?"يُقسَم الوقت المتبقي حتى العشاء على الطلاب الذين لم يقرؤوا الشعر بعد، بين مشايخ الشعر":"يُقسَم الوقت المتبقي حتى العشاء على طلابك الذين لم يقرؤوا بعد"}</small>`:""}
+    ${se?`<div class="per" id="per-line"></div><button class="stop" data-a="sessend">إنهاء جلسة القراءة</button>`:isToday&&editOpen()?`<button data-a="sessgo">ابدأ الجلسة وقسّم الوقت</button><small>${isP(s)?"يُقسَم الوقت المتبقي حتى العشاء على الطلاب الذين لم يقرؤوا الشعر بعد، بين مشايخ الشعر":"يُقسَم الوقت المتبقي حتى العشاء على طلابك الذين لم يقرؤوا بعد"}</small>`:""}
     <small class="approx" style="opacity:.75;font-size:12px">أوقات الأذان تقريبية، والعبرة بأذان المسجد.</small>
-    <select data-a="city" aria-label="المدينة" style="margin-top:6px;background:transparent;color:#d6c189;border-color:#d6c18944;min-height:36px;font-size:14px">${Object.keys(CITIES).map(c=>`<option${c===CITY?" selected":""}>${c}</option>`).join("")}</select></div>`;
+    <details class="cityd"><summary>المدينة: ${esc(CITY)} (تغيير)</summary><select data-a="city" aria-label="المدينة" style="margin-top:6px;background:transparent;color:#d6c189;border-color:#d6c18944;min-height:36px;font-size:14px">${Object.keys(CITIES).map(c=>`<option${c===CITY?" selected":""}>${c}</option>`).join("")}</select></details></div>`;
   if(!list.length)return h+`<div class="notice">لا يوجد طلاب عندك في هذا الدرس.</div>`;
   const OPEN=editOpen();
   if(!OPEN)h+=`<div class="notice lock">${esc(lockMsg())} يمكنك الاطلاع على الطلاب فقط.</div>`;
   const P=isP(s),dl=list.filter(recDone),al=list.filter(st=>!recDone(st)&&isAbs(st)),pl=list.filter(st=>!recDone(st)&&!isAbs(st));
   /* إحصائيات اليوم */
   {const rs=dl.map(st=>S.records[rid(cur.date,st.id)]),ds=rs.map(r=>P?r.pdur:r.dur).filter(x=>x>0),avg=ds.length?Math.max(1,Math.round(ds.reduce((a,b)=>a+b,0)/ds.length/60)):0;
-    const tile=(n,l,c)=>`<div class="stt${c?" "+c:""}"><b>${n}</b><span>${l}</span></div>`;
-    let t=tile(list.length,P?"طلاب الحلقة":"طلابك")+tile(dl.length,"قرأ","ok")+tile(pl.length,"لم يقرأ","wait")+tile(al.length,"غائب","bad");
+    const t=`<p class="sum">قرأ <b>${dl.length}</b> من <b>${list.length}</b>${pl.length?`، وبقي <b>${pl.length}</b>`:""}${al.length?`، وغاب <b>${al.length}</b>`:""}.</p>`;
     let x=[];
     if(P){const vs=rs.filter(r=>!r.ptest).reduce((a,r)=>a+(r.verses||0),0),ts=rs.filter(r=>r.ptest),ok=ts.filter(r=>r.ptres==="أتقن").length,by={};
       rs.forEach(r=>{const n=r.psheikhName||"";if(n)by[n]=(by[n]||0)+1});
-      x.push(`مجموع الأبيات: <b>${vs}</b>`);if(ts.length)x.push(`اختبارات: <b>${ts.length}</b>، أتقن منها <b>${ok}</b>`);
+      if(vs)x.push(`مجموع الأبيات: <b>${vs}</b>`);if(ts.length)x.push(`اختبارات: <b>${ts.length}</b>، أتقن منها <b>${ok}</b>`);
       Object.keys(by).forEach(n=>x.push(`عند ${esc(n)}: <b>${by[n]}</b>`))}
-    else{const ay=rs.reduce((a,r)=>a+qSegs(r).reduce((b,g)=>b+((g.b||g.a||0)-(g.a||0)+(g.a?1:0)),0),0);x.push(`مجموع الآيات: <b>${ay}</b>`)}
+    else{const ay=rs.reduce((a,r)=>a+qSegs(r).reduce((b,g)=>b+((g.b||g.a||0)-(g.a||0)+(g.a?1:0)),0),0);if(ay)x.push(`مجموع الآيات: <b>${ay}</b>`)}
     if(avg)x.push(`متوسط مدة القراءة: <b>${avg} د</b>`);
-    h+=`<div class="stats">${t}</div>${x.length?`<p class="sline">${x.map(v=>`<i>${v}</i>`).join("<span>·</span>")}</p>`:""}`}
+    h+=`${t}${x.length?`<p class="sline">${x.map(v=>`<i>${v}</i>`).join("<span>·</span>")}</p>`:""}`}
   /* فلاتر */
   const F=(()=>{try{return localStorage.getItem("halaqa-mf")||"all"}catch(_){return"all"}})();
-  const chip=(k,l,n)=>`<button data-a="mfilt" data-v="${k}" class="${F===k?"on":""}" aria-pressed="${F===k}">${l} <small>${n}</small></button>`;
-  h+=`<div class="mfil" role="group" aria-label="تصفية الطلاب">${chip("all","الكل",list.length)}${chip("wait","لم يقرأ",pl.length)}${chip("done","قرأ",dl.length)}${chip("abs","غائب",al.length)}</div>
+  const chip=(k,l,n)=>`<button data-a="mfilt" data-v="${k}" class="${F===k?"on":""}" aria-pressed="${F===k}">${l} (${n})</button>`;
+  h+=`<div class="seg mseg" role="group" aria-label="تصفية الطلاب">${chip("all","الكل",list.length)}${chip("wait","لم يقرأ",pl.length)}${chip("done","قرأ",dl.length)}${chip("abs","غائب",al.length)}</div>
     ${list.length>8?`<input id="msearch" type="search" placeholder="ابحث باسم الطالب" autocomplete="off" aria-label="ابحث باسم الطالب" style="margin-bottom:10px">`:""}`;
   const shown=F==="wait"?pl:F==="done"?dl:F==="abs"?al:list;
   if(!shown.length)h+=`<div class="notice">${F==="wait"?"قرأ كل الطلاب الحاضرين، بارك الله فيكم.":F==="done"?"لم يقرأ أحد بعد.":"لا غائبين."}</div>`;
@@ -854,7 +860,7 @@ function vMine(){
       ${pq?`<span class="pn">المطلوب للدرس القادم: ${esc(pnTxt(pq))}</span>`:""}
       ${se&&!dn&&!ab?`<span class="alloc" data-alloc>&nbsp;</span>`:""}</div></div>
       <div class="acts"${OPEN?"":" hidden"}>${dn?`<button class="lite" data-a="read" data-s="${esc(st.id)}">تعديل القراءة</button>${P?`<button class="lite" data-a="nextset" data-s="${esc(st.id)}">${pq?"تعديل المطلوب":"المطلوب القادم"}</button>`:""}`:ab?`<button class="lite" data-a="mabs" data-s="${esc(st.id)}">حاضر</button>`:`<button data-a="read" data-s="${esc(st.id)}">ابدأ القراءة</button><button class="lite" data-a="mabs" data-s="${esc(st.id)}" style="flex:0 0 auto">غائب</button>`}</div></div>`}).join("");
-  h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0. نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0. ونصا الدرة المضية وطيبة النشر مؤقتان غير مشكولين، من المكتبة الشاملة عبر مشروع OpenITI.</p>`;
+  if(!me())h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0. نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0. ونصا الدرة المضية وطيبة النشر مؤقتان غير مشكولين، من المكتبة الشاملة عبر مشروع OpenITI.</p>`;
   return h}
 let mineTimer=null,lastOpen=null;
 setInterval(()=>{if(!ROLE||ROLE.t==="admin")return;const o=editOpen();if(lastOpen!==null&&o!==lastOpen&&view()==="mine"&&!$("#mus:not([hidden])"))render();lastOpen=o},20000);
@@ -992,13 +998,15 @@ document.addEventListener("click",e=>{
   if(a==="lgwho"){LG.who=b.dataset.s;render();setTimeout(()=>{const i=$("#pin1");i&&i.focus()},50)}
   else if(a==="lgback"){LG.who="";render()}
   else if(a==="lggo")doLogin();
-  else if(a==="logout"){setRole(null);LG.who="";closeMus();if(location.hash==="#mine")history.replaceState(null,"",location.pathname+location.search);render()}
+  else if(a==="logout"&&!LOGOUT_ARM){LOGOUT_ARM=1;whoUI();setTimeout(()=>{LOGOUT_ARM=0;whoUI()},4000)}
+  else if(a==="logout"){LOGOUT_ARM=0;setRole(null);LG.who="";closeMus();if(location.hash==="#mine")history.replaceState(null,"",location.pathname+location.search);render()}
   else if((a==="sessgo"||a==="read"||a==="mabs"||a==="nextset")&&!guard()){}
   else if(a==="sessgo"){try{localStorage.setItem(sessKey(),JSON.stringify({start:Date.now()}))}catch(_){}render();toast("بدأت جلسة القراءة")}
   else if(a==="sessend"){try{localStorage.removeItem(sessKey())}catch(_){}render()}
   else if(a==="read")openMus(b.dataset.s);
   else if(a==="mabs"){const id=b.dataset.s,ex=S.records[rid(cur.date,id)],absNow=!!ex&&ex.present===false;saveRec({...(ex||baseRec(id)),type:cur.type,present:absNow})}
-  else if(a==="musx")closeMus();
+  else if(a==="musx"&&M.stage!=="next"&&!M.xarm&&((M.tab==="q"&&M.a&&!(S.records[rid(cur.date,M.sid)]||{}).surah)||(M.tab==="p"&&M.pf&&!(S.records[rid(cur.date,M.sid)]||{}).poem))){M.xarm=1;b.textContent="الخروج دون حفظ؟";setTimeout(()=>{M.xarm=0;if(b.isConnected)b.textContent="إغلاق"},4000)}
+  else if(a==="musx"){M.xarm=0;closeMus()}
   else if(a==="mtab"){readPoemFields();M.tab=b.dataset.t;drawMus(true)}
   else if(a==="ayah")tapAyah(+b.dataset.s,+b.dataset.n);
   else if(a==="qmore")qAppend();

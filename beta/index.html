@@ -265,7 +265,8 @@ th{font-weight:700;background:var(--soft)}
 .stt b{font:700 22px "Amiri",serif;line-height:1.2}.stt span{font-size:12px;color:var(--mute)}
 .stt.ok b{color:var(--green)}.stt.wait b{color:#9a6b14}.stt.bad b{color:var(--bad)}
 .sline{font-size:14px;color:var(--mute);margin:4px 0 10px;line-height:1.9}.sline b{color:var(--ink)}.sline i{font-style:normal;white-space:nowrap}.sline span{margin:0 8px;opacity:.6}
-.mst[hidden]{display:none!important}
+.mst[hidden],.mst .acts[hidden]{display:none!important}
+.notice.lock{border-color:#b8963f;background:color-mix(in srgb,#b8963f 12%,transparent)}
 .mfil{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}
 .mfil button{flex:1 0 auto;min-height:38px;padding:0 12px;border-radius:999px;background:transparent;color:var(--ink);border:1.5px solid var(--line,#d9cfb5);font-size:15px}
 .mfil button.on{background:var(--green);color:var(--on,#fff);border-color:var(--green)}.mfil small{opacity:.75;margin-inline-start:3px}
@@ -764,9 +765,14 @@ function julian(y,m,d){if(m<=2){y--;m+=12}const A=Math.floor(y/100),B=2-A+Math.f
 function sunPos(jd){const D=jd-2451545,g=fixA(357.529+0.98560028*D),q=fixA(280.459+0.98564736*D),L=fixA(q+1.915*Math.sin(rad(g))+0.020*Math.sin(rad(2*g))),e=23.439-0.00000036*D;
   const RA=fixH(deg(Math.atan2(Math.cos(rad(e))*Math.sin(rad(L)),Math.cos(rad(L))))/15);return{decl:deg(Math.asin(Math.sin(rad(e))*Math.sin(rad(L)))),eqt:q/15-RA}}
 /* العشاء بزاوية 17.5 درجة (الهيئة المصرية، المعتمدة في فلسطين) */
-function ishaAt(dateStr){const[y,m,d]=dateStr.split("-").map(Number),[lat,lng]=CITIES[CITY]||CITIES["الخليل"],j0=julian(y,m,d)-lng/360;
-  let t=19-2;for(let k=0;k<3;k++){const sp=sunPos(j0+t/24),noon=12-lng/15-sp.eqt,c=(-Math.sin(rad(17.5))-Math.sin(rad(sp.decl))*Math.sin(rad(lat)))/(Math.cos(rad(sp.decl))*Math.cos(rad(lat)));t=noon+deg(Math.acos(Math.max(-1,Math.min(1,c))))/15}
+function sunEv(dateStr,alt){const[y,m,d]=dateStr.split("-").map(Number),[lat,lng]=CITIES[CITY]||CITIES["الخليل"],j0=julian(y,m,d)-lng/360;
+  let t=19-2;for(let k=0;k<3;k++){const sp=sunPos(j0+t/24),noon=12-lng/15-sp.eqt,c=(Math.sin(rad(alt))-Math.sin(rad(sp.decl))*Math.sin(rad(lat)))/(Math.cos(rad(sp.decl))*Math.cos(rad(lat)));t=noon+deg(Math.acos(Math.max(-1,Math.min(1,c))))/15}
   return Date.UTC(y,m-1,d)+t*3600e3}
+const ishaAt=ds=>sunEv(ds,-17.5),maghribAt=ds=>sunEv(ds,-0.833);
+/* التسجيل للمشايخ مفتوح فقط يومي الأربعاء والجمعة بين المغرب والعشاء؛ المسؤول غير مقيد */
+function editOpen(){if(!ROLE||ROLE.t==="admin")return true;const wd=wdOf(today);if(wd!==3&&wd!==5)return false;const n=Date.now();return n>=maghribAt(today)&&n<=ishaAt(today)}
+function lockMsg(){let d=today;for(let k=0;k<8;k++,d=addDays(d,1)){const wd=wdOf(d);if((wd===3||wd===5)&&(d!==today||Date.now()<ishaAt(d)))return`التسجيل مغلق الآن. يُفتح ${d===today?"اليوم":"يوم "+DAYS[wd]+" "+fmt(d).replace(/^\S+\s/,"")} من المغرب (${hhmm(maghribAt(d))}) حتى العشاء (${hhmm(ishaAt(d))}).`}return"التسجيل مغلق الآن."}
+function guard(){if(editOpen())return true;toast(lockMsg());return false}
 const hhmm=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())};
 const dur=ms=>{const neg=ms<0;ms=Math.abs(ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(neg?"-":"")+(h?h+":"+pad(m):m)+":"+pad(x)};
 
@@ -804,9 +810,11 @@ function vMine(){
   if(s["in"+wd]===false)return h+`<div class="notice">لست مشاركا في ${HN[wd]}.</div>`;
   const list=myStudents(),se=getSess(),isha=ishaAt(cur.date),isToday=cur.date===today;
   h+=`<div class="isha">${isToday?`<small>متبقٍ على أذان العشاء في ${esc(CITY)} (${hhmm(isha)})</small><div class="t" id="isha-left">${dur(isha-Date.now())}</div>`:`<small>أذان العشاء في ${esc(CITY)} يوم الدرس</small><div class="t">${hhmm(isha)}</div>`}
-    ${se?`<div class="per" id="per-line"></div><button class="stop" data-a="sessend">إنهاء جلسة القراءة</button>`:isToday?`<button data-a="sessgo">ابدأ القراءة</button><small>${isP(s)?"يُقسَم الوقت المتبقي حتى العشاء على الطلاب الذين لم يقرؤوا الشعر بعد، بين مشايخ الشعر":"يُقسَم الوقت المتبقي حتى العشاء على طلابك الذين لم يقرؤوا بعد"}</small>`:""}
+    ${se?`<div class="per" id="per-line"></div><button class="stop" data-a="sessend">إنهاء جلسة القراءة</button>`:isToday&&editOpen()?`<button data-a="sessgo">ابدأ القراءة</button><small>${isP(s)?"يُقسَم الوقت المتبقي حتى العشاء على الطلاب الذين لم يقرؤوا الشعر بعد، بين مشايخ الشعر":"يُقسَم الوقت المتبقي حتى العشاء على طلابك الذين لم يقرؤوا بعد"}</small>`:""}
     <select data-a="city" aria-label="المدينة" style="margin-top:6px;background:transparent;color:#d6c189;border-color:#d6c18944;min-height:36px;font-size:14px">${Object.keys(CITIES).map(c=>`<option${c===CITY?" selected":""}>${c}</option>`).join("")}</select></div>`;
   if(!list.length)return h+`<div class="notice">لا يوجد طلاب عندك في هذا الدرس.</div>`;
+  const OPEN=editOpen();
+  if(!OPEN)h+=`<div class="notice lock">${esc(lockMsg())} يمكنك الاطلاع على الطلاب فقط.</div>`;
   const P=isP(s),dl=list.filter(recDone),al=list.filter(st=>!recDone(st)&&isAbs(st)),pl=list.filter(st=>!recDone(st)&&!isAbs(st));
   /* إحصائيات اليوم */
   {const rs=dl.map(st=>S.records[rid(cur.date,st.id)]),ds=rs.map(r=>P?r.pdur:r.dur).filter(x=>x>0),avg=ds.length?Math.max(1,Math.round(ds.reduce((a,b)=>a+b,0)/ds.length/60)):0;
@@ -834,10 +842,11 @@ function vMine(){
       ${dn?`<span class="nx" style="color:var(--green)">${P?"قرأ الشعر اليوم":"قرأ اليوم"}: ${esc(today_)}</span>`:ab?`<span class="ln" style="color:var(--bad)">غائب</span>`:pn?`<span class="nx">المطلوب اليوم: ${esc(pnTxt(pn))}</span>`:nextTxt(g)?`<span class="nx">يكمل اليوم: ${esc(nextTxt(g))}</span>`:""}
       ${pq?`<span class="pn">المطلوب للدرس القادم: ${esc(pnTxt(pq))}</span>`:""}
       ${se&&!dn&&!ab?`<span class="alloc" data-alloc>&nbsp;</span>`:""}</div></div>
-      <div class="acts">${dn?`<button class="lite" data-a="read" data-s="${esc(st.id)}">تعديل القراءة</button>${P?`<button class="lite" data-a="nextset" data-s="${esc(st.id)}">${pq?"تعديل المطلوب":"المطلوب القادم"}</button>`:""}`:ab?`<button class="lite" data-a="mabs" data-s="${esc(st.id)}">حاضر</button>`:`<button data-a="read" data-s="${esc(st.id)}">ابدأ القراءة</button><button class="lite" data-a="mabs" data-s="${esc(st.id)}" style="flex:0 0 auto">غائب</button>`}</div></div>`}).join("");
+      <div class="acts"${OPEN?"":" hidden"}>${dn?`<button class="lite" data-a="read" data-s="${esc(st.id)}">تعديل القراءة</button>${P?`<button class="lite" data-a="nextset" data-s="${esc(st.id)}">${pq?"تعديل المطلوب":"المطلوب القادم"}</button>`:""}`:ab?`<button class="lite" data-a="mabs" data-s="${esc(st.id)}">حاضر</button>`:`<button data-a="read" data-s="${esc(st.id)}">ابدأ القراءة</button><button class="lite" data-a="mabs" data-s="${esc(st.id)}" style="flex:0 0 auto">غائب</button>`}</div></div>`}).join("");
   h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0. نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0.</p>`;
   return h}
-let mineTimer=null;
+let mineTimer=null,lastOpen=null;
+setInterval(()=>{if(!ROLE||ROLE.t==="admin")return;const o=editOpen();if(lastOpen!==null&&o!==lastOpen&&view()==="mine"&&!$("#mus:not([hidden])"))render();lastOpen=o},20000);
 function tickMine(){clearInterval(mineTimer);const f=()=>{if(view()!=="mine"||!$("#isha-left")&&!$("#per-line")){return}
   const e=$("#isha-left");if(e)e.textContent=dur(ishaAt(cur.date)-Date.now());
   const a=alloc(),pl=$("#per-line");if(a&&pl){pl.textContent=a.pend?`حصة كل طالب: ${dur(a.per)} (${a.pend} لم يقرؤوا بعد)`:"قرأ جميع الطلاب";document.querySelectorAll("[data-alloc]").forEach(x=>x.textContent="حصته الآن: "+dur(a.per))}};
@@ -897,7 +906,7 @@ const nSel=()=>{const x=nObj();return x?`<b>${esc(pnTxt(x))}</b>`:M.nk==="v"&&M.
 function tapN(n){if(!M.nf||M.nt){M.nf=n;M.nt=null}else if(n<M.nf){M.nt=M.nf;M.nf=n}else M.nt=n;
   const lo=M.nf,hi=M.nt||M.nf;document.querySelectorAll("#mus .bt").forEach(e=>{const k=+e.dataset.n;e.className="bt"+(k>=lo&&k<=hi?(k===lo?" a in":k===hi?" b in":" in"):"")});$("#msel").innerHTML=nSel()}
 function saveTres(){if(!M.isTest||!M.tres)return;const id=rid(cur.date,M.sid),r=S.records[id];if(r&&r.ptres!==M.tres){r.ptres=M.tres;w(db.doc("records/"+id).update({ptres:M.tres}))}}
-function saveNext(){const v=k=>{const e=$(k);if(!e)return undefined;const x=parseInt(e.value,10);return x>0?x:null};const a=v("#mnf"),b=v("#mnt");if(a!==undefined){M.nf=a;M.nt=b}
+function saveNext(){if(!guard())return;const v=k=>{const e=$(k);if(!e)return undefined;const x=parseInt(e.value,10);return x>0?x:null};const a=v("#mnf"),b=v("#mnt");if(a!==undefined){M.nf=a;M.nt=b}
   const x=nObj();if(!x){toast(M.npoem?"حدّد أول بيت مطلوب":"اختر القصيدة");return}if(x.k==="v"&&x.to<x.from){toast("بيت النهاية قبل بيت البداية");return}
   const st=S.students.find(y=>y.id===M.sid);if(!st)return;saveTres();
   st.pnext={...x,d:cur.date,by:(me()||{}).name||""};w(db.doc("students/"+st.id).update({pnext:st.pnext}));closeMus();render();toast("حُفظ المطلوب للدرس القادم")}
@@ -942,6 +951,7 @@ function tapAyah(i,n){const sn=SURAH[i];
   paintQ()}
 function readPoemFields(){if(M.tab!=="p")return;const v=k=>{const x=parseInt(($(k)||{}).value,10);return x>0?x:null};M.poem=($("#mpoem")||{}).value||M.poem;if($("#mpf")){M.pf=v("#mpf");M.pt=v("#mpt")}}
 function finishMus(){
+  if(!guard())return;
   readPoemFields();
   const pm=me();if(pm){if(isP(pm)){M.qs="";M.a=null}else{M.poem="";M.pf=null}}
   if(!(M.qs&&M.a)&&!(M.poem&&M.pf)){toast(isP(pm)?"حدّد أول بيت قرأه الطالب":pm?"حدّد أول آية قرأها الطالب":"حدّد أول آية أو بيت قرأه الطالب");return}
@@ -962,6 +972,7 @@ document.addEventListener("click",e=>{
   else if(a==="lgback"){LG.who="";render()}
   else if(a==="lggo")doLogin();
   else if(a==="logout"){setRole(null);LG.who="";closeMus();if(location.hash==="#mine")history.replaceState(null,"",location.pathname+location.search);render()}
+  else if((a==="sessgo"||a==="read"||a==="mabs"||a==="nextset")&&!guard()){}
   else if(a==="sessgo"){try{localStorage.setItem(sessKey(),JSON.stringify({start:Date.now()}))}catch(_){}render();toast("بدأت جلسة القراءة")}
   else if(a==="sessend"){try{localStorage.removeItem(sessKey())}catch(_){}render()}
   else if(a==="read")openMus(b.dataset.s);

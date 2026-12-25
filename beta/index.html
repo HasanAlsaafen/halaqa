@@ -802,7 +802,8 @@ const ADJ0={madj:7,iadj:1};
 const adj=k=>{const c=(typeof S!=="undefined"&&S.cfg)||{};const v=c[k]===undefined||c[k]===null?ADJ0[k]:+c[k];return isFinite(v)?v*60e3:0};
 const ishaAt=ds=>sunEv(ds,-18)+adj("iadj"),maghribAt=ds=>sunEv(ds,-0.833)+adj("madj"),GRACE=10*60e3,closeAt=ds=>ishaAt(ds)+GRACE;
 /* التسجيل للمشايخ مفتوح فقط يومي الأربعاء والجمعة بين المغرب والعشاء؛ المسؤول غير مقيد */
-function editOpen(){if(!ROLE||ROLE.t==="admin"||KEY.startsWith("tajriba"))return true;const wd=wdOf(today);if(wd!==3&&wd!==5)return false;const n=Date.now();return n>=maghribAt(today)&&n<=closeAt(today)}
+const isTrial=()=>{try{return(new URLSearchParams(location.search).get("k")||localStorage.getItem("halaqa-key")||"").startsWith("tajriba")}catch(_){return false}};
+function editOpen(){if(!ROLE||ROLE.t==="admin"||isTrial())return true;const wd=wdOf(today);if(wd!==3&&wd!==5)return false;const n=Date.now();return n>=maghribAt(today)&&n<=closeAt(today)}
 function lockMsg(){let d=today;for(let k=0;k<8;k++,d=addDays(d,1)){const wd=wdOf(d);if((wd===3||wd===5)&&(d!==today||Date.now()<closeAt(d)))return`التسجيل مغلق الآن. يُفتح ${d===today?"اليوم":"يوم "+DAYS[wd]+" "+fmt(d).replace(/^\S+\s/,"")} من المغرب (${hhmm(maghribAt(d))}) حتى ${hhmm(closeAt(d))}، أي بعد العشاء بعشر دقائق (أوقات الأذان تقريبية، والعبرة بأذان المسجد).`}return"التسجيل مغلق الآن."}
 function guard(){if(editOpen())return true;toast(lockMsg());return false}
 const hhmm=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())};
@@ -841,7 +842,7 @@ function vMine(){
   let h=`<h2 style="font-size:24px">السلام عليكم، الشيخ ${esc(s.name)}</h2>${isP(s)?`<p class="note" style="margin:2px 0 0">شيخ الشعر: يظهر لك كل طلاب الحلقة.</p>`:""}<p class="note" style="margin:2px 0 0">${esc(HN[wd]||"")}، ${esc(fmt(cur.date))}${cur.date===today?"":" (الدرس القادم)"}</p>`;
   if(s["in"+wd]===false)return h+`<div class="notice">لست مشاركا في ${HN[wd]}.</div>`;
   const list=myStudents(),se=getSess(),isha=ishaAt(cur.date),isToday=cur.date===today;
-  h+=`<div class="isha">${isToday?`<small>متبقٍ على أذان العشاء في ${esc(CITY)} (${hhmm(isha)})</small><div class="t" id="isha-left">${dur(isha-Date.now())}</div>`:`<small>أذان العشاء في ${esc(CITY)} يوم الدرس</small><div class="t">${hhmm(isha)}</div>`}
+  h+=`<div class="isha">${isToday?`<small>متبقٍ على أذان العشاء في ${esc(CITY)} (${hhmm(isha)})</small><div class="t" id="isha-left">${isha>Date.now()?dur(isha-Date.now()):"أُذّن للعشاء"}</div>`:`<small>أذان العشاء في ${esc(CITY)} يوم الدرس</small><div class="t">${hhmm(isha)}</div>`}
     ${se?`<div class="per" id="per-line"></div><button class="stop" data-a="sessend">إنهاء جلسة القراءة</button>`:isToday&&editOpen()?`<button data-a="sessgo">ابدأ الجلسة وقسّم الوقت</button><small>${isP(s)?"يُقسَم الوقت المتبقي حتى العشاء على الطلاب الذين لم يقرؤوا الشعر بعد، بين مشايخ الشعر":"يُقسَم الوقت المتبقي حتى العشاء على طلابك الذين لم يقرؤوا بعد"}</small>`:""}
     <small class="approx" style="opacity:.75;font-size:12px">أوقات الأذان تقريبية، والعبرة بأذان المسجد.</small>
     <details class="cityd"><summary>المدينة: ${esc(CITY)} (تغيير)</summary><select data-a="city" aria-label="المدينة" style="margin-top:6px;background:transparent;color:#d6c189;border-color:#d6c18944;min-height:36px;font-size:14px">${Object.keys(CITIES).map(c=>`<option${c===CITY?" selected":""}>${c}</option>`).join("")}</select></details></div>`;
@@ -881,7 +882,7 @@ function vMine(){
 let mineTimer=null,lastOpen=null;
 setInterval(()=>{if(!ROLE||ROLE.t==="admin")return;const o=editOpen();if(lastOpen!==null&&o!==lastOpen&&view()==="mine"&&!$("#mus:not([hidden])"))render();lastOpen=o},20000);
 function tickMine(){clearInterval(mineTimer);const f=()=>{if(view()!=="mine"||!$("#isha-left")&&!$("#per-line")){return}
-  const e=$("#isha-left");if(e)e.textContent=dur(ishaAt(cur.date)-Date.now());
+  const e=$("#isha-left");if(e){const x=ishaAt(cur.date)-Date.now();e.textContent=x>0?dur(x):"أُذّن للعشاء"}
   const a=alloc(),pl=$("#per-line");if(a&&pl){pl.textContent=a.pend?`حصة كل طالب: ${dur(a.per)} (${a.pend} لم يقرؤوا بعد)`:"قرأ جميع الطلاب";document.querySelectorAll("[data-alloc]").forEach(x=>x.textContent="حصته الآن: "+dur(a.per))}};
   f();mineTimer=setInterval(f,1000)}
 

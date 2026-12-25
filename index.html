@@ -271,6 +271,19 @@ th{font-weight:700;background:var(--soft)}
 .cityd{margin-top:8px;font-size:14px;color:#d6c189}.cityd summary{cursor:pointer;list-style:none}.cityd summary::-webkit-details-marker{display:none}
 .mst .ln,.mst .nx,.mst .pn{font-size:16px}
 .note{font-size:15px}
+#mus .row3{display:grid;grid-template-columns:1fr 1.2fr 1.3fr;gap:8px}#mus .row3 button{min-height:48px;font-size:15px;padding:0 6px}
+#mus .errbtn.on{background:#8a2f22;color:#fff;border-color:#8a2f22}
+#mus .ay.err,#mus .bt.err{text-decoration:underline wavy #b3261e;text-underline-offset:6px;text-decoration-thickness:1.5px}
+#mus .ay.perr:not(.err),#mus .bt.perr:not(.err){text-decoration:underline dotted #b07a1a;text-underline-offset:6px;text-decoration-thickness:2px}
+#mus .ay.err::after,#mus .bt.err .bn::after{content:attr(data-e);display:inline-block;min-width:18px;margin-inline-start:2px;padding:0 4px;border-radius:9px;background:#b3261e;color:#fff;font:700 12px/18px Tahoma,sans-serif;text-align:center;vertical-align:super}
+#mus .bt.err .bn::after{content:"!"}
+#mus .errp{max-width:620px;margin:0 auto 12px;border:1px solid #e3c98b;background:color-mix(in srgb,#b8963f 10%,transparent);border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.8}
+#mus .errp summary{cursor:pointer;font-weight:700;color:#8a5a12}#mus .errp p{margin:4px 0}
+.errlegend{font-size:13px;color:var(--mute)}.errlegend span{display:inline-block;width:22px;height:0;vertical-align:middle;margin:0 4px}
+.errlegend .lg1{border-bottom:2px dotted #b07a1a}.errlegend .lg2{border-bottom:2px solid #b3261e}
+.errpick{position:absolute;inset-inline:10px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:6;background:var(--card,#fffdf6);color:var(--ink);border:1.5px solid #b3261e;border-radius:12px;padding:12px;display:grid;gap:10px;box-shadow:0 10px 30px #0005;max-width:520px;margin-inline:auto}
+.errpick .eg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.errpick .eg button{min-height:48px;font-size:16px}
+.mst .eline{display:block;font-size:15px;color:#9a3a2a;margin-top:2px}
 .over-msg{position:absolute;inset-inline:12px;top:70px;z-index:5;background:#7a2e1f;color:#fff;border-radius:10px;padding:14px;display:grid;gap:6px;box-shadow:0 8px 28px #0006;max-width:520px;margin-inline:auto}
 .over-msg b{font:700 20px "Amiri",serif}.over-msg button{background:#fff;color:#7a2e1f;min-height:42px;margin-top:4px}
 .notice.lock{border-color:#b8963f;background:color-mix(in srgb,#b8963f 12%,transparent)}
@@ -705,7 +718,7 @@ async function exportXlsx(){
     const{recs,sessions,sh,stu,prog}=stats();
     const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
     const add=(rows,name,w)=>{const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{"":"لا توجد بيانات"}]);ws["!cols"]=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,name)};
-    add(recs.map(r=>({"التاريخ":r.date,"اليوم":DAYS[parse(r.date).getDay()],"الحلقة":HN[wdOf(r.date)]||r.type,"الطالب":r.studentName,"الحضور":r.present?"حاضر":"غائب","عند شيخ القرآن":r.sheikhName||"","السورة":r.surah||"","من آية":r.from||"","إلى سورة":r.esurah||"","إلى آية":r.to||"","القصيدة":r.poem||"","من بيت":r.pfrom||"","إلى بيت":r.pto||"","عند شيخ الشعر":r.poem?(r.psheikhName||""):"","اختبار":r.ptest?("نعم"+(r.ptres?"، "+r.ptres:"")):"","جديد أم تكرار":r.present&&tagOf(r)?TAG[tagOf(r)]:"","ملاحظات":r.auto?"لم يُسجَّل حضوره":(r.notes||"")})),"السجل",[12,10,10,22,8,20,12,8,12,8,22,8,8,20,16,12,24]);
+    add(recs.map(r=>({"التاريخ":r.date,"اليوم":DAYS[parse(r.date).getDay()],"الحلقة":HN[wdOf(r.date)]||r.type,"الطالب":r.studentName,"الحضور":r.present?"حاضر":"غائب","عند شيخ القرآن":r.sheikhName||"","السورة":r.surah||"","من آية":r.from||"","إلى سورة":r.esurah||"","إلى آية":r.to||"","القصيدة":r.poem||"","من بيت":r.pfrom||"","إلى بيت":r.pto||"","عند شيخ الشعر":r.poem?(r.psheikhName||""):"","أخطاء القرآن":(r.qerr||[]).length?errSum(r.qerr):"","أخطاء الشعر":(r.perr||[]).length?errSum(r.perr):"","اختبار":r.ptest?("نعم"+(r.ptres?"، "+r.ptres:"")):"","جديد أم تكرار":r.present&&tagOf(r)?TAG[tagOf(r)]:"","ملاحظات":r.auto?"لم يُسجَّل حضوره":(r.notes||"")})),"السجل",[12,10,10,22,8,20,12,8,12,8,22,8,8,20,18,18,16,12,24]);
     add(sessions.map(s=>({"التاريخ":s.date,"اليوم":DAYS[parse(s.date).getDay()],"الحلقة":HN[wdOf(s.date)]||"","الحالة":s.cancelled?"لم يُعقد":s.held?"عُقد":"لم يُسجَّل فيه حضور","الحاضرون":s.held?s.p:"","عدد الطلاب":s.held?s.exp:"","الغائبون":s.a.join("، "),"غياب المشايخ":s.abs})),"الدروس",[12,10,12,10,10,10,40,40]);
     add(stu.map(x=>({"الطالب":x.name,"الحلقة":HN[x.h],"دروس محسوبة":x.n,"حضر":x.p,"غاب":x.a,"نسبة الحضور %":Math.round(x.p/x.n*100)})),"حضور الطلاب",[22,12,12,8,8,14]);
     add(prog.map(x=>({"الطالب":x.name,"الحلقة":HN[x.h],"تسميعات":x.n,"جديد":x.nw,"تكرار":x.rep,"جديد مع تكرار":x.mix,"آيات جديدة":x.ay,"أبيات جديدة":x.vs,"تكرار متتال في آخر المرات":x.streak,"آخر ما قرأ":x.last})),"جديد أم تكرار",[22,12,9,8,8,12,10,10,14,40]);
@@ -858,6 +871,7 @@ function vMine(){
       <span class="ln">وصل إلى: <em>${esc(reachedTxt(g))}</em></span>
       ${dn?`<span class="nx" style="color:var(--green)">${P?"قرأ الشعر اليوم":"قرأ اليوم"}: ${esc(today_)}</span>`:ab?`<span class="ln" style="color:var(--bad)">غائب</span>`:pn?`<span class="nx">المطلوب اليوم: ${esc(pnTxt(pn))}</span>`:nextTxt(g)?`<span class="nx">يكمل اليوم: ${esc(nextTxt(g))}</span>`:""}
       ${pq?`<span class="pn">المطلوب للدرس القادم: ${esc(pnTxt(pq))}</span>`:""}
+      ${(()=>{const kind=P?"p":"q",H=errHist(st.id,kind);let t="";if(H.last)t+=`<span class="eline">أخطاء الدرس السابق: ${esc(errSum(H.last.list))}</span>`;if(H.top.length)t+=`<span class="eline">يكثر خطؤه في: ${H.top.slice(0,2).map(([k,n])=>esc(errLoc(kind,k))+` (${times(n)})`).join("، ")}</span>`;return t})()}
       ${se&&!dn&&!ab?`<span class="alloc" data-alloc>&nbsp;</span>`:""}</div></div>
       <div class="acts"${OPEN?"":" hidden"}>${dn?`<button class="lite" data-a="read" data-s="${esc(st.id)}">تعديل القراءة</button>${P?`<button class="lite" data-a="nextset" data-s="${esc(st.id)}">${pq?"تعديل المطلوب":"المطلوب القادم"}</button>`:""}`:ab?`<button class="lite" data-a="mabs" data-s="${esc(st.id)}">حاضر</button>`:`<button data-a="read" data-s="${esc(st.id)}">ابدأ القراءة</button><button class="lite" data-a="mabs" data-s="${esc(st.id)}" style="flex:0 0 auto">غائب</button>`}</div></div>`}).join("");
   if(!me())h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0. نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0. ونصا الدرة المضية وطيبة النشر مؤقتان غير مشكولين، من المكتبة الشاملة عبر مشروع OpenITI.</p>`;
@@ -877,15 +891,29 @@ function loadPoems(){if(POEMS)return Promise.resolve(POEMS);if(pp)return pp;pp=f
 const poemKey=n=>!n?"":/تحفة الأطفال/.test(n)?"tuhfa":/الجزرية|المقدمة الجزري/.test(n)?"jazariyya":/الشاطبية|حرز الأماني/.test(n)?"shatibiyya":/الدرة المضية/.test(n)?"durra":/طيبة النشر/.test(n)?"tayyiba":"";
 const poemText=n=>POEMS&&POEMS[poemKey(n)]||null;
 const pnTxt=x=>!x?"":x.k==="t"?`اختبار في ${x.poem} كاملة`:`${x.poem} من بيت ${x.from}${x.to&&x.to!==x.from?" إلى "+x.to:""}`;
+/* ---------- أخطاء التسميع ---------- */
+const ERR_T=["توقف أو نسيان","حركة","تجويد","أخرى"];
+const errLoc=(kind,k)=>{if(kind==="q"){const[i,n]=k.split(":").map(Number);return`${SURAH[i]} ${n}`}const j=k.lastIndexOf("|");return`بيت ${k.slice(j+1)}`};
+/* سجل أخطاء الطالب قبل الدرس الحالي: أخطاء آخر درس، والمواضع والأنواع الأكثر تكرارا */
+function errHist(sid,kind){const f=kind==="q"?"qerr":"perr";
+  const rs=Object.values(S.records).filter(r=>r.studentId===sid&&r.date<cur.date&&Array.isArray(r[f])&&r[f].length).sort((a,b)=>a.date<b.date?-1:1);
+  const loc={},typ={};rs.forEach(r=>r[f].forEach(e=>{loc[e.k]=(loc[e.k]||0)+1;typ[e.t]=(typ[e.t]||0)+1}));
+  const top=Object.entries(loc).filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const last=rs.length?rs[rs.length-1]:null;
+  return{last:last?{date:last.date,list:last[f]}:null,top,typ:Object.entries(typ).sort((a,b)=>b[1]-a[1]),keys:new Set(Object.keys(loc))}}
+const times=n=>n===1?"مرة":n===2?"مرتين":n<=10?n+" مرات":n+" مرة";
+const errSum=list=>{const c={};list.forEach(e=>c[e.t]=(c[e.t]||0)+1);return Object.entries(c).map(([t,n])=>t+(n>1?" "+n:"")).join("، ")};
+const errPlaces=(kind,list)=>{const c={};list.forEach(e=>c[e.k]=(c[e.k]||0)+1);return Object.entries(c).map(([k,n])=>errLoc(kind,k)+(n>1?` (${n})`:"")).join("، ")};
+
 /* المطلوب الذي حدده شيخ الشعر، ويبقى قائما حتى يقرأ الطالب الشعر في درس بعد تحديده */
 function activeNext(st){const x=st&&st.pnext;if(!x||!(x.d<cur.date))return null;
   return Object.values(S.records).some(r=>r.studentId===st.id&&r.poem&&r.present&&r.date>x.d&&r.date<cur.date)?null:x}
-const M={sid:"",surah:"",qs:"",qe:"",a:null,b:null,poem:"",pf:null,pt:null,tab:"q",t0:0,allot:0,timer:null,stage:"",isTest:false,nk:"v",npoem:"",nf:null,nt:null,tres:""};
+const M={sid:"",surah:"",qs:"",qe:"",a:null,b:null,poem:"",pf:null,pt:null,tab:"q",t0:0,allot:0,timer:null,stage:"",isTest:false,errMode:false,qerr:[],perr:[],nk:"v",npoem:"",nf:null,nt:null,tres:""};
 async function openMus(sid,stage){
   const st=S.students.find(x=>x.id===sid);if(!st)return;
   if(me()&&!getSess()&&cur.date===today&&stage!=="next"){try{localStorage.setItem(sessKey(),JSON.stringify({start:Date.now()}))}catch(_){}}
   const r=S.records[rid(cur.date,sid)],g=reached(sid),a=alloc(),pn=isP(me())?activeNext(st):null;M.warned=false;
-  Object.assign(M,{sid,t0:Date.now(),allot:a?a.per:0,tab:isP(me())?"p":"q",stage:"",isTest:!!(r&&r.ptest)||!!(pn&&pn.k==="t"&&!(r&&r.poem)),tres:r&&r.ptres||""});
+  Object.assign(M,{sid,t0:Date.now(),allot:a?a.per:0,tab:isP(me())?"p":"q",errMode:false,qerr:r&&Array.isArray(r.qerr)?[...r.qerr]:[],perr:r&&Array.isArray(r.perr)?[...r.perr]:[],stage:"",isTest:!!(r&&r.ptest)||!!(pn&&pn.k==="t"&&!(r&&r.poem)),tres:r&&r.ptres||""});
   M.chain=null;
   if(r&&r.surah){M.surah=M.qs=r.surah;M.qe=r.esurah||r.surah;M.a=r.from||null;M.b=r.to||null}else{M.surah=M.qs=M.qe=g.q&&g.q.nx?g.q.nx.s:(g.q?g.q.s:"الفاتحة");M.a=g.q&&g.q.nx?g.q.nx.a:null;M.b=null}
   if(r&&r.poem){M.poem=r.poem;M.pf=r.pfrom||null;M.pt=r.pto||null}
@@ -942,7 +970,7 @@ function drawMus(scroll){
   const st=S.students.find(x=>x.id===M.sid)||{},i=SURAH.indexOf(M.surah);
   let h=`<div class="bar"><div class="t"><b>${esc(st.name||"")}</b><small>${esc(fmt(cur.date))}</small></div><div class="clock" id="mclock"></div><button class="x" data-a="musx" aria-label="إغلاق">إغلاق</button></div>
   <div class="tabs"><div class="seg" role="group" aria-label="نوع القراءة">${!me()||M.tab==="q"?`<button data-a="mtab" data-t="q" class="${M.tab==="q"?"on":""}">القرآن</button>`:""}${!me()||M.tab==="p"?`<button data-a="mtab" data-t="p" class="${M.tab==="p"?"on":""}">الشعر</button>`:""}</div>
-  ${M.tab==="q"?`<select data-a="msurah" aria-label="السورة">${SURAH.map((s,k)=>`<option value="${s}"${s===M.surah?" selected":""}>${k+1}. ${s}</option>`).join("")}</select>`:`<select id="mpoem" data-a="mpoemsel" aria-label="القصيدة"><option value="">اختر القصيدة</option>${S.poems.map(x=>`<option${x.name===M.poem?" selected":""}>${esc(x.name)}</option>`).join("")}${M.poem&&!S.poems.some(x=>x.name===M.poem)?`<option selected>${esc(M.poem)}</option>`:""}</select>`}</div><div class="page" id="mpage">`;
+  ${M.tab==="q"?`<select data-a="msurah" aria-label="السورة">${SURAH.map((s,k)=>`<option value="${s}"${s===M.surah?" selected":""}>${k+1}. ${s}</option>`).join("")}</select>`:`<select id="mpoem" data-a="mpoemsel" aria-label="القصيدة"><option value="">اختر القصيدة</option>${S.poems.map(x=>`<option${x.name===M.poem?" selected":""}>${esc(x.name)}</option>`).join("")}${M.poem&&!S.poems.some(x=>x.name===M.poem)?`<option selected>${esc(M.poem)}</option>`:""}</select>`}</div><div class="page" id="mpage">${errPanel()}`;
   if(M.tab==="q"){
     if(!QURAN)h+=`<p class="empty" style="text-align:center">جارٍ تحميل المصحف...</p>`;
     else{if(!M.chain||M.chain[0]!==i){const e=SURAH.indexOf(M.qe);M.chain=[];for(let k=i;k<=(e>i&&M.a?e:i);k++)M.chain.push(k)}
@@ -954,12 +982,12 @@ function drawMus(scroll){
       h+=P.v.map(([sd,aj],k)=>{const n=k+1,lo=M.pf,hi=M.pt||M.pf,cls=lo&&n>=lo&&n<=hi?(n===lo?" a in":n===hi?" b in":" in"):"";return(hs.has(k)?`<div class="bab">${esc(hs.get(k))}</div>`:"")+`<div class="bt${cls}" data-a="bayt" data-n="${n}" id="bt${n}"><span class="bn">${n}</span><span class="sd">${esc(sd)}</span><span class="aj">${esc(aj)}</span></div>`}).join("")}
     else h+=`<div class="poem"><p class="notice" style="margin:0">لا يتوفر نص محقق لهذه القصيدة في التطبيق بعد، فاكتب رقمي البيتين.</p><div class="two"><label class="f">من بيت<input id="mpf" type="number" inputmode="numeric" min="1" value="${M.pf||""}"></label><label class="f">إلى بيت<input id="mpt" type="number" inputmode="numeric" min="1" value="${M.pt||""}"></label></div></div>`}
   h+=`</div><div class="foot"><div class="sel" id="msel">${M.tab==="p"&&M.isTest?"اختبار في القصيدة كاملة. ":""}${M.tab==="q"?(M.a?(M.b?"":"اضغط على آخر آية قرأها، ولو في سورة أخرى من القائمة. "):"اضغط على أول آية يبدأ منها. "):poemText(M.poem)?(M.pf?(M.pt?"":"اضغط على آخر بيت قرأه. "):"اضغط على أول بيت يبدأ منه. "):""}${selTxt()?`<b>${esc(selTxt())}</b>`:"لم يُحدَّد شيء بعد"}</div>
-    <div class="row2"><button class="lite" data-a="mclear">مسح التحديد</button><button data-a="mdone">إنهاء القراءة</button></div></div>`;
-  $("#mus").innerHTML=h;musClock();
+    <div class="row3"><button class="lite" data-a="mclear">مسح التحديد</button><button class="lite errbtn${M.errMode?" on":""}" data-a="merr" aria-pressed="${M.errMode}">${M.errMode?"إيقاف تعليم الأخطاء":"تعليم خطأ"}${curErr().length?` (${curErr().length})`:""}</button><button data-a="mdone">إنهاء القراءة</button></div></div>`;
+  $("#mus").innerHTML=h;musClock();paintErr();
   if(M.tab==="q"&&QURAN){paintQ();$("#mpage").addEventListener("scroll",qScroll,{passive:true})}
   if(scroll&&M.tab==="q"&&M.a){const e=$("#ay"+SURAH.indexOf(M.qs)+"_"+M.a);if(e)setTimeout(()=>e.scrollIntoView({block:"center"}),30)}
   if(scroll&&M.tab==="p"&&M.pf){const e=$("#bt"+M.pf);if(e)setTimeout(()=>e.scrollIntoView({block:"center"}),30)}}
-function tapBayt(n){if(!M.pf||M.pt){M.pf=n;M.pt=null}else if(n<M.pf){M.pt=M.pf;M.pf=n}else M.pt=n;
+function tapBayt(n){if(M.errMode){errPick("p",null,n);return}if(!M.pf||M.pt){M.pf=n;M.pt=null}else if(n<M.pf){M.pt=M.pf;M.pf=n}else M.pt=n;
   const lo=M.pf,hi=M.pt||M.pf;document.querySelectorAll("#mus .bt").forEach(e=>{const k=+e.dataset.n;e.className="bt"+(k>=lo&&k<=hi?(k===lo?" a in":k===hi?" b in":" in"):"")});
   $("#msel").innerHTML=(M.pt?"":"اضغط على آخر بيت قرأه. ")+`<b>${esc(selTxt())}</b>`}
 /* المصحف متصل: عند نهاية السورة تُعرض السورة التالية تلقائيا */
@@ -969,9 +997,28 @@ function qAppend(){const l=M.chain[M.chain.length-1];if(l>=113)return;M.chain.pu
 function qScroll(){const p=$("#mpage");if(p&&p.scrollTop+p.clientHeight>p.scrollHeight-500)qAppend()}
 function paintQ(){const sg=M.a?qSegs({...mRec(),to:M.b||(M.qe!==M.qs?null:M.a)}):[],mp={};sg.forEach(g=>mp[g.i]=g);const si=SURAH.indexOf(M.qs),ei=SURAH.indexOf(M.b?M.qe:M.qs);
   document.querySelectorAll("#mus .ay").forEach(e=>{const i=+e.dataset.s,n=+e.dataset.n,g=mp[i];let c="ay";
-    if(g){const lo=g.a,hi=g.b||g.a;if(n>=lo&&n<=hi)c+=(i===si&&n===M.a?" a":"")+(i===ei&&n===(M.b||M.a)?" b":"")+" in"}e.className=c});
+    if(g){const lo=g.a,hi=g.b||g.a;if(n>=lo&&n<=hi)c+=(i===si&&n===M.a?" a":"")+(i===ei&&n===(M.b||M.a)?" b":"")+" in"}e.className=c});paintErr();
   const m=$("#msel");if(m)m.innerHTML=(M.a?(M.b?"":"اضغط على آخر آية قرأها، ولو في السورة التالية. "):"اضغط على أول آية يبدأ منها. ")+(selTxt()?`<b>${esc(selTxt())}</b>`:"")}
-function tapAyah(i,n){const sn=SURAH[i];
+const curErr=()=>M.tab==="q"?M.qerr:M.perr;
+const errKey=(kind,x,y)=>kind==="q"?x+":"+y:M.poem+"|"+y;
+function errPanel(){if(M.stage==="next")return"";const kind=M.tab,H=errHist(M.sid,kind);if(!H.last&&!H.top.length)return"";
+  let t=`<details class="errp" open><summary>أخطاء سابقة</summary>`;
+  if(H.last)t+=`<p><b>في الدرس السابق (${esc(fmt(H.last.date).replace(/ \d{4}$/,""))}):</b> ${esc(errPlaces(kind,H.last.list))}، والنوع: ${esc(errSum(H.last.list))}.</p>`;
+  if(H.top.length)t+=`<p><b>أكثر المواضع تكرارا:</b> ${H.top.map(([k,n])=>esc(errLoc(kind,k))+` (${times(n)})`).join("، ")}.</p>`;
+  if(H.typ.length)t+=`<p><b>أكثر الأنواع:</b> ${H.typ.slice(0,3).map(([t,n])=>esc(t)+` (${n})`).join("، ")}.</p>`;
+  return t+`<p class="errlegend"><span class="lg1"></span> خطأ سابق في هذا الموضع <span class="lg2"></span> خطأ اليوم</p></details>`}
+/* تلوين مواضع الأخطاء: اليوم بالأحمر، والسابقة بخط منقط */
+function paintErr(){const kind=M.tab,list=curErr(),H=errHist(M.sid,kind),cnt={};list.forEach(e=>cnt[e.k]=(cnt[e.k]||0)+1);
+  document.querySelectorAll(kind==="q"?"#mus .ay":"#mus .bt[data-a=bayt]").forEach(e=>{const k=kind==="q"?e.dataset.s+":"+e.dataset.n:M.poem+"|"+e.dataset.n;
+    e.classList.toggle("err",!!cnt[k]);e.classList.toggle("perr",H.keys.has(k));if(cnt[k])e.dataset.e=cnt[k];else delete e.dataset.e});
+  const b=$("#mus .errbtn");if(b)b.innerHTML=(M.errMode?"إيقاف تعليم الأخطاء":"تعليم خطأ")+(list.length?` (${list.length})`:"");
+  const m=$("#msel");if(m&&M.errMode)m.innerHTML=`اضغط على ${kind==="q"?"الآية":"البيت"} الذي أخطأ فيه الطالب.`+(list.length?` <b>أخطاء اليوم: ${esc(errSum(list))}</b>`:"")}
+function errPick(kind,x,y){const k=errKey(kind,x,y),list=curErr(),n=list.filter(e=>e.k===k).length;
+  const old=$("#mus .errpick");if(old)old.remove();const d=document.createElement("div");d.className="errpick";d.setAttribute("role","dialog");d.setAttribute("aria-label","نوع الخطأ");
+  d.innerHTML=`<b>${esc(errLoc(kind,kind==="q"?x+":"+y:k))}: ما نوع الخطأ؟</b><div class="eg">${ERR_T.map(t=>`<button data-a="eadd" data-k="${esc(k)}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+    <div class="row2">${n?`<button class="lite" data-a="edel" data-k="${esc(k)}" style="color:var(--bad)">حذف أخطاء هذا الموضع (${n})</button>`:""}<button class="lite" data-a="ecancel">إلغاء</button></div>`;
+  $("#mus").appendChild(d)}
+function tapAyah(i,n){if(M.errMode){errPick("q",i,n);return}const sn=SURAH[i];
   if(!M.a||M.b){M.qs=M.qe=sn;M.a=n;M.b=null}
   else if(sn===M.qs){M.qe=M.qs;if(n<M.a){M.b=M.a;M.a=n}else M.b=n}
   else{M.qe=sn;M.b=n}
@@ -985,13 +1032,13 @@ function finishMus(){
   if(M.pf&&M.pt&&M.pt<M.pf){toast("بيت النهاية قبل بيت البداية");return}
   const old=S.records[rid(cur.date,M.sid)]||baseRec(M.sid),el=Math.round((Date.now()-M.t0)/1000);
   const q=M.qs&&M.a,p=M.poem&&M.pf;
-  if(isP(pm)){saveRecPart({...old,type:cur.type,present:true,psheikhId:pm.id,psheikhName:pm.name,poem:M.poem,pfrom:M.pf,pto:M.pt||M.pf,verses:(M.pt||M.pf)-M.pf+1,pdur:el,ptest:M.isTest||false,ptres:M.isTest?(old.ptres||""):""},["psheikhId","psheikhName","poem","pfrom","pto","verses","pdur","ptest","ptres"]);
+  if(isP(pm)){saveRecPart({...old,type:cur.type,present:true,psheikhId:pm.id,psheikhName:pm.name,poem:M.poem,pfrom:M.pf,pto:M.pt||M.pf,verses:(M.pt||M.pf)-M.pf+1,pdur:el,ptest:M.isTest||false,ptres:M.isTest?(old.ptres||""):"",perr:M.perr},["psheikhId","psheikhName","poem","pfrom","pto","verses","pdur","ptest","ptres","perr"]);
     clearInterval(M.timer);startNext();drawMus(false);toast("حُفظت القراءة");return}
   const s=(pm&&!isP(pm)?pm:null)||sheikhOf(S.students.find(x=>x.id===M.sid),cur.date);
   (pm?saveRecPart:(n=>saveRec(n)))({...old,type:cur.type,present:true,sheikhId:s?s.id:old.sheikhId,sheikhName:s?teacher(cur.date,s):old.sheikhName,
     surah:q?M.qs:(old.surah||""),esurah:q?mRec().esurah:(old.esurah||""),from:q?M.a:old.from||null,to:q?(M.b||M.a):old.to||null,
     poem:p?M.poem:(old.poem||""),pfrom:p?M.pf:old.pfrom||null,pto:p?(M.pt||M.pf):old.pto||null,verses:p?((M.pt||M.pf)-M.pf+1):old.verses||null,
-    dur:el},pm?["sheikhId","sheikhName","surah","esurah","from","to","dur"]:null);
+    dur:el,qerr:M.qerr},pm?["sheikhId","sheikhName","surah","esurah","from","to","dur","qerr"]:null);
   const nm=(S.students.find(x=>x.id===M.sid)||{}).name;closeMus();toast("حُفظت قراءة "+nm)}
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b||!S.ready)return;const a=b.dataset.a;
@@ -1013,6 +1060,10 @@ document.addEventListener("click",e=>{
   else if(a==="sgo"){M.surah=SURAH[+b.dataset.i];M.chain=null;drawMus(false);$("#mpage").scrollTop=0}
   else if(a==="bayt")tapBayt(+b.dataset.n);
   else if(a==="nbayt")tapN(+b.dataset.n);
+  else if(a==="merr"){if(M.tab==="p"&&!poemText(M.poem)){toast("تعليم الأخطاء يحتاج نص القصيدة");return}M.errMode=!M.errMode;paintErr();if(!M.errMode)(M.tab==="q"?paintQ():drawMus(false));const x=$("#mus .errpick");if(x)x.remove();b.classList.toggle("on",M.errMode)}
+  else if(a==="eadd"){curErr().push({k:b.dataset.k,t:b.dataset.t});b.closest(".errpick").remove();paintErr();try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}}
+  else if(a==="edel"){const k=b.dataset.k,L=curErr();for(let j=L.length-1;j>=0;j--)if(L[j].k===k)L.splice(j,1);b.closest(".errpick").remove();paintErr()}
+  else if(a==="ecancel"){b.closest(".errpick").remove()}
   else if(a==="overok"){const x=b.closest(".over-msg");if(x)x.remove()}
   else if(a==="nkind"){M.nk=b.dataset.v;drawMus(true)}
   else if(a==="ntres"){M.tres=b.dataset.v;document.querySelectorAll('[data-a="ntres"]').forEach(x=>{const on=x.dataset.v===M.tres;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)})}

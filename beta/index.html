@@ -571,7 +571,7 @@ function vSheikhs(){
   h+=`<h2 class="sec">بيانات التجربة</h2><div class="card"><p style="margin-top:0">الحذف يشمل كل الطلاب وسجلات الحضور والتسميع والدروس، في النسختين، ولا يمكن التراجع عنه. المشايخ والقصائد لا تُحذف.</p>
     <label class="f">للتأكيد اكتب كلمة: احذف<input id="wipe-in" autocomplete="off"></label>
     <button class="warn" data-a="wipe" style="width:100%;margin-top:10px">حذف كل بيانات الطلاب (${S.students.length} طالبا، ${Object.keys(S.records).length} سجلا)</button>
-    <button data-a="demo" style="width:100%;margin-top:10px"${QSH().length?"":" disabled"}>إضافة بيانات تجريبية (20 طالبا مع تسميع آخر ثلاثة دروس)</button></div>`;
+    <button data-a="demo" style="width:100%;margin-top:10px"${QSH().length?"":" disabled"}>إضافة بيانات تجريبية (20 طالبا مع تسميع آخر عشرة دروس وأخطائها)</button></div>`;
   return h;
 }
 
@@ -741,22 +741,36 @@ async function exportXlsx(){
 }
 
 /* ---------- بيانات تجريبية ---------- */
-function addDemo(){
+async function addDemo(){
   const NAMES=["أحمد التميمي","بلال الجعبري","حمزة النتشة","عمر القواسمي","يوسف أبو سنينة","إبراهيم الشريف","محمد الزعتري","عبد الله الرجبي","معاذ الحروب","أنس العويوي","خالد الهشلمون","زيد البطش","مصعب أبو اسنينة","سعد الجنيدي","طارق المحتسب","عمار الشرباتي","حذيفة السلايمة","أسامة الفاخوري","مالك عمرو","عاصم الزغير"];
   const TU="تحفة الأطفال والغلمان (الجمزوري)",JZ="المقدمة الجزرية (ابن الجزري)";[TU,JZ].forEach(n=>{if(!S.poems.some(x=>x.name===n))addPoem(n)});
-  const PS=PSH(),base=new Date(2026,10,1).getTime();let k=0;
+  try{await loadQuran()}catch(_){}
+  /* لكل طالب حكمان يكثر خطؤه فيهما، فتظهر الأخطاء المتكررة في التجربة */
+  const WEAK=[["إخفاء حقيقي","مد منفصل"],["إدغام بغنة","قلقلة صغرى"],["مد متصل","الراء"],["إظهار حلقي","غنة النون والميم المشددتين"],["إقلاب","مد لازم"]];
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const mkErr=(si,a,to,weak)=>{const out=[];if(!QURAN)return out;const cand=[];
+    for(let n=a;n<=to;n++){const ws=(QURAN[si][n-1]||"").split(" ");ws.forEach((w,j)=>{const R=tajRules(si,n,j).filter(t=>t!=="حروف الاستعلاء"&&t!=="مد طبيعي");if(R.length)cand.push({n,j,w,R})})}
+    const cnt=Math.floor(rnd()*4);for(let c=0;c<cnt&&cand.length;c++){const pool=cand.filter(x=>x.R.some(t=>weak.includes(t)));const x=(pool.length&&rnd()<.75?pool:cand)[Math.floor(rnd()*(pool.length&&rnd()<.75?pool.length:cand.length))]||cand[0];
+      const t=x.R.find(t=>weak.includes(t))||x.R[Math.floor(rnd()*x.R.length)];out.push({k:si+":"+x.n+":"+x.j,t,w:x.w.replace(/[\u06D6-\u06DE\u06E9]/g,"")})}
+    return out};
+  const PS=PSH(),base=new Date(2026,8,1).getTime();let k=0;
   [3,5].forEach(wd=>{const L=SH(wd);if(!L.length)return;
-    const ds=[];let d=addDays(today,-1);while(ds.length<3){if(wdOf(d)===wd)ds.unshift(d);d=addDays(d,-1)}
+    const ds=[];let d=addDays(today,-1);while(ds.length<10){if(wdOf(d)===wd)ds.unshift(d);d=addDays(d,-1)}
     for(let j=0;j<10;j++,k++){const sid="demo"+(k+1),st={name:NAMES[k],halaqa:wd,offset:j%L.length,created:base,demo:true};S.students.push({id:sid,...st});w(db.doc("students/"+sid).set(st));
-      let si=113-(k%20),a=1,v=1;const poem=k%3===2?JZ:TU;
+      let si=113-(k%20),a=1,v=1,prev=null;const poem=k%3===2?JZ:TU,weak=WEAK[k%WEAK.length];
       ds.forEach((dd,n)=>{const id=rid(dd,sid),sh=sheikhOf({id:sid,...st},dd);
-        if((k*7+n*3)%9===0){const r={date:dd,type:typeFor(dd),studentId:sid,studentName:st.name,sheikhId:sh?sh.id:"",sheikhName:sh?sh.name:"",present:false,ts:Date.now()};S.records[id]=r;w(db.doc("records/"+id).set(r));return}
-        const m=AYAT[si],to=Math.min(m,a+4),rep=(k+n)%5===4,pf=rep?Math.max(1,v-5):v,pt=pf+4,ps=PS.length?PS[(k+n)%PS.length]:null;
-        const r={date:dd,type:typeFor(dd),studentId:sid,studentName:st.name,sheikhId:sh?sh.id:"",sheikhName:sh?sh.name:"",present:true,surah:SURAH[si],from:a,to,
-          poem,pfrom:pf,pto:pt,verses:5,psheikhId:ps?ps.id:"",psheikhName:ps?ps.name:"",dur:240+(k*37)%300,pdur:180+(k*53)%240,notes:"",ts:Date.now()};
+        if((k*7+n*3)%11===0){const r={date:dd,type:typeFor(dd),studentId:sid,studentName:st.name,sheikhId:sh?sh.id:"",sheikhName:sh?sh.name:"",present:false,ts:Date.now()};S.records[id]=r;w(db.doc("records/"+id).set(r));return}
+        /* كل رابع درس مراجعة لما قرأه في الدرس السابق، فتتكرر الأخطاء في المواضع نفسها */
+        const qrep=prev&&(k+n)%4===3;let qs=si,qa=a,qt;
+        if(qrep){qs=prev.si;qa=prev.a;qt=prev.to}else{const m=AYAT[si];qt=Math.min(m,a+3+(k+n)%4)}
+        let qerr=mkErr(qs,qa,qt,weak);if(qrep&&prev.err.length)qerr=qerr.concat(prev.err.slice(0,2).map(e=>({...e})));
+        const rep=(k+n)%5===4,pf=rep?Math.max(1,v-5):v,pt=pf+4,ps=PS.length?PS[(k+n)%PS.length]:null;
+        const r={date:dd,type:typeFor(dd),studentId:sid,studentName:st.name,sheikhId:sh?sh.id:"",sheikhName:sh?sh.name:"",present:true,surah:SURAH[qs],from:qa,to:qt,qerr,
+          poem,pfrom:pf,pto:pt,verses:5,psheikhId:ps?ps.id:"",psheikhName:ps?ps.name:"",dur:240+(k*37+n*11)%300,pdur:180+(k*53)%240,notes:"",ts:Date.now()};
         S.records[id]=r;w(db.doc("records/"+id).set(r));
-        if(to>=m){si=Math.max(0,si-1);a=1}else a=to+1;if(!rep)v=pt+1});
-      if(k%4===1&&PS.length){const pn={k:k%8===1?"t":"v",poem,from:k%8===1?null:v,to:k%8===1?null:v+4,d:ds[2],by:PS[0].name};w(db.doc("students/"+sid).update({pnext:pn}));S.students[S.students.length-1].pnext=pn}}});
+        if(!qrep){prev={si,a,to:qt,err:qerr};if(qt>=AYAT[si]){si=Math.max(0,si-1);a=1}else a=qt+1}
+        if(!rep)v=pt+1});
+      if(k%4===1&&PS.length){const pn={k:k%8===1?"t":"v",poem,from:k%8===1?null:v,to:k%8===1?null:v+4,d:ds[ds.length-1],by:PS[0].name};w(db.doc("students/"+sid).update({pnext:pn}));S.students[S.students.length-1].pnext=pn}}});
   clearIdx();PROG=null;render();toast("أُضيفت بيانات تجريبية")}
 
 /* ---------- حسابات المشايخ ---------- */

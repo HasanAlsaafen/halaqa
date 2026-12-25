@@ -1191,12 +1191,15 @@ document.addEventListener("keydown",e=>{
   let pshDone=false;
   sub("sheikhs",(d,sn)=>{S.admin=d.find(x=>x.id==="_admin")||null;S.cfg=d.find(x=>x.id==="_cfg")||{};S.sheikhs=d.filter(x=>x.id[0]!=="_").sort((a,b)=>(a.order||0)-(b.order||0));
     /* إضافة مشايخ الشعر المعتمدين مرة واحدة تلقائيا، بعد قراءة الخادم لا الذاكرة المحلية */
-    if(!pshDone&&!(sn&&sn.metadata&&sn.metadata.fromCache)){pshDone=true;
+    if(!pshDone&&!(sn&&sn.metadata&&sn.metadata.fromCache))initServer(d)});
+  /* القراءة من الذاكرة المحلية لا تكفي للحكم أن السجل فارغ، فنسأل الخادم مرة واحدة */
+  try{db.collection("sheikhs").get({source:"server"}).then(sn=>{if(!pshDone)initServer(sn.docs.map(x=>({id:x.id,...x.data()})))}).catch(()=>{})}catch(_){}
+  function initServer(d){if(pshDone)return;pshDone=true;
       /* رابط التجربة: يُملأ تلقائيا بالمشايخ وبيانات وهمية أول مرة */
       if(KEY.startsWith("tajriba")&&!d.some(x=>x.id[0]!=="_"&&x.kind!=="p")){DEFAULT_SH.forEach((x,i)=>{const id="sh"+(i+1),v={name:x.name,order:i+1,o3:i+1,o5:i+1};if(x.alt)v.alt=x.alt;S.sheikhs.push({id,...v});w(db.doc("sheikhs/"+id).set(v))});
         S.sheikhs.sort((a,b)=>(a.order||0)-(b.order||0));setTimeout(()=>{if(!S.students.length){addDemo();toast("هذه نسخة تجريبية ببيانات وهمية")}},1500)}const c=d.find(x=>x.id==="_cfg");
       if(!(c&&c.psh)){DEFAULT_PSH.forEach((n,i)=>{if(!d.some(x=>x.kind==="p"&&x.name===n)){const v={name:n,kind:"p",order:901+i};w(db.doc("sheikhs/psh"+(i+1)).set(v,{merge:true}));S.sheikhs.push({id:"psh"+(i+1),...v})}});
-        w(db.doc("sheikhs/_cfg").set({psh:true},{merge:true}))}}});
+        w(db.doc("sheikhs/_cfg").set({psh:true},{merge:true}))}if(S.ready)render()}
   sub("students",d=>S.students=d);
   sub("records",d=>{const m={};d.forEach(r=>{m[rid(r.date,r.studentId)]=r});S.records=m});
   sub("sessions",d=>{const m={};d.forEach(s=>{m[s.date||s.id]=s});S.sessions=m});

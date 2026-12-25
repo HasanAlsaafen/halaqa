@@ -302,6 +302,7 @@ th{font-weight:700;background:var(--soft)}
 .errpick .eg button{min-height:48px;font-size:16px;padding:4px 6px;line-height:1.3;display:grid;place-content:center;gap:1px}
 .errpick .eg button small{font-size:12.5px;opacity:.9;font-weight:400}
 .errpick .eg button.oth{background:var(--paper);color:var(--ink);border:1.5px solid var(--rule)}
+.errpick .emv{margin:4px 2px 2px;font-size:13.5px;line-height:1.7;color:var(--ink);opacity:.85}
 .errpick .egall summary{cursor:pointer;font-weight:700;padding:6px 0;color:var(--green)}
 .errpick .egs{display:grid;gap:6px}
 .mst .eline{display:block;font-size:15px;color:var(--bad);margin-top:2px}
@@ -940,6 +941,7 @@ const TAJ_G=[
  ["اللام وإدغام الحروف",["اللام الشمسية","اللام القمرية","إدغام متماثلين","إدغام متجانسين","إدغام متقاربين"]],
  ["الحروف",["مخارج الحروف","صفات الحروف"]],
  ["الوقف والابتداء",["وقف غير صحيح","ابتداء غير صحيح"]],
+ ["المقطوع والموصول",["مقطوع","موصول"]],
  ["مواضع خاصة بحفص من الشاطبية",["السكت","الإمالة","التسهيل","الإشمام والروم","الصاد والسين","حذف الألف وصلا","إبدال همزة الوصل"]]];
 const TAJ_N={"مد متصل":"يُمد 4 أو 5 حركات","مد منفصل":"يُمد 4 أو 5 حركات","مد لازم":"يُمد 6 حركات","مد عارض للسكون":"2 أو 4 أو 6 حركات عند الوقف","مد بدل":"حركتان","مد طبيعي":"حركتان","مد لين":"2 أو 4 أو 6 عند الوقف","غنة النون والميم المشددتين":"غنة بمقدار حركتين","إخفاء حقيقي":"مع الغنة","إقلاب":"قلب النون ميما مع الغنة","قلقلة كبرى":"عند الوقف"};
 const TJ_BASE=c=>{const k=c.charCodeAt(0);return((k>=0x621&&k<=0x64A)&&k!==0x640)||k===0x671};
@@ -952,6 +954,30 @@ const tjBare=l=>!TJ_V.test(l.m)&&!/[\u06E1\u0670\u0652\u06E0]/.test(l.m);
 function tjNext(W,wi,li){for(let a=wi,b=li+1;a<W.length;a++,b=0){for(;b<W[a].length;b++){const l=W[a][b];if((l.c==="ا"||l.c==="ى")&&(tjBare(l)||/[\u0652\u06E0]/.test(l.m)))continue;return{l,wi:a,li:b}}}return null}
 function tjKind(c){return TJ_HALQ.includes(c)||c==="آ"?"إظهار حلقي":"ينمو".includes(c)?"إدغام بغنة":"لر".includes(c)?"إدغام بغير غنة":c==="ب"?"إقلاب":TJ_IKH.includes(c)?"إخفاء حقيقي":""}
 const TJ_PAIRS=[["تدط","إدغام متجانسين"],["ثذظ","إدغام متجانسين"],["بم","إدغام متجانسين"],["لر","إدغام متقاربين"],["قك","إدغام متقاربين"]];
+/* ---------- المقطوع والموصول (المقدمة الجزرية، الأبيات 79 إلى 93) ----------
+   القطع والوصل يؤخذ من رسم المصحف نفسه: كلمتان منفصلتان = مقطوع، كلمة واحدة = موصول.
+   الأثر عند الوقف اضطرارا أو اختبارا: المقطوع يجوز الوقف على كلمته الأولى، والموصول لا يوقف إلا على آخره. */
+const MM_SK=w=>{let x=String(w||"").replace(/[\u064B-\u0650\u0652-\u065F\u0670\u06D6-\u06ED\u08F0-\u08F2\u0640]/g,"").replace(/\u0671/g,"ا");
+  /* شدة على أول حرف سببها إدغام من الكلمة السابقة (مِّن، لَّا) فلا أثر لها هنا */
+  const i=/^[وف]/.test(x)&&x.length>3&&x[2]==="\u0651"?2:1;if(x[i]==="\u0651")x=x.slice(0,i)+x.slice(i+1);return x};
+const MM_P="^(?:[وف])?",MM_S="\u0651";
+const MM_CUT=[["أن لا",MM_P+"أن$","^ل"+MM_S+"?[اآ]$",80],["إن ما",MM_P+"إن$","^م"+MM_S+"?ا$",82],["عن ما",MM_P+"عن$","^م"+MM_S+"?ا$",82],
+ ["من ما",MM_P+"من$","^م"+MM_S+"?ا$",83],["أم من",MM_P+"أم$","^م"+MM_S+"?ن$",83],["حيث ما",MM_P+"حيث$","^ما$",84],["أن لم",MM_P+"أن$","^ل"+MM_S+"?م$",84],
+ ["أن لن",MM_P+"أن$","^ل"+MM_S+"?ن$",90],["إنّ ما",MM_P+"إن"+MM_S+"$","^ما$",84],["أنّ ما",MM_P+"أن"+MM_S+"$","^ما$",85],["كل ما",MM_P+"كل"+MM_S+"$","^ما$",86],
+ ["بئس ما",MM_P+"(?:ل)?بئس$","^ما$",86],["في ما",MM_P+"في$","^ما$",87],["أين ما",MM_P+"أين$","^ما$",89],["كي لا","^(?:[وف])?ل?كي$","^لا$",90],
+ ["عن من",MM_P+"عن$","^م"+MM_S+"?ن$",91],["يوم هم",MM_P+"يوم$","^هم$",91],["مال",MM_P+"مال$","^(?:هذا|هؤلاء|ال"+MM_S+"?ذين)",92],["لات حين","^و"+MM_S+"?لات$","^حين$",92]]
+ .map(([n,a,b,v])=>({n,a:new RegExp(a),b:new RegExp(b),v}));
+const MM_JOIN=[["أن لا",MM_P+"أل"+MM_S+"[اآ]$",80],["إن ما",MM_P+"إم"+MM_S+"ا$",82],["عن ما",MM_P+"عم"+MM_S+"ا$",82],["من ما",MM_P+"مم"+MM_S+"ا$",83],
+ ["أم من",MM_P+"أم"+MM_S+"ن$",83],["إنّ ما",MM_P+"إن"+MM_S+"ما$",84],["أنّ ما",MM_P+"أن"+MM_S+"ما$",85],["كل ما",MM_P+"كل"+MM_S+"ما$",86],
+ ["بئس ما",MM_P+"(?:ل)?بئسما$",86],["في ما",MM_P+"فيما$",87],["أين ما",MM_P+"أينما$",89],["أن لن",MM_P+"أل"+MM_S+"ن$",90],["إن لم",MM_P+"(?:ف)?إل"+MM_S+"م$",90],
+ ["كي لا","^لكيلا$",90],["كالوهم ووزنوهم",MM_P+"(?:كالوهم|و"+MM_S+"?زنوهم)$",93]].map(([n,a,v])=>({n,a:new RegExp(a),v}));
+/* ما في الكلمة من مقطوع أو موصول: [{t:"مقطوع"|"موصول", n:الاسم, v:رقم البيت, first:هل هي الكلمة الأولى}] */
+function mmInfo(si,ay,wj){try{const W=(QURAN[si][ay-1]||"").split(" ").map(MM_SK),w=W[wj],out=[];if(!w)return out;
+  for(const r of MM_CUT){if(W[wj+1]!=null&&r.a.test(w)&&r.b.test(W[wj+1]))out.push({t:"مقطوع",n:r.n,v:r.v,first:true});
+    if(wj>0&&r.a.test(W[wj-1])&&r.b.test(w))out.push({t:"مقطوع",n:r.n,v:r.v,first:false})}
+  for(const r of MM_JOIN)if(r.a.test(w))out.push({t:"موصول",n:r.n,v:r.v});return out}catch(_){return[]}}
+const mmNote=i=>i.t==="مقطوع"?`«${i.n}» مقطوعة في الرسم، فعند الوقف اضطرارا أو اختبارا يجوز الوقف على الكلمة الأولى`:`«${i.n}» موصولة في الرسم، فلا يوقف إلا على آخر الكلمة`;
+const mmVerse=v=>{try{const x=POEMS&&POEMS.jazariyya&&POEMS.jazariyya.v[v-1];return x?`الجزرية ${v}: ${x.join(" ... ")}`:`المقدمة الجزرية، البيت ${v}`}catch(_){return`المقدمة الجزرية، البيت ${v}`}};
 function tajRules(si,ay,wj){
   if(!QURAN||!QURAN[si])return[];const words=(QURAN[si][ay-1]||"").split(" "),W=words.map(tjParse),w=W[wj]||[],last=wj===W.length-1,out=new Set(),loc=(si+1)+":"+ay;
   const add=t=>t&&out.add(t);
@@ -993,6 +1019,7 @@ function tajRules(si,ay,wj){
   if(loc==="30:54"&&/ضَعۡف/.test(words[wj]||""))add("الفتح والضم في ضعف");
   // الأخص أولا: احذف الطبيعي إن وُجد مد فرعي
   if([...out].some(t=>t.startsWith("مد ")&&t!=="مد طبيعي"))out.delete("مد طبيعي");
+  mmInfo(si,ay,wj).forEach(i=>out.add(i.t));
   return[...out]}
 const TJ_LOCNOTE={"2:245":"تُقرأ بالسين","7:69":"تُقرأ بالسين","52:37":"بالصاد والسين، والصاد أشهر","69:28":"السكت أو الإدغام","30:54":"الفتح مقدّم، ويجوز الضم"};
 
@@ -1136,10 +1163,12 @@ function paintErr(){if(M.tab!=="q")return;const kind=M.tab,list=curErr(),H=errHi
   const m=$("#msel");if(m&&M.errMode)m.innerHTML=`اضغط على الكلمة التي أخطأ فيها الطالب.`+(list.length?` <b>أخطاء اليوم: ${esc(errSum(list))}</b>`:"")}
 function errPick(kind,x,y,wj){const k=errKey(kind,x,y,wj),list=curErr(),n=list.filter(e=>e.k===k).length,word=kind==="q"?qWord(x,y,wj):"";
   const old=$("#mus .errpick");if(old)old.remove();const d=document.createElement("div");d.className="errpick";d.setAttribute("role","dialog");d.setAttribute("aria-label","نوع الخطأ");
-  const sug=kind==="q"?tajRules(x,y,wj):[],loc=(x+1)+":"+y,note=t=>TAJ_N[t]||((t==="الصاد والسين"||t==="السكت"||t==="الفتح والضم في ضعف")&&TJ_LOCNOTE[loc])||"";
+  const sug=kind==="q"?tajRules(x,y,wj):[],loc=(x+1)+":"+y,mmi=kind==="q"?mmInfo(x,y,wj):[];if(mmi.length)loadPoems().catch(()=>{});
+  const note=t=>{const i=mmi.find(z=>z.t===t);return i?mmNote(i):_note0(t)},_note0=t=>TAJ_N[t]||((t==="الصاد والسين"||t==="السكت"||t==="الفتح والضم في ضعف")&&TJ_LOCNOTE[loc])||"";
   const btn=(t,cls)=>`<button class="${cls}" data-a="eadd" data-k="${esc(k)}" data-t="${esc(t)}" data-w="${esc(word)}">${esc(t)}${note(t)&&cls==="sug"?`<small>${esc(note(t))}</small>`:""}</button>`;
+  const mmv=mmi.length?`<p class="emv">${esc(mmVerse(mmi[0].v))}</p>`:"";
   let h=`<div class="eph">${word?`<span class="epw">${esc(qd(word))}</span>`:""}<span>${esc(kind==="q"?SURAH[x]+" "+y:"بيت "+y)}</span></div>`;
-  if(kind==="q"){h+=sug.length?`<span class="egh">أحكام هذه الكلمة</span><div class="eg">${sug.map(t=>btn(t,"sug")).join("")}</div>`:`<p class="egn">لم يُعثر على حكم ظاهر في هذه الكلمة، فاختر من القائمة.</p>`;
+  if(kind==="q"){h+=sug.length?`<span class="egh">أحكام هذه الكلمة</span><div class="eg">${sug.map(t=>btn(t,"sug")).join("")}</div>${mmv}`:`<p class="egn">لم يُعثر على حكم ظاهر في هذه الكلمة، فاختر من القائمة.</p>`;
     h+=`<details class="egall"${sug.length?"":" open"}><summary>كل الأحكام</summary><div class="egs">${TAJ_G.map(([g,L])=>`<span class="egh">${esc(g)}</span><div class="eg">${L.map(t=>btn(t,"oth")).join("")}</div>`).join("")}</div></details>`}
   else h+=`<div class="egs">${ERR_P.map(([g,L])=>`<div class="eg">${L.map(t=>btn(t,"sug")).join("")}</div>`).join("")}</div>`;
   h+=`<div class="row2">${n?`<button class="lite" data-a="edel" data-k="${esc(k)}" style="color:var(--bad)">حذف أخطاء هذه الكلمة (${n})</button>`:""}<button class="lite" data-a="ecancel">إلغاء</button></div>`;

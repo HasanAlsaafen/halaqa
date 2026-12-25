@@ -997,7 +997,7 @@ const TJ_LOCNOTE={"2:245":"تُقرأ بالسين","7:69":"تُقرأ بالس�
 
 const ERR_P=[["",["توقف أو نسيان","حركة","أخرى"]]];
 const qWord=(i,n,j)=>{try{return(QURAN[i][n-1].split(" ")[j]||"").replace(/[\u06D6-\u06DE\u06E9]/g,"")}catch(_){return""}};
-const errLoc=(kind,k,w)=>{if(kind==="q"){const[i,n,j]=k.split(":").map(Number);const x=w||(j>=0&&QURAN?qWord(i,n,j):"");return`${SURAH[i]} ${n}`+(x?` «${x}»`:"")}const j=k.lastIndexOf("|");return`بيت ${k.slice(j+1)}`};
+const errLoc=(kind,k,w)=>{if(kind==="q"){const[i,n,j]=k.split(":").map(Number);const x=w||(j>=0&&QURAN?qWord(i,n,j):"");return`${SURAH[i]} ${n}`+(x?` «${qd(x)}»`:"")}const j=k.lastIndexOf("|");return`بيت ${k.slice(j+1)}`};
 /* سجل أخطاء الطالب قبل الدرس الحالي: أخطاء آخر درس، والمواضع والأنواع الأكثر تكرارا */
 function errHist(sid,kind){const f=kind==="q"?"qerr":"perr";
   const rs=Object.values(S.records).filter(r=>r.studentId===sid&&r.date<cur.date&&Array.isArray(r[f])&&r[f].length).sort((a,b)=>a.date<b.date?-1:1);
@@ -1094,8 +1094,12 @@ function drawMus(scroll){
 function tapBayt(n){if(!M.pf||M.pt){M.pf=n;M.pt=null}else if(n<M.pf){M.pt=M.pf;M.pf=n}else M.pt=n;
   const lo=M.pf,hi=M.pt||M.pf;document.querySelectorAll("#mus .bt").forEach(e=>{const k=+e.dataset.n;e.className="bt"+(k>=lo&&k<=hi?(k===lo?" a in":k===hi?" b in":" in"):"")});
   $("#msel").innerHTML=(M.pt?"":"اضغط على آخر بيت قرأه. ")+`<b>${esc(selTxt())}</b>`}
+/* نص المصحف بترميز مجمع الملك فهد، وخط «أميري قرآن» يعرض التنوين المتتابع والصفر المستدير بترميز يونيكود القياسي،
+   فتُحوَّل هذه العلامات عند العرض فقط حتى تظهر صحيحة (يبقى النص المحفوظ كما هو) */
+const QDISP={"\u0657":"\u08F0","\u065E":"\u08F1","\u0656":"\u08F2","\u0652":"\u06DF"};
+const qd=t=>String(t||"").replace(/[\u0657\u065E\u0656\u0652]/g,c=>QDISP[c]);
 /* المصحف متصل: عند نهاية السورة تُعرض السورة التالية تلقائيا */
-function qBlock(i){const ay=QURAN[i]||[];return`<div class="sname" data-si="${i}">سورة ${esc(SURAH[i])}</div>${i>0&&i!==8?`<div class="basmala">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`:""}<div class="qtext">${ay.map((t,k)=>`<span class="ay" data-a="ayah" data-s="${i}" data-n="${k+1}" id="ay${i}_${k+1}">${t.split(" ").map((x,j)=>`<span class="w" data-w="${j}">${esc(x)}</span>`).join(" ")} <span class="an">﴿${k+1}﴾</span></span> `).join("")}</div>`}
+function qBlock(i){const ay=QURAN[i]||[];return`<div class="sname" data-si="${i}">سورة ${esc(SURAH[i])}</div>${i>0&&i!==8?`<div class="basmala">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`:""}<div class="qtext">${ay.map((t,k)=>`<span class="ay" data-a="ayah" data-s="${i}" data-n="${k+1}" id="ay${i}_${k+1}">${t.split(" ").map((x,j)=>`<span class="w" data-w="${j}">${esc(qd(x))}</span>`).join(" ")} <span class="an">﴿${k+1}﴾</span></span> `).join("")}</div>`}
 const qMore=()=>{const l=M.chain[M.chain.length-1];return l<113?`<div class="snav" id="qmore"><button class="lite" data-a="qmore">متابعة إلى سورة ${esc(SURAH[l+1])}</button></div>`:""};
 function qAppend(){const l=M.chain[M.chain.length-1];if(l>=113)return;M.chain.push(l+1);const e=$("#qmore");if(e)e.outerHTML=qBlock(l+1)+qMore();paintQ()}
 function qScroll(){const p=$("#mpage");if(p&&p.scrollTop+p.clientHeight>p.scrollHeight-500)qAppend()}
@@ -1131,7 +1135,7 @@ function errPick(kind,x,y,wj){const k=errKey(kind,x,y,wj),list=curErr(),n=list.f
   const old=$("#mus .errpick");if(old)old.remove();const d=document.createElement("div");d.className="errpick";d.setAttribute("role","dialog");d.setAttribute("aria-label","نوع الخطأ");
   const sug=kind==="q"?tajRules(x,y,wj):[],loc=(x+1)+":"+y,note=t=>TAJ_N[t]||((t==="الصاد والسين"||t==="السكت"||t==="الفتح والضم في ضعف")&&TJ_LOCNOTE[loc])||"";
   const btn=(t,cls)=>`<button class="${cls}" data-a="eadd" data-k="${esc(k)}" data-t="${esc(t)}" data-w="${esc(word)}">${esc(t)}${note(t)&&cls==="sug"?`<small>${esc(note(t))}</small>`:""}</button>`;
-  let h=`<div class="eph">${word?`<span class="epw">${esc(word)}</span>`:""}<span>${esc(kind==="q"?SURAH[x]+" "+y:"بيت "+y)}</span></div>`;
+  let h=`<div class="eph">${word?`<span class="epw">${esc(qd(word))}</span>`:""}<span>${esc(kind==="q"?SURAH[x]+" "+y:"بيت "+y)}</span></div>`;
   if(kind==="q"){h+=sug.length?`<span class="egh">أحكام هذه الكلمة</span><div class="eg">${sug.map(t=>btn(t,"sug")).join("")}</div>`:`<p class="egn">لم يُعثر على حكم ظاهر في هذه الكلمة، فاختر من القائمة.</p>`;
     h+=`<details class="egall"${sug.length?"":" open"}><summary>كل الأحكام</summary><div class="egs">${TAJ_G.map(([g,L])=>`<span class="egh">${esc(g)}</span><div class="eg">${L.map(t=>btn(t,"oth")).join("")}</div>`).join("")}</div></details>`}
   else h+=`<div class="egs">${ERR_P.map(([g,L])=>`<div class="eg">${L.map(t=>btn(t,"sug")).join("")}</div>`).join("")}</div>`;

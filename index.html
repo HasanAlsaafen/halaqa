@@ -254,8 +254,9 @@ th{font-weight:700;background:var(--soft)}
 #mus .tabs .seg button{min-height:38px;padding:0 14px}
 #mus .page{flex:1;overflow:auto;padding:14px 16px 20px;-webkit-overflow-scrolling:touch}
 #mus .sname{text-align:center;font:700 22px "Amiri",serif;color:var(--green);border:1.5px solid var(--gold);border-radius:6px;padding:4px;margin:4px auto 10px;max-width:320px}
-#mus .basmala{text-align:center;font:400 24px/2 "Amiri Quran","Amiri",serif;margin-bottom:6px}
-#mus .qtext{font:400 25px/2.35 "Amiri Quran","Amiri",serif;text-align:justify;color:var(--ink)}
+@font-face{font-family:"QPC Hafs";src:local("KFGQPC HAFS Uthmanic Script"),local("KFGQPC Uthmanic Script HAFS"),url("https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/hafs/font/hafs.18.woff2") format("woff2");font-display:swap}
+#mus .basmala{text-align:center;font:400 24px/2 "QPC Hafs","Amiri Quran","Amiri",serif;margin-bottom:6px}
+#mus .qtext{font:400 25px/2.35 "QPC Hafs","Amiri Quran","Amiri",serif;text-align:justify;color:var(--ink)}
 #mus .ay{cursor:pointer;border-radius:4px;padding:2px 0;transition:background .1s}
 #mus .ay.in{background:color-mix(in srgb,var(--green) 16%,transparent)}
 #mus .ay.a,#mus .ay.b{background:color-mix(in srgb,var(--gold) 35%,transparent)}
@@ -281,7 +282,7 @@ th{font-weight:700;background:var(--soft)}
 #mus .errpop{position:relative;z-index:2;margin:6px 10px;max-width:620px;background:var(--paper);color:var(--ink);border:1.5px solid var(--perr);border-radius:10px;padding:10px 12px;box-shadow:0 4px 14px #0003;display:grid;gap:8px;max-height:42vh;overflow-y:auto;font-size:15px}
 #mus .errpop p{margin:0}#mus .ejl{display:grid;gap:6px}
 #mus .ejl button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:4px 10px;background:var(--soft);color:var(--ink);border:1px solid var(--rule);text-align:start}
-#mus .ejl button span{font:400 19px/1.5 "Amiri Quran","Amiri",serif}#mus .ejl button small{color:var(--perr);font-weight:700;font-size:14px}
+#mus .ejl button span{font:400 19px/1.5 "QPC Hafs","Amiri Quran","Amiri",serif}#mus .ejl button small{color:var(--perr);font-weight:700;font-size:14px}
 #mus .w.flash,#mus .ay.flash{outline:3px solid var(--perr);outline-offset:2px;background:var(--soft)}
 #mus .errmodebar{position:sticky;top:0;z-index:3;max-width:620px;margin:0 auto 10px;background:var(--err);color:var(--paper);border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.7;text-align:center}
 #mus.errmode .w{cursor:pointer}#mus.errmode .w:hover{background:var(--soft)}
@@ -294,7 +295,7 @@ th{font-weight:700;background:var(--soft)}
 .errlegend .lg1{border-bottom:2px dotted var(--perr)}.errlegend .lg2{border-bottom:2px solid var(--err)}
 .errpick{position:absolute;inset-inline:10px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:6;background:var(--paper);color:var(--ink);border:2px solid var(--err);border-radius:12px;padding:12px;display:grid;gap:8px;box-shadow:0 10px 30px #0006;max-width:560px;margin-inline:auto;max-height:70vh;overflow-y:auto}
 .errpick .eph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.errpick .eph span:last-child{color:var(--mute);font-size:14px}
-.errpick .epw{font:400 30px/1.6 "Amiri Quran","Amiri",serif}
+.errpick .epw{font:400 30px/1.6 "QPC Hafs","Amiri Quran","Amiri",serif}
 .errpick .egh{font-size:15px;font-weight:700;color:var(--green);margin-top:2px}
 .errpick .egn{margin:0;color:var(--mute);font-size:15px}
 .errpick .eg{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
@@ -1097,7 +1098,9 @@ function tapBayt(n){if(!M.pf||M.pt){M.pf=n;M.pt=null}else if(n<M.pf){M.pt=M.pf;M
 /* نص المصحف بترميز مجمع الملك فهد، وخط «أميري قرآن» يعرض التنوين المتتابع والصفر المستدير بترميز يونيكود القياسي،
    فتُحوَّل هذه العلامات عند العرض فقط حتى تظهر صحيحة (يبقى النص المحفوظ كما هو) */
 const QDISP={"\u0657":"\u08F0","\u065E":"\u08F1","\u0656":"\u08F2","\u0652":"\u06DF"};
-const qd=t=>String(t||"").replace(/[\u0657\u065E\u0656\u0652]/g,c=>QDISP[c]);
+/* الخط الأساسي هو خط مجمع الملك فهد (مصمم لهذا الترميز نفسه فلا يحتاج تحويلا)، والتحويل للاحتياط فقط إن لم يُحمَّل */
+let KFOK=false;try{document.fonts.load('20px "QPC Hafs"',"\u0628").then(f=>{KFOK=f.length>0}).catch(()=>{})}catch(_){}
+const qd=t=>KFOK?String(t||""):String(t||"").replace(/[\u0657\u065E\u0656\u0652]/g,c=>QDISP[c]);
 /* المصحف متصل: عند نهاية السورة تُعرض السورة التالية تلقائيا */
 function qBlock(i){const ay=QURAN[i]||[];return`<div class="sname" data-si="${i}">سورة ${esc(SURAH[i])}</div>${i>0&&i!==8?`<div class="basmala">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`:""}<div class="qtext">${ay.map((t,k)=>`<span class="ay" data-a="ayah" data-s="${i}" data-n="${k+1}" id="ay${i}_${k+1}">${t.split(" ").map((x,j)=>`<span class="w" data-w="${j}">${esc(qd(x))}</span>`).join(" ")} <span class="an">﴿${k+1}﴾</span></span> `).join("")}</div>`}
 const qMore=()=>{const l=M.chain[M.chain.length-1];return l<113?`<div class="snav" id="qmore"><button class="lite" data-a="qmore">متابعة إلى سورة ${esc(SURAH[l+1])}</button></div>`:""};

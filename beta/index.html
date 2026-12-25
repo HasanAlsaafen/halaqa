@@ -758,7 +758,8 @@ async function addDemo(){
   [3,5].forEach(wd=>{const L=SH(wd);if(!L.length)return;
     const ds=[];let d=addDays(today,-1);while(ds.length<10){if(wdOf(d)===wd)ds.unshift(d);d=addDays(d,-1)}
     for(let j=0;j<10;j++,k++){const sid="demo"+(k+1),st={name:NAMES[k],halaqa:wd,offset:j%L.length,created:base,demo:true};S.students.push({id:sid,...st});w(db.doc("students/"+sid).set(st));
-      let si=113-(k%20),a=1,v=1,prev=null;const poem=k%3===2?JZ:TU,weak=WEAK[k%WEAK.length];
+      /* القراءة من السور الطوال: من البقرة إلى التوبة، تبدأ كل طالب من موضع مختلف */
+      let si=1+(k%8),a=1+((k*37)%Math.max(1,AYAT[1+(k%8)]-40)),v=1,prev=null;const poem=k%3===2?JZ:TU,weak=WEAK[k%WEAK.length];
       ds.forEach((dd,n)=>{const id=rid(dd,sid),sh=sheikhOf({id:sid,...st},dd);
         if((k*7+n*3)%11===0){const r={date:dd,type:typeFor(dd),studentId:sid,studentName:st.name,sheikhId:sh?sh.id:"",sheikhName:sh?sh.name:"",present:false,ts:Date.now()};S.records[id]=r;w(db.doc("records/"+id).set(r));return}
         /* كل رابع درس مراجعة لما قرأه في الدرس السابق، فتتكرر الأخطاء في المواضع نفسها */
@@ -769,7 +770,7 @@ async function addDemo(){
         const r={date:dd,type:typeFor(dd),studentId:sid,studentName:st.name,sheikhId:sh?sh.id:"",sheikhName:sh?sh.name:"",present:true,surah:SURAH[qs],from:qa,to:qt,qerr,
           poem,pfrom:pf,pto:pt,verses:5,psheikhId:ps?ps.id:"",psheikhName:ps?ps.name:"",dur:240+(k*37+n*11)%300,pdur:180+(k*53)%240,notes:"",ts:Date.now()};
         S.records[id]=r;w(db.doc("records/"+id).set(r));
-        if(!qrep){prev={si,a,to:qt,err:qerr};if(qt>=AYAT[si]){si=Math.max(0,si-1);a=1}else a=qt+1}
+        if(!qrep){prev={si,a,to:qt,err:qerr};if(qt>=AYAT[si]){si=Math.min(113,si+1);a=1}else a=qt+1}
         if(!rep)v=pt+1});
       if(k%4===1&&PS.length){const pn={k:k%8===1?"t":"v",poem,from:k%8===1?null:v,to:k%8===1?null:v+4,d:ds[ds.length-1],by:PS[0].name};w(db.doc("students/"+sid).update({pnext:pn}));S.students[S.students.length-1].pnext=pn}}});
   clearIdx();PROG=null;render();toast("أُضيفت بيانات تجريبية")}

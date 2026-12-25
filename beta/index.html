@@ -281,8 +281,10 @@ th{font-weight:700;background:var(--soft)}
 #mus .errp summary{cursor:pointer;font-weight:700;color:#8a5a12}#mus .errp p{margin:4px 0}
 .errlegend{font-size:13px;color:var(--mute)}.errlegend span{display:inline-block;width:22px;height:0;vertical-align:middle;margin:0 4px}
 .errlegend .lg1{border-bottom:2px dotted #b07a1a}.errlegend .lg2{border-bottom:2px solid #b3261e}
-.errpick{position:absolute;inset-inline:10px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:6;background:var(--card,#fffdf6);color:var(--ink);border:1.5px solid #b3261e;border-radius:12px;padding:12px;display:grid;gap:10px;box-shadow:0 10px 30px #0005;max-width:520px;margin-inline:auto}
-.errpick .eg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.errpick .eg button{min-height:48px;font-size:16px}
+.errpick{position:absolute;inset-inline:10px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:6;background:var(--card,#fffdf6);color:var(--ink);border:1.5px solid #b3261e;border-radius:12px;padding:12px;display:grid;gap:10px;box-shadow:0 10px 30px #0005;max-width:520px;margin-inline:auto}
+.errpick .egs{max-height:52vh;overflow-y:auto;display:grid;gap:6px}
+.errpick .egh{font-size:14px;font-weight:700;color:#8a5a12;margin-top:4px}
+.errpick .eg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.errpick .eg button{min-height:46px;font-size:15px;padding:0 4px;line-height:1.3}
 .mst .eline{display:block;font-size:15px;color:#9a3a2a;margin-top:2px}
 .over-msg{position:absolute;inset-inline:12px;top:70px;z-index:5;background:#7a2e1f;color:#fff;border-radius:10px;padding:14px;display:grid;gap:6px;box-shadow:0 8px 28px #0006;max-width:520px;margin-inline:auto}
 .over-msg b{font:700 20px "Amiri",serif}.over-msg button{background:#fff;color:#7a2e1f;min-height:42px;margin-top:4px}
@@ -892,7 +894,10 @@ const poemKey=n=>!n?"":/تحفة الأطفال/.test(n)?"tuhfa":/الجزرية
 const poemText=n=>POEMS&&POEMS[poemKey(n)]||null;
 const pnTxt=x=>!x?"":x.k==="t"?`اختبار في ${x.poem} كاملة`:`${x.poem} من بيت ${x.from}${x.to&&x.to!==x.from?" إلى "+x.to:""}`;
 /* ---------- أخطاء التسميع ---------- */
-const ERR_T=["توقف أو نسيان","حركة","تجويد","أخرى"];
+/* أخطاء القرآن: أحكام التجويد فقط، مقسمة إلى مجموعات. وأخطاء الشعر تبقى عامة */
+const ERR_Q=[["النون الساكنة والتنوين",["إظهار","إدغام","إقلاب","إخفاء"]],["الميم الساكنة",["إظهار شفوي","إدغام شفوي","إخفاء شفوي"]],
+  ["أحكام أخرى",["غنّة","مدّ","قلقلة","تفخيم وترقيق","مخارج الحروف","وقف وابتداء"]]];
+const ERR_P=[["",["توقف أو نسيان","حركة","أخرى"]]];
 const errLoc=(kind,k)=>{if(kind==="q"){const[i,n]=k.split(":").map(Number);return`${SURAH[i]} ${n}`}const j=k.lastIndexOf("|");return`بيت ${k.slice(j+1)}`};
 /* سجل أخطاء الطالب قبل الدرس الحالي: أخطاء آخر درس، والمواضع والأنواع الأكثر تكرارا */
 function errHist(sid,kind){const f=kind==="q"?"qerr":"perr";
@@ -1015,7 +1020,7 @@ function paintErr(){const kind=M.tab,list=curErr(),H=errHist(M.sid,kind),cnt={};
   const m=$("#msel");if(m&&M.errMode)m.innerHTML=`اضغط على ${kind==="q"?"الآية":"البيت"} الذي أخطأ فيه الطالب.`+(list.length?` <b>أخطاء اليوم: ${esc(errSum(list))}</b>`:"")}
 function errPick(kind,x,y){const k=errKey(kind,x,y),list=curErr(),n=list.filter(e=>e.k===k).length;
   const old=$("#mus .errpick");if(old)old.remove();const d=document.createElement("div");d.className="errpick";d.setAttribute("role","dialog");d.setAttribute("aria-label","نوع الخطأ");
-  d.innerHTML=`<b>${esc(errLoc(kind,kind==="q"?x+":"+y:k))}: ما نوع الخطأ؟</b><div class="eg">${ERR_T.map(t=>`<button data-a="eadd" data-k="${esc(k)}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+  d.innerHTML=`<b>${esc(errLoc(kind,kind==="q"?x+":"+y:k))}: ${kind==="q"?"ما الحكم الذي أخطأ فيه؟":"ما نوع الخطأ؟"}</b><div class="egs">${(kind==="q"?ERR_Q:ERR_P).map(([g,L])=>`${g?`<span class="egh">${esc(g)}</span>`:""}<div class="eg">${L.map(t=>`<button data-a="eadd" data-k="${esc(k)}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>`).join("")}</div>
     <div class="row2">${n?`<button class="lite" data-a="edel" data-k="${esc(k)}" style="color:var(--bad)">حذف أخطاء هذا الموضع (${n})</button>`:""}<button class="lite" data-a="ecancel">إلغاء</button></div>`;
   $("#mus").appendChild(d)}
 function tapAyah(i,n){if(M.errMode){errPick("q",i,n);return}const sn=SURAH[i];

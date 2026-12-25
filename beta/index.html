@@ -265,7 +265,7 @@ th{font-weight:700;background:var(--soft)}
 .stt b{font:700 22px "Amiri",serif;line-height:1.2}.stt span{font-size:12px;color:var(--mute)}
 .stt.ok b{color:var(--green)}.stt.wait b{color:#9a6b14}.stt.bad b{color:var(--bad)}
 .sline{font-size:14px;color:var(--mute);margin:4px 0 10px;line-height:1.9}.sline b{color:var(--ink)}.sline i{font-style:normal;white-space:nowrap}.sline span{margin:0 8px;opacity:.6}
-.mst[hidden],.mst .acts[hidden]{display:none!important}
+.mst[hidden],.mst .acts[hidden],.alloc[hidden]{display:none!important}
 .sum{font-size:18px;margin:12px 0 2px}.sum b{font-size:20px}
 .mseg{margin:8px 0 12px}.mseg button{font-size:16px;padding:0 6px}
 .cityd{margin-top:8px;font-size:14px;color:#d6c189}.cityd summary{cursor:pointer;list-style:none}.cityd summary::-webkit-details-marker{display:none}
@@ -898,7 +898,7 @@ function vMine(){
       <span class="ln">وصل إلى: <em>${esc(reachedTxt(g))}</em></span>
       ${dn?`<span class="nx" style="color:var(--green)">${P?"قرأ الشعر اليوم":"قرأ اليوم"}: ${esc(today_)}</span>`:ab?`<span class="ln" style="color:var(--bad)">غائب</span>`:pn?`<span class="nx">المطلوب اليوم: ${esc(pnTxt(pn))}</span>`:nextTxt(g)?`<span class="nx">يكمل اليوم: ${esc(nextTxt(g))}</span>`:""}
       ${pq?`<span class="pn">المطلوب للدرس القادم: ${esc(pnTxt(pq))}</span>`:""}
-      ${P?"":(()=>{const kind="q",H=errHist(st.id,kind);let t="";if(H.last)t+=`<span class="eline">أخطاء الدرس السابق: ${esc(errSum(H.last.list))}</span>`;if(H.top.length)t+=`<span class="eline">يكثر خطؤه في: ${H.top.slice(0,2).map(([k,n])=>esc(errLoc(kind,k))+` (${times(n)})`).join("، ")}</span>`;return t})()}
+      ${P?"":(()=>{const kind="q",H=errHist(st.id,kind);let t="";if(H.last)t+=`<span class="eline">أخطاء الدرس السابق: ${esc(errSum(H.last.list))}</span>`;{const T=H.typ.filter(([,n])=>n>1).slice(0,3);if(T.length)t+=`<span class="eline">يكثر خطؤه في: ${T.map(([x,n])=>esc(x)+` (${times(n)})`).join("، ")}</span>`}return t})()}
       ${se&&!dn&&!ab?`<span class="alloc" data-alloc>&nbsp;</span>`:""}</div></div>
       <div class="acts"${OPEN?"":" hidden"}>${dn?`<button class="lite" data-a="read" data-s="${esc(st.id)}">تعديل القراءة</button>${P?`<button class="lite" data-a="nextset" data-s="${esc(st.id)}">${pq?"تعديل المطلوب":"المطلوب القادم"}</button>`:""}`:ab?`<button class="lite" data-a="mabs" data-s="${esc(st.id)}">حاضر</button>`:`<button data-a="read" data-s="${esc(st.id)}">ابدأ القراءة</button><button class="lite" data-a="mabs" data-s="${esc(st.id)}" style="flex:0 0 auto">غائب</button>`}</div></div>`}).join("");
   if(!me())h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0. نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0. ونصا الدرة المضية وطيبة النشر مؤقتان غير مشكولين، من المكتبة الشاملة عبر مشروع OpenITI.</p>`;
@@ -907,7 +907,7 @@ let mineTimer=null,lastOpen=null;
 setInterval(()=>{if(!ROLE||ROLE.t==="admin")return;const o=editOpen();if(lastOpen!==null&&o!==lastOpen&&view()==="mine"&&!$("#mus:not([hidden])"))render();lastOpen=o},20000);
 function tickMine(){clearInterval(mineTimer);const f=()=>{if(view()!=="mine"||!$("#isha-left")&&!$("#per-line")){return}
   const e=$("#isha-left");if(e){const x=ishaAt(cur.date)-Date.now();e.textContent=x>0?dur(x):"أُذّن للعشاء"}
-  const a=alloc(),pl=$("#per-line");if(a&&pl){pl.textContent=a.pend?`حصة كل طالب: ${dur(a.per)} (${a.pend} لم يقرؤوا بعد)`:"قرأ جميع الطلاب";document.querySelectorAll("[data-alloc]").forEach(x=>x.textContent="حصته الآن: "+dur(a.per))}};
+  const a=alloc(),pl=$("#per-line");if(a&&pl){pl.textContent=!a.pend?"قرأ جميع الطلاب":a.per>0?`حصة كل طالب: ${dur(a.per)} (${a.pend} لم يقرؤوا بعد)`:`انتهى الوقت حتى العشاء، وبقي ${a.pend} لم يقرؤوا`;document.querySelectorAll("[data-alloc]").forEach(x=>{x.hidden=!(a.per>0);x.textContent="حصته الآن: "+dur(a.per)})}};
   f();mineTimer=setInterval(f,1000)}
 
 /* ---------- المصحف ---------- */
@@ -1097,11 +1097,10 @@ function paintQ(){const sg=M.a?qSegs({...mRec(),to:M.b||(M.qe!==M.qs?null:M.a)})
 const curErr=()=>M.tab==="q"?M.qerr:M.perr;
 const errKey=(kind,x,y,j)=>kind==="q"?x+":"+y+":"+(j||0):M.poem+"|"+y;
 function errPanel(){if(M.stage==="next"||M.tab!=="q")return"";if(M.errMode)return`<div class="errmodebar" role="status">وضع تعليم الأخطاء: اضغط على الكلمة التي أخطأ فيها الطالب. وللعودة إلى تحديد الآيات اضغط «إيقاف تعليم الأخطاء».</div>`+errPanel0();return errPanel0()}
-function errPanel0(){const kind=M.tab,H=errHist(M.sid,kind);if(!H.last&&!H.top.length)return"";
+function errPanel0(){const kind=M.tab,H=errHist(M.sid,kind);if(!H.last&&!H.typ.length)return"";
   let t=`<details class="errp" open><summary>أخطاء سابقة</summary>`;
   if(H.last)t+=`<p><b>في الدرس السابق (${esc(fmt(H.last.date).replace(/ \d{4}$/,""))}):</b> ${esc(errPlaces(kind,H.last.list))}، والأحكام: ${esc(errSum(H.last.list))}.</p>`;
-  if(H.top.length)t+=`<p><b>أكثر المواضع تكرارا:</b> ${H.top.map(([k,n])=>esc(errLoc(kind,k))+` (${times(n)})`).join("، ")}.</p>`;
-  if(H.typ.length)t+=`<p><b>أكثر الأحكام خطأً:</b> ${H.typ.slice(0,3).map(([t,n])=>esc(t)+` (${times(n)})`).join("، ")}.</p>`;
+  if(H.typ.length)t+=`<p><b>يكثر خطؤه في:</b> ${H.typ.slice(0,3).map(([t,n])=>esc(t)+` (${times(n)})`).join("، ")}.</p>`;
   return t+`<p class="errlegend"><span class="lg1"></span> خطأ سابق في هذا الموضع <span class="lg2"></span> خطأ اليوم</p></details>`}
 /* تلوين مواضع الأخطاء: اليوم بالأحمر، والسابقة بخط منقط */
 function paintErr(){if(M.tab!=="q")return;const kind=M.tab,list=curErr(),H=errHist(M.sid,kind),cnt={};list.forEach(e=>cnt[e.k]=(cnt[e.k]||0)+1);

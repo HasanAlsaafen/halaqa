@@ -802,7 +802,7 @@ const ADJ0={madj:7,iadj:1};
 const adj=k=>{const c=(typeof S!=="undefined"&&S.cfg)||{};const v=c[k]===undefined||c[k]===null?ADJ0[k]:+c[k];return isFinite(v)?v*60e3:0};
 const ishaAt=ds=>sunEv(ds,-18)+adj("iadj"),maghribAt=ds=>sunEv(ds,-0.833)+adj("madj"),GRACE=10*60e3,closeAt=ds=>ishaAt(ds)+GRACE;
 /* التسجيل للمشايخ مفتوح فقط يومي الأربعاء والجمعة بين المغرب والعشاء؛ المسؤول غير مقيد */
-function editOpen(){if(!ROLE||ROLE.t==="admin")return true;const wd=wdOf(today);if(wd!==3&&wd!==5)return false;const n=Date.now();return n>=maghribAt(today)&&n<=closeAt(today)}
+function editOpen(){if(!ROLE||ROLE.t==="admin"||KEY.startsWith("tajriba"))return true;const wd=wdOf(today);if(wd!==3&&wd!==5)return false;const n=Date.now();return n>=maghribAt(today)&&n<=closeAt(today)}
 function lockMsg(){let d=today;for(let k=0;k<8;k++,d=addDays(d,1)){const wd=wdOf(d);if((wd===3||wd===5)&&(d!==today||Date.now()<closeAt(d)))return`التسجيل مغلق الآن. يُفتح ${d===today?"اليوم":"يوم "+DAYS[wd]+" "+fmt(d).replace(/^\S+\s/,"")} من المغرب (${hhmm(maghribAt(d))}) حتى ${hhmm(closeAt(d))}، أي بعد العشاء بعشر دقائق (أوقات الأذان تقريبية، والعبرة بأذان المسجد).`}return"التسجيل مغلق الآن."}
 function guard(){if(editOpen())return true;toast(lockMsg());return false}
 const hhmm=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())};

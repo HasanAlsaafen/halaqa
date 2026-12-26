@@ -172,23 +172,6 @@ th{font-weight:700;background:var(--soft)}
 </main>
 
 <style>
-.kline{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:6px 10px;min-height:40px;background:var(--soft);color:var(--ink);border:1px solid var(--rule);border-radius:8px;font-size:15px;font-weight:400;justify-content:flex-start}
-.kline span:first-child{color:var(--mute);font-size:14px}.kline b{font-size:14px;color:var(--green);white-space:nowrap}.kline small{font-size:13px;color:var(--mute)}
-.kbar{flex:1;height:8px;border-radius:99px;background:var(--rule);overflow:hidden;display:flex;direction:rtl}.kbar i{flex:none;height:100%;background:var(--green);border-radius:99px}
-#kmap{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:25}
-#kmap .kmbox{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:12px 12px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
-#kmap .kmhd{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--band);color:#f4ecd6;padding:12px 16px;border-bottom:2px solid #b8963f}
-#kmap .kmhd h3{margin:0;font-size:20px}#kmap .kmhd p{margin:0;font-size:14px;opacity:.85}#kmap .kmhd button{color:#f4ecd6;border-color:#f4ecd666;background:transparent}
-#kmap .kmbody{padding:14px 16px}#kmap h4{margin:18px 0 8px;font-size:17px}
-#kmap .kmtop b{font-size:34px;color:var(--green);margin-inline-end:8px}#kmap .kmtop span{color:var(--mute);font-size:15px}#kmap .kmtop .kbar{height:10px;margin:8px 0;width:100%}
-#kmap .kdone{margin:6px 0 0;color:var(--green);font-weight:700}#kmap .kmute{margin:4px 0 0;color:var(--mute);font-size:14px}
-#kmap .kgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-#kmap .kj{position:relative;border:1px solid var(--rule);border-radius:8px;min-height:52px;display:grid;place-content:center;text-align:center;overflow:hidden;background:var(--paper)}
-#kmap .kj::before{content:"";position:absolute;inset:auto 0 0 0;height:calc(var(--p)*100%);background:light-dark(#cfe5d4,#24452f)}
-#kmap .kj b,#kmap .kj small{position:relative}#kmap .kj b{font-size:17px}#kmap .kj small{font-size:12px;color:var(--mute);min-height:1em}
-#kmap .ksur{list-style:none;margin:0;padding:0}#kmap .ksur li{display:grid;grid-template-columns:6.5em 1fr 3.5em;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--rule);font-size:15px}
-#kmap .ksur i{height:8px;border-radius:99px;background:linear-gradient(to left,var(--green) calc(var(--p)*100%),var(--rule) 0)}#kmap .ksur em{font-style:normal;color:var(--mute);font-size:14px;text-align:end}
-#kmap .kfull summary{cursor:pointer;font-weight:700;color:var(--green);margin-top:16px}#kmap .kfull p{line-height:1.9;color:var(--ink)}
 #ov{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:9}
 #ov.on{display:flex}
 #sheet{background:var(--bg);width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:12px 12px 0 0;padding:0 0 calc(18px + env(safe-area-inset-bottom))}
@@ -569,7 +552,7 @@ function vStudents(){
   return h+list.map(st=>{const wd=hq(st),d=refDate(wd),nx=nextLesson(d,wd),s=sheikhOf(st,d),n=nx?sheikhOf(st,nx):null,k="st:"+st.id,open=UI.edit===st.id;
     return`<div class="st"><div class="hd"><div class="t"><b>${esc(st.name)}</b><span class="tag">${HN[wd]}</span>
       <span class="where">${esc(DAYS[parse(d).getDay()])} ${parse(d).getDate()} ${MON[parse(d).getMonth()]}: <em>${esc(s?status(d,s):"")}</em></span>
-      ${n?`<span class="where">بعده: ${esc(full(n))}</span>`:""}${kLine(st.id)}</div>
+      ${n?`<span class="where">بعده: ${esc(full(n))}</span>`:""}</div>
       <button class="lite" data-a="edit" data-s="${esc(st.id)}" aria-expanded="${open}">${open?"إغلاق":"تعديل"}</button></div>
       ${open?`<div class="ed"><div class="grid2"><label class="f">الحلقة<select data-a="seth" data-s="${esc(st.id)}">${[3,5].map(x=>`<option value="${x}"${x===wd?" selected":""}>${HN[x]}</option>`).join("")}</select></label>
       <label class="f">تصحيح دوره في ${esc(fmt(d))}<select data-a="setslot" data-s="${esc(st.id)}">${SH(wd).map((x,i)=>`<option value="${i}"${s&&s.id===x.id?" selected":""}>${i+1}. ${esc(full(x))}</option>`).join("")}</select></label></div>
@@ -878,39 +861,6 @@ const hhmm=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinut
 const dur=ms=>{const neg=ms<0;ms=Math.abs(ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(neg?"-":"")+(h?h+":"+pad(m):m)+":"+pad(x)};
 
 /* ---------- أين وصل الطالب وما يكمله ---------- */
-/* ---------- خريطة الختمة ----------
-   بدايات الأجزاء الثلاثين برواية حفص (مصحف المدينة)، من حزمة quran-meta (رخصة MIT)، ومطابقة للمصحف المطبوع. */
-const JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
-const AOFF=(()=>{const o=[0];for(let i=0;i<114;i++)o.push(o[i]+AYAT[i]);return o})(),ATOT=AOFF[114];
-const JOFF=JUZ.map(([s,a])=>AOFF[s-1]+a-1).concat([ATOT]);
-/* ما قرأه الطالب من القرآن: كل آية تُحسب مرة في الختمة الحالية، وعند اكتمال الآيات كلها تُعدّ ختمة وتبدأ أخرى */
-function khatma(sid){const rs=Object.values(S.records).filter(r=>r.studentId===sid&&r.present&&r.surah).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
-  let cov=new Uint8Array(ATOT),n=0,done=[],last=null;
-  for(const r of rs){for(const g of qSegs(r)){const a=g.a||1,b=g.b||(g.a?g.a:AYAT[g.i]);for(let k=Math.min(a,b);k<=Math.max(a,b)&&k<=AYAT[g.i];k++){const x=AOFF[g.i]+k-1;if(!cov[x]){cov[x]=1;n++}}}
-    last=r.date;if(n>=ATOT){done.push(r.date);cov=new Uint8Array(ATOT);n=0}}
-  const juz=JUZ.map((_,j)=>{let c=0;for(let x=JOFF[j];x<JOFF[j+1];x++)c+=cov[x];return c/(JOFF[j+1]-JOFF[j])});
-  const sur=AYAT.map((t,i)=>{let c=0;for(let x=AOFF[i];x<AOFF[i+1];x++)c+=cov[x];return c/t});
-  return{n,pct:n/ATOT,done,juz,sur,last}}
-const pctTxt=p=>p>0&&p<.01?"أقل من 1%":Math.round(p*100)+"%";
-function kmapHTML(sid){const st=S.students.find(x=>x.id===sid);if(!st)return"";const K=khatma(sid);
-  const cell=(p,j)=>`<div class="kj" style="--p:${p.toFixed(3)}" role="img" aria-label="الجزء ${j+1}: ${pctTxt(p)}"><b>${j+1}</b><small>${p>=1?"تم":p>0?pctTxt(p):""}</small></div>`;
-  const part=K.sur.map((p,i)=>p>0&&p<1?`<li><span>${esc(SURAH[i])}</span><i style="--p:${p.toFixed(3)}"></i><em>${pctTxt(p)}</em></li>`:"").join("");
-  const full=K.sur.map((p,i)=>p>=1?SURAH[i]:"").filter(Boolean);
-  return`<div class="kmhd"><div><h3 id="km-title">${esc(st.name)}</h3><p>خريطة الختمة</p></div><button class="lite" data-a="kclose">إغلاق</button></div>
-  <div class="kmbody"><div class="kmtop"><b>${pctTxt(K.pct)}</b><span>من الختمة الحالية، ${K.n} آية من ${ATOT}</span><div class="kbar"><i style="width:${(K.pct*100).toFixed(1)}%"></i></div>
-  ${K.done.length?`<p class="kdone">أتمّ ${K.done.length===1?"ختمة واحدة":K.done.length===2?"ختمتين":K.done.length+" ختمات"}: ${K.done.map(d=>esc(fmt(d))).join("، ")}</p>`:""}
-  ${K.last?`<p class="kmute">آخر قراءة: ${esc(fmt(K.last))}</p>`:`<p class="kmute">لم تُسجَّل له قراءة بعد.</p>`}</div>
-  <h4>الأجزاء</h4><div class="kgrid">${K.juz.map(cell).join("")}</div>
-  ${part?`<h4>سور لم تكتمل</h4><ul class="ksur">${part}</ul>`:""}
-  ${full.length?`<details class="kfull"><summary>سور اكتملت (${full.length})</summary><p>${full.map(esc).join("، ")}</p></details>`:""}</div>`}
-function openKmap(sid){let d=$("#kmap");if(!d){d=document.createElement("div");d.id="kmap";d.innerHTML=`<div class="kmbox" role="dialog" aria-modal="true" aria-labelledby="km-title"></div>`;document.body.appendChild(d);
-    d.addEventListener("click",e=>{if(e.target.id==="kmap")closeKmap()})}
-  d.querySelector(".kmbox").innerHTML=kmapHTML(sid);d.style.display="flex";const c=d.querySelector("[data-a=kclose]");c&&c.focus()}
-function closeKmap(){const d=$("#kmap");if(d)d.style.display="none"}
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeKmap()});
-/* سطر صغير في بطاقة الطالب يفتح الخريطة */
-const kLine=sid=>{const K=khatma(sid);return`<button class="kline" data-a="kmap" data-s="${esc(sid)}" aria-label="خريطة الختمة: ${pctTxt(K.pct)}"><span>الختمة</span><span class="kbar"><i style="width:${(K.pct*100).toFixed(1)}%"></i></span><b>${pctTxt(K.pct)}</b>${K.done.length?`<small>وأتمّ ${K.done.length}</small>`:""}</button>`};
-
 function reached(stId){
   const rs=Object.values(S.records).filter(r=>r.studentId===stId&&r.present).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
   const q=rs.filter(r=>r.surah),p=rs.filter(r=>r.poem);let out={q:null,p:null};
@@ -975,14 +925,13 @@ function vMine(){
       <span class="ln">وصل إلى: <em>${esc(reachedTxt(g))}</em></span>
       ${dn?`<span class="nx" style="color:var(--green)">${P?"قرأ الشعر اليوم":"قرأ اليوم"}: ${esc(today_)}</span>`:ab?`<span class="ln" style="color:var(--bad)">غائب</span>`:pn?`<span class="nx">المطلوب اليوم: ${esc(pnTxt(pn))}</span>`:nextTxt(g)?`<span class="nx">يكمل اليوم: ${esc(nextTxt(g))}</span>`:""}
       ${pq?`<span class="pn">المطلوب للدرس القادم: ${esc(pnTxt(pq))}</span>`:""}
-      ${P?"":kLine(st.id)}
       ${P?"":(()=>{const kind="q",H=errHist(st.id,kind);/* وسوم قصيرة بدل سطور حمراء طويلة: تُقرأ بنظرة أثناء التسميع */
         let t="";const lc={};if(H.last)H.last.list.forEach(e=>lc[e.t]=(lc[e.t]||0)+1);const L=Object.entries(lc).sort((a,b)=>b[1]-a[1]);
         if(L.length)t+=`<span class="etags"><small>الدرس السابق</small>${L.slice(0,3).map(([x,n])=>`<i class="et1">${esc(x)}${n>1?` <b>${n}</b>`:""}</i>`).join("")}${L.length>3?`<i class="etm">و${L.length-3} غيرها</i>`:""}</span>`;
         {const T=H.typ.filter(([,n])=>n>1).slice(0,3);if(T.length)t+=`<span class="etags"><small>يتكرر خطؤه</small>${T.map(([x,n])=>`<i class="et2">${esc(x)} <b>${n}</b></i>`).join("")}</span>`}return t})()}
       ${se&&!dn&&!ab?`<span class="alloc" data-alloc>&nbsp;</span>`:""}</div></div>
       <div class="acts"${OPEN?"":" hidden"}>${dn?`<button class="lite" data-a="read" data-s="${esc(st.id)}">تعديل القراءة</button>${P?`<button class="lite" data-a="nextset" data-s="${esc(st.id)}">${pq?"تعديل المطلوب":"المطلوب القادم"}</button>`:""}`:ab?`<button class="lite" data-a="mabs" data-s="${esc(st.id)}">حاضر</button>`:`<button data-a="read" data-s="${esc(st.id)}">ابدأ القراءة</button><button class="lite" data-a="mabs" data-s="${esc(st.id)}" style="flex:0 0 auto">غائب</button>`}</div></div>`}).join("");
-  if(!me())h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0. وبدايات الأجزاء من حزمة quran-meta، برخصة MIT. نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0. ونصا الدرة المضية وطيبة النشر مؤقتان غير مشكولين، من المكتبة الشاملة عبر مشروع OpenITI.</p>`;
+  if(!me())h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0. نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0. ونصا الدرة المضية وطيبة النشر مؤقتان غير مشكولين، من المكتبة الشاملة عبر مشروع OpenITI.</p>`;
   return h}
 let mineTimer=null,lastOpen=null;
 setInterval(()=>{if(!ROLE||ROLE.t==="admin")return;const o=editOpen();if(lastOpen!==null&&o!==lastOpen&&view()==="mine"&&!$("#mus:not([hidden])"))render();lastOpen=o},20000);
@@ -1270,8 +1219,6 @@ document.addEventListener("click",e=>{
   if(a==="lgwho"){LG.who=b.dataset.s;try{if(LG.who!=="_admin")localStorage.setItem("halaqa-lastwho",LG.who)}catch(_){}render();setTimeout(()=>{const i=$("#pin1");i&&i.focus()},50)}
   else if(a==="lgback"){LG.who="";render()}
   else if(a==="lggo")doLogin();
-  else if(a==="kmap")openKmap(b.dataset.s);
-  else if(a==="kclose")closeKmap();
   else if(a==="logout"&&!LOGOUT_ARM){LOGOUT_ARM=1;whoUI();setTimeout(()=>{LOGOUT_ARM=0;whoUI()},4000)}
   else if(a==="logout"){LOGOUT_ARM=0;setRole(null);LG.who="";closeMus();if(location.hash==="#mine")history.replaceState(null,"",location.pathname+location.search);render()}
   else if((a==="sessgo"||a==="read"||a==="mabs"||a==="nextset")&&!guard()){}

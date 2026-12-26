@@ -401,7 +401,7 @@ const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء",
 const MON=["كانون الثاني","شباط","آذار","نيسان","أيار","حزيران","تموز","آب","أيلول","تشرين الأول","تشرين الثاني","كانون الأول"];
 const TYPES=["الأربعاء","الجمعة"];
 const ANCHOR="2026-12-09";
-const S={poems:[],sheikhs:[],students:[],records:{},sessions:{},ready:false};
+const S={push:null,subs:[],poems:[],sheikhs:[],students:[],records:{},sessions:{},ready:false};
 let db=null,pending=false,confirmKey="",sheetSid="";
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -472,7 +472,7 @@ const syTxt=()=>{if(!SY.last)return"";const d=new Date(SY.last),k=ymd(d);return(
 const syN=n=>n===1?"تسجيل واحد":n===2?"تسجيلان":n<=10?n+" تسجيلات":n+" تسجيلا";
 let SYT=0;
 function netUI(){const n=$("#net");if(!n)return;const c=Math.max(PEND,Object.values(SY.pend).reduce((a,b)=>a+b,0));clearTimeout(SYT);
-  if(syOff()){n.className="on";n.textContent="بلا إنترنت. "+(c?syN(c)+(c===1?" ينتظر":c===2?" ينتظران":" تنتظر")+" الرفع، فافتح التطبيق لاحقا وأنت متصل.":"ما تسجله محفوظ على هذا الهاتف.")+(syTxt()?" آخر تحديث وصلك: "+syTxt()+".":"")}
+  if(syOff()){n.className="on";n.textContent="بلا إنترنت. "+(c?syN(c)+(c===1?" ينتظر":c===2?" ينتظران":" تنتظر")+(BG?" الرفع عند عودة الاتصال، ولو أغلقت التطبيق.":" الرفع، فافتح التطبيق لاحقا وأنت متصل."):"ما تسجله محفوظ على هذا الهاتف.")+(syTxt()?" آخر تحديث وصلك: "+syTxt()+".":"")}
   else{if(SY.on===false)SYT=setTimeout(()=>{netUI();if(syOff())render()},6200);
     if(c&&S.ready){n.className="on sync";n.textContent="جارٍ رفع "+syN(c)+"..."}else{n.className="";n.textContent=""}}}
 /* هل بيانات الجهاز أقدم من نهاية الدرس الماضي في هذه الحلقة؟ عندها قد لا يظهر أين وصل الطالب */
@@ -1051,7 +1051,7 @@ function vMine(){
       ${se&&!dn&&!ab?`<span class="alloc" data-alloc>&nbsp;</span>`:""}</div></div>
       <div class="acts"${OPEN?"":" hidden"}>${dn?`<button class="lite" data-a="read" data-s="${esc(st.id)}">تعديل القراءة</button>${P?`<button class="lite" data-a="nextset" data-s="${esc(st.id)}">${pq?"تعديل المطلوب":"المطلوب القادم"}</button>`:""}`:ab?`<button class="lite" data-a="mabs" data-s="${esc(st.id)}">حاضر</button>`:`<button data-a="read" data-s="${esc(st.id)}">ابدأ القراءة</button><button class="lite" data-a="mabs" data-s="${esc(st.id)}" style="flex:0 0 auto">غائب</button>`}</div></div>`}).join("");
   if(!me())h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0. وبدايات صفحات مصحف المدينة من حزمة quran-meta، برخصة MIT. ورمز QR بمكتبات qrcode-generator وfflate (MIT) وjsQR (Apache 2.0). نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0. ونصا الدرة المضية وطيبة النشر مؤقتان غير مشكولين، من المكتبة الشاملة عبر مشروع OpenITI.</p>`;
-  if(!QO)h+=qrCard();
+  h+=pushCard();if(!QO)h+=qrCard();
   return h}
 let mineTimer=null,lastOpen=null;
 setInterval(()=>{if(!ROLE||ROLE.t==="admin")return;const o=editOpen();if(lastOpen!==null&&o!==lastOpen&&view()==="mine"&&!$("#mus:not([hidden])"))render();lastOpen=o},20000);
@@ -1565,7 +1565,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
   if(a==="theme"){themeToggle();return}
   if(!S.ready)return;
-  if(a==="qrsend"){qrSend();return}if(a==="qrrecv"){qrRecv();return}if(a==="qrx"){qrClose();return}
+  if(a==="pushon"){pushOn();return}if(a==="pushoff"){pushOff();return}if(a==="qrsend"){qrSend();return}if(a==="qrrecv"){qrRecv();return}if(a==="qrx"){qrClose();return}
   if(a==="lgwho"){LG.who=b.dataset.s;try{if(LG.who!=="_admin")localStorage.setItem("halaqa-lastwho",LG.who)}catch(_){}render();
     if(bioOf(LG.who))bioLogin(LG.who);/* يُطلب أثناء الضغطة نفسها لأن الهاتف يشترط ذلك */else setTimeout(()=>{const i=$("#pin1");i&&i.focus()},50)}
   else if(a==="biogo")bioLogin(LG.who);
@@ -1693,6 +1693,59 @@ document.addEventListener("keydown",e=>{
   else if(id==="sub-in"){e.preventDefault();const b=document.querySelector('[data-a="subsave"]');b&&b.click()}
 });
 
+/* ---------- الصادر: رفع التسجيلات والتطبيق مغلق (أندرويد) ----------
+   كل تسجيل يُكتب نسخة منه في قاعدة صغيرة على الهاتف حتى يؤكد الخادم وصوله. على أندرويد يوقظ النظام ملف sw.js عند عودة الإنترنت
+   فيرفع ما فيها ولو كان التطبيق مغلقا (Background Sync). الآيفون لا يدعم ذلك، فيُرفع عند فتح التطبيق. */
+const OB_API=`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents`;
+const BG=(()=>{try{return"serviceWorker" in navigator&&"SyncManager" in window&&"sync" in ServiceWorkerRegistration.prototype}catch(_){return false}})();
+const obF=()=>syK().replace("halaqa-sync:","halaqa-ob:");
+let obP=null;const obDB=()=>obP||(obP=new Promise((ok,no)=>{const r=indexedDB.open("halaqa-out",1);r.onupgradeneeded=()=>r.result.createObjectStore("o",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>{obP=null;no(r.error)}}));
+const obRun=(mode,fn)=>obDB().then(d=>new Promise((ok,no)=>{const t=d.transaction("o",mode),q=fn(t.objectStore("o"));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}));
+const obAll=b=>obRun("readonly",o=>o.getAll()).then(L=>(L||[]).filter(x=>x.p.startsWith(b)).sort((x,y)=>x.t-y.t));
+const obSync=()=>{if(BG)navigator.serviceWorker.ready.then(r=>r.sync.register("halaqa-up")).catch(()=>{})};
+/* تغليف الكتابة: القراءات ومطلوب الشعر فقط، فهي ما يسجله المشايخ أثناء الدرس */
+function obDoc(ref,p,full){const log=(v,upd,run)=>{if(!/^(records|students)\//.test(p))return run();const id=uid();try{localStorage.setItem(obF(),"1")}catch(_){}
+    const put=obRun("readwrite",o=>{o.put({id,p:full,v:JSON.parse(JSON.stringify(v)),upd,t:Date.now(),api:OB_API,key:FIREBASE.apiKey})}).then(()=>{if(syOff())obSync()}).catch(()=>{});
+    const r=run();Promise.resolve(r).then(()=>put.then(()=>obRun("readwrite",o=>{o.delete(id)}))).catch(()=>{});return r};
+  return{set:(v,o)=>o&&o.merge?log(v,false,()=>ref.set(v,o)):ref.set(v),update:v=>log(v,true,()=>ref.update(v)),delete:()=>ref.delete(),get:o=>ref.get(o)}}
+/* بعد التأكد أن كل شيء وصل يُفرَّغ الصادر، ومنه ما بقي من جلسة سابقة */
+let OBT=0,OBB="";setInterval(()=>{if(SY.on&&OBB)obClean(OBB)},30000);
+function obClean(b){OBB=b;clearTimeout(OBT);OBT=setTimeout(()=>{if(!SY.on||PEND||Object.values(SY.pend).some(n=>n))return;pushSeen();const lim=Date.now()-1500;
+    obAll(b).then(L=>{const old=L.filter(x=>x.t<lim);return obRun("readwrite",o=>{old.forEach(x=>o.delete(x.id))}).then(()=>{if(old.length===L.length)try{localStorage.removeItem(obF())}catch(_){}})}).catch(()=>{})},2500)}
+const obVal=v=>{if(!v)return null;if("integerValue" in v)return+v.integerValue;if("mapValue" in v){const o={};for(const k in(v.mapValue.fields||{}))o[k]=obVal(v.mapValue.fields[k]);return o}if("arrayValue" in v)return(v.arrayValue.values||[]).map(obVal);if("nullValue" in v)return null;return Object.values(v)[0]};
+/* عند الفتح وفي الهاتف ما لم يُؤكد رفعه: قبل السماح للنسخة القديمة بالرفع يُقارن وقتها بما في الخادم، فإن كان في الخادم أحدث بقي الأحدث */
+async function obGuard(fs,base){const L=await Promise.race([obAll(base).catch(()=>[]),new Promise(r=>setTimeout(()=>r([]),2000))]),by={};L.forEach(x=>{(by[x.p]=by[x.p]||[]).push(x.v)});
+  for(const p in by){const mine=Object.assign({},...by[p]),c=new AbortController(),t=setTimeout(()=>c.abort(),8000);let d=null;
+    try{const r=await fetch(`${OB_API}/${p.split("/").map(encodeURIComponent).join("/")}?key=${FIREBASE.apiKey}`,{signal:c.signal,cache:"no-store"});if(r.status===404)continue;if(!r.ok)throw 0;d=obVal({mapValue:await r.json()})}finally{clearTimeout(t)}
+    const fix={},take=K=>K.forEach(k=>fix[k]=d[k]===undefined?null:d[k]);
+    if(mine.qts&&(d.qts||0)>mine.qts)take([...QF,"qabs","qts","present","ts"]);if(mine.pts&&(d.pts||0)>mine.pts)take([...PF,"pabs","pts","present","ts"]);
+    if(mine.pnext&&d.pnext&&d.pnext.d>mine.pnext.d)fix.pnext=d.pnext;
+    if(Object.keys(fix).length)fs.doc(p).set(fix,{merge:true}).catch(()=>{})}}
+/* ---------- تنبيه تأخر الرفع ----------
+   بعد الدرس تنظر مهمة مجدولة (.github/workflows/push.yml) في آخر اتصال لكل هاتف مشترك، وترسل إشعارا لمن لم يتصل منذ الدرس.
+   يصل الإشعار عند عودة الإنترنت، ويحاول sw.js عندها رفع التسجيلات بنفسه. لا يظهر الخيار إلا بعد تشغيل المهمة (وثيقة sheikhs/_push). */
+const PUSH_OK=(()=>{try{return"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}catch(_){return false}})();
+const devId=()=>{try{let d=localStorage.getItem("halaqa-dev");if(!d){d=uid()+uid();localStorage.setItem("halaqa-dev",d)}return d}catch(_){return""}};
+const mySub=()=>(S.subs||[]).find(x=>x.id==="_sub_"+devId());
+/* آخر درس انتهى وقته */
+function lastDone(){let d=today;for(let k=0;k<8;k++,d=addDays(d,-1)){const wd=wdOf(d);if((wd===3||wd===5)&&closeAt(d)<=Date.now())return d}return""}
+/* هذا الهاتف متصل ولا ينتظر عنده شيء: يُسجَّل ذلك مرة بعد كل درس */
+function pushSeen(){const x=mySub();if(!x||!db)return;const m=me(),d=lastDone(),up={};if(d&&!((x.seen||0)>=closeAt(d)))up.seen=Date.now();if(m&&x.sid!==m.id)up.sid=m.id;
+  if(m&&HN[wdOf(today)]&&x.fin!==today&&cur.date===today&&Date.now()<closeAt(today)){const L=myStudents();if(L.length&&L.every(st=>recDone(st)||isAbs(st))){up.fin=today;up.seen=Date.now()}}
+  if(Object.keys(up).length)w(db.doc("sheikhs/"+x.id).set(up,{merge:true}))}
+const unb64u=t=>{const b=atob(t.replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushOn(){const m=me();if(!m||!S.push)return;
+  try{if(await Notification.requestPermission()!=="granted"){toast("لم يُسمح بالإشعارات. يمكنك السماح بها من إعدادات الهاتف.");return}
+    const r=await navigator.serviceWorker.ready,k=unb64u(S.push.pub),old=await r.pushManager.getSubscription();if(old)await old.unsubscribe().catch(()=>{});
+    const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k}),v={sid:m.id,sub:JSON.stringify(sub),pub:S.push.pub,seen:Date.now()};
+    w(db.doc("sheikhs/_sub_"+devId()).set(v));toast("فُعّل التنبيه على هذا الهاتف")}catch(_){toast("تعذر تفعيل التنبيه على هذا الهاتف")}}
+async function pushOff(){const x=mySub();if(x)w(db.doc("sheikhs/"+x.id).delete());try{const r=await navigator.serviceWorker.ready,o=await r.pushManager.getSubscription();if(o)await o.unsubscribe()}catch(_){}toast("أُوقف التنبيه على هذا الهاتف")}
+function pushCard(){if(!S.push||!me())return"";const x=mySub();
+  if(x&&x.pub===S.push.pub)return`<p class="note pushl">تنبيه تأخر الرفع مفعّل على هذا الهاتف. <button class="txt" data-a="pushoff">إيقاف</button></p>`;
+  if(!PUSH_OK)return IOS?`<p class="note pushl">لتصلك تنبيهات تأخر الرفع على الآيفون، ثبّت التطبيق على الشاشة الرئيسية وافتحه منها.</p>`:"";
+  return`<section class="qrcard"><b>تنبيه تأخر الرفع</b><p>إذا انتهى الدرس ولم تصل تسجيلات هذا الهاتف، يصلك إشعار عند عودة الإنترنت.</p><button class="lite" data-a="pushon" style="width:100%">تفعيل التنبيه</button></section>`}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&(PEND||Object.values(SY.pend).some(n=>n)))obSync()});
+
 /* ---------- نقل القراءات بين هاتفين بلا إنترنت برمز QR ----------
    هاتف يعرض الرمز وآخر يصوّره. المحتوى مضغوط ومشفّر بمفتاح مشتق من رابط الحلقة، ولا يحوي أسماء الطلاب، فلا يفيد من يصوّره من خارجها.
    ما يصل يُحفظ في «الوارد» على الهاتف ويظهر فورا، ويُرفع عند أول اتصال إن لم يكن في الخادم أحدث منه. */
@@ -1777,7 +1830,9 @@ async function qrRecv(){qrStop();QX.got=null;qrBox(`<h3>استقبال القر�
       if(det){try{const r=await det.detect(c);t=r[0]?r[0].rawValue:""}catch(_){det=null}}else t=HQR.scan(x.getImageData(0,0,z,z).data,z,z);
       if(t&&QX.run){const r=await qrFeed(t);if(r==="done")return;if(r==="bad"){const s=$("#qxs");if(s)s.textContent="هذا الرمز ليس من حلقتكم، أو لم يُقرأ كاملا. أعد المحاولة."}else if(r==="no"){const s=$("#qxs");if(s&&!QX.got)s.textContent="هذا ليس رمز قراءات من التطبيق."}}}
     await new Promise(r=>setTimeout(r,60))}}
-const qrCard=()=>`<section class="qrcard"><b>نقل القراءات بلا إنترنت</b><p>بين هاتفين متجاورين: أحدهما يعرض رمزا والآخر يصوّره.</p><div class="row2"><button class="lite" data-a="qrsend">إرسال</button><button class="lite" data-a="qrrecv">استقبال</button></div></section>`;
+/* ميزة الرمز مؤجلة: تظهر في موقع التجربة فقط */
+const QR_ON=/\/beta\//.test(location.pathname)||location.hostname==="localhost";
+const qrCard=()=>!QR_ON?"":`<section class="qrcard"><b>نقل القراءات بلا إنترنت</b><p>بين هاتفين متجاورين: أحدهما يعرض رمزا والآخر يصوّره.</p><div class="row2"><button class="lite" data-a="qrsend">إرسال</button><button class="lite" data-a="qrrecv">استقبال</button></div></section>`;
 
 /* ---------- البيانات ---------- */
 (()=>{
@@ -1788,7 +1843,7 @@ const qrCard=()=>`<section class="qrcard"><b>نقل القراءات بلا إن
   if(KEY.length>=20&&IOS){try{const base=new URL("./",location.href).href,mf={name:"سجل الحلقة",short_name:"سجل الحلقة",lang:"ar",dir:"rtl",display:"standalone",background_color:"#1c3c29",theme_color:"#1c3c29",scope:base,start_url:base+"?k="+encodeURIComponent(KEY),icons:[{src:base+"icon-192.png",sizes:"192x192",type:"image/png"},{src:base+"icon-512.png",sizes:"512x512",type:"image/png"}]};
     const l=document.querySelector('link[rel="manifest"]');if(l)l.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:"application/manifest+json"}))}catch(_){}}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
-  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").then(async r=>{/* محاولة دورية إضافية على أندرويد عند تثبيت التطبيق */if(r.periodicSync)try{const q=await navigator.permissions.query({name:"periodic-background-sync"});if(q.state==="granted")await r.periodicSync.register("halaqa-up",{minInterval:6*3600e3})}catch(_){}}).catch(()=>{});
   if(!FIREBASE.apiKey){clearTimeout(timer);fail("لم تُضبط قاعدة البيانات بعد.");return}
   if(KEY.length<20){clearTimeout(timer);$("#msg").style.display="none";
     $("#view").innerHTML=`<div class="card"><h2 style="font-size:22px;margin-bottom:6px">فتح السجل</h2><p class="note" style="margin-top:0">الصق هنا رابط السجل الكامل الذي أُرسل إليك، مرة واحدة فقط، ويُحفظ على هذا الجهاز.</p><input id="lnk" placeholder="https://hasanalsaafen.github.io/halaqa/?k=..." dir="ltr" autocomplete="off"><button id="lnk-go" style="width:100%;margin-top:10px">فتح السجل</button></div>`;
@@ -1800,19 +1855,23 @@ const qrCard=()=>`<section class="qrcard"><b>نقل القراءات بلا إن
   const fs=firebase.firestore();
   try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(_){}
   const base="h/"+KEY+"/";
-  db={collection:c=>fs.collection(base+c),doc:p=>fs.doc(base+p)};
+  db={collection:c=>fs.collection(base+c),doc:p=>obDoc(fs.doc(base+p),p,base+p)};
+  /* تسجيلات سابقة لم يُؤكد رفعها: يُؤخَّر الاتصال حتى تُقارن بما في الخادم */
+  let netReady=Promise.resolve();
+  if((()=>{try{return localStorage.getItem(obF())}catch(_){return null}})()&&fs.disableNetwork){fs.disableNetwork().catch(()=>{});
+    netReady=(async()=>{for(let k=0;;k++){try{await obGuard(fs,base);break}catch(_){if(navigator.onLine&&k>=2)break;await new Promise(r=>{const t=setTimeout(r,navigator.onLine?4000:15000);addEventListener("online",()=>{clearTimeout(t);setTimeout(r,800)},{once:true})})}}await fs.enableNetwork().catch(()=>{})})()}
   let got=0;const need=5;
   const sub=(c,fn)=>{let first=true;db.collection(c).onSnapshot({includeMetadataChanges:true},sn=>{
-      SY.pend[c]=sn.docs.filter(d=>d.metadata&&d.metadata.hasPendingWrites).length;if(c==="records")sySet(!(sn.metadata&&sn.metadata.fromCache));else netUI();
+      SY.pend[c]=sn.docs.filter(d=>d.metadata&&d.metadata.hasPendingWrites).length;if(c==="records")sySet(!(sn.metadata&&sn.metadata.fromCache));else netUI();if(SY.on)obClean(base);
       if(!first&&sn.docChanges&&!sn.docChanges().length){if(c==="records"&&SY.on)flushInbox();return}/* تغيّرت حالة المزامنة فقط */
       fn(sn.docs.map(d=>({id:d.id,...d.data()})),sn);if(first){first=false;if(++got===need){S.ready=true;clearTimeout(timer);$("#msg").style.display="none";render()}}else render()},
     err=>{clearTimeout(timer);fail("تعذرت قراءة السجل"+(err&&err.message?": "+err.message:""))})};
   let pshDone=false;
-  sub("sheikhs",(d,sn)=>{S.admin=d.find(x=>x.id==="_admin")||null;S.cfg=d.find(x=>x.id==="_cfg")||{};S.sheikhs=d.filter(x=>x.id[0]!=="_").sort((a,b)=>(a.order||0)-(b.order||0));
+  sub("sheikhs",(d,sn)=>{S.admin=d.find(x=>x.id==="_admin")||null;S.cfg=d.find(x=>x.id==="_cfg")||{};S.push=d.find(x=>x.id==="_push"&&x.pub)||null;S.subs=d.filter(x=>x.id.startsWith("_sub_"));S.sheikhs=d.filter(x=>x.id[0]!=="_").sort((a,b)=>(a.order||0)-(b.order||0));
     /* إضافة مشايخ الشعر المعتمدين مرة واحدة تلقائيا، بعد قراءة الخادم لا الذاكرة المحلية */
     if(!pshDone&&!(sn&&sn.metadata&&sn.metadata.fromCache))initServer(d)});
   /* القراءة من الذاكرة المحلية لا تكفي للحكم أن السجل فارغ، فنسأل الخادم مرة واحدة */
-  try{db.collection("sheikhs").get({source:"server"}).then(sn=>{if(!pshDone)initServer(sn.docs.map(x=>({id:x.id,...x.data()})))}).catch(()=>{})}catch(_){}
+  try{netReady.then(()=>db.collection("sheikhs").get({source:"server"})).then(sn=>{if(!pshDone)initServer(sn.docs.map(x=>({id:x.id,...x.data()})))}).catch(()=>{})}catch(_){}
   function initServer(d){if(pshDone)return;pshDone=true;
       /* رابط التجربة: يُملأ تلقائيا بالمشايخ وبيانات وهمية أول مرة */
       if(KEY.startsWith("tajriba")&&!d.some(x=>x.id[0]!=="_"&&x.kind!=="p")){DEFAULT_SH.forEach((x,i)=>{const id="sh"+(i+1),v={name:x.name,order:i+1,o3:i+1,o5:i+1};if(x.alt)v.alt=x.alt;S.sheikhs.push({id,...v});w(db.doc("sheikhs/"+id).set(v))});

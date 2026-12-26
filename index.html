@@ -172,6 +172,8 @@ th{font-weight:700;background:var(--soft)}
 </main>
 
 <style>
+#biooffer{position:fixed;inset:auto 12px calc(84px + env(safe-area-inset-bottom)) 12px;z-index:24;display:none;background:var(--paper);border:1px solid var(--rule);border-inline-start:4px solid var(--green);border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px #0003;max-width:540px;margin:0 auto}
+#biooffer p{margin:0 0 10px;line-height:1.7;font-size:16px}#biooffer div{display:flex;gap:8px}#biooffer button{flex:1}
 #ov{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:9}
 #ov.on{display:flex}
 #sheet{background:var(--bg);width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:12px 12px 0 0;padding:0 0 calc(18px + env(safe-area-inset-bottom))}
@@ -804,6 +806,35 @@ function whoUI(){const e=$("#who");if(!e)return;
   const nm=ROLE.t==="admin"?"المسؤول":"الشيخ "+((S.sheikhs.find(x=>x.id===ROLE.id)||{}).name||"");
   e.innerHTML=`<span>${esc(nm)}</span><button data-a="logout">${LOGOUT_ARM?"اضغط مرة أخرى للخروج":"خروج"}</button>`}
 let LOGOUT_ARM=0;
+/* ---------- الدخول بالبصمة أو بصمة الوجه (اختياري، لكل جهاز) ----------
+   يستعمل مفاتيح المرور في المتصفح (WebAuthn): الهاتف يتحقق من البصمة ولا تخرج منه.
+   هو قفل على هذا الجهاز فقط ولا يغني عن الرمز؛ ويُلغى تلقائيا إن غيّر المسؤول رمز الشيخ. */
+const BIO_K=()=>{try{return"halaqa-bio:"+(new URLSearchParams(location.search).get("k")||localStorage.getItem("halaqa-key")||"")}catch(_){return"halaqa-bio:"}};
+const bioAll=()=>{try{return JSON.parse(localStorage.getItem(BIO_K())||"{}")}catch(_){return{}}};
+const bioSave=o=>{try{localStorage.setItem(BIO_K(),JSON.stringify(o))}catch(_){}};
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const bioDoc=who=>who==="_admin"?S.admin:S.sheikhs.find(x=>x.id===who);
+function bioOf(who){const r=bioAll()[who],d=bioDoc(who);if(!r||!d||!d.pin)return null;if(r.pin!==d.pin){const o=bioAll();delete o[who];bioSave(o);return null}return r}
+let BIO_OK=false;try{window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v=>{BIO_OK=!!v}).catch(()=>{})}catch(_){}
+function finishLogin(who){const isA=who==="_admin";setRole(isA?{t:"admin"}:{t:"sheikh",id:who});LG.who="";
+  if(!isA){location.hash="mine";loadQuran().catch(()=>{})}else if(location.hash==="#mine")location.hash="today";render();toast("أهلا وسهلا")}
+async function bioLogin(who){const r=bioOf(who);if(!r)return false;
+  try{const c=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:"public-key",id:unb64(r.id),transports:["internal","hybrid"]}],userVerification:"required",timeout:60000}});
+    const f=new Uint8Array(c.response.authenticatorData)[32];if(!(f&4)){toast("لم يتم التحقق، ادخل بالرمز");return false}/* التأكد أن الهاتف تحقق من صاحبه */
+    finishLogin(who);return true}catch(_){toast("لم تتم البصمة، يمكنك الدخول بالرمز");return false}}
+async function bioEnable(who){const d=bioDoc(who);if(!d||!d.pin)return;
+  try{const nm=who==="_admin"?"المسؤول":full(d);
+    const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"سجل الحلقة",id:location.hostname},
+      user:{id:crypto.getRandomValues(new Uint8Array(16)),name:nm,displayName:nm},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},attestation:"none",timeout:60000}});
+    const o=bioAll();o[who]={id:b64(c.rawId),pin:d.pin};bioSave(o);hideBioOffer();toast("فُعّل الدخول بالبصمة على هذا الجهاز")}catch(_){toast("لم يتم التفعيل")}}
+function bioOff(who){const o=bioAll();delete o[who];bioSave(o);toast("أُلغي الدخول بالبصمة من هذا الجهاز");render()}
+function showBioOffer(who){if(!BIO_OK||bioOf(who))return;let no={};try{no=JSON.parse(localStorage.getItem(BIO_K()+":no")||"{}")}catch(_){}if(no[who])return;
+  let d=$("#biooffer");if(!d){d=document.createElement("div");d.id="biooffer";d.setAttribute("role","dialog");d.setAttribute("aria-label","الدخول بالبصمة");document.body.appendChild(d)}
+  d.innerHTML=`<p><b>الدخول بالبصمة؟</b><br>في المرات القادمة تدخل من هذا الجهاز بالبصمة أو بصمة الوجه بدل الرمز. يبقى الرمز متاحا دائما.</p>
+    <div><button data-a="bioon" data-s="${esc(who)}">تفعيل</button><button class="lite" data-a="biono" data-s="${esc(who)}">ليس الآن</button></div>`;d.style.display="block"}
+function hideBioOffer(){const d=$("#biooffer");if(d)d.style.display="none"}
+
 function vLogin(){
   const list=[...S.sheikhs].sort((a,b)=>(a.order||0)-(b.order||0));
   if(!LG.who)return`<div class="login card"><h2 style="font-size:24px">من أنت؟</h2><p class="note" style="margin:4px 0 0">يدخل كل شيخ إلى حسابه ليرى طلابه فقط. اختر اسمك.</p>
@@ -816,13 +847,14 @@ function vLogin(){
       ${Pp.length?`<p class="lgh">مشايخ الشعر</p><div class="opt">${Pp.map(x=>B(x)).join("")}</div>`:""}
       <div class="opt" style="margin-top:16px"><button class="adm" data-a="lgwho" data-s="_admin">المسؤول (كل الصلاحيات)</button></div>`})()}</div>`;
   const isA=LG.who==="_admin",doc=isA?S.admin:S.sheikhs.find(x=>x.id===LG.who),nm=isA?"المسؤول":full(doc||{});
-  const has=!!(doc&&doc.pin);
+  const has=!!(doc&&doc.pin),bio=has&&bioOf(LG.who);
   return`<div class="login card"><button class="txt" data-a="lgback">رجوع</button><h2 style="font-size:22px;margin:6px 0">${esc(nm)}</h2>
     <p class="note" style="margin-top:0">${has?"أدخل رمز الدخول المكوّن من أربعة أرقام.":"أول دخول: اختر رمزا من أربعة أرقام لحسابك، وتذكّره."}</p>
     <label class="f" for="pin1" style="font-size:16px;color:var(--ink)">${has?"رمز الدخول":"الرمز الجديد (أربعة أرقام)"}</label>
     <input id="pin1" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="رمز الدخول">
     ${has?"":`<label class="f" for="pin2" style="font-size:16px;color:var(--ink);margin-top:10px">اكتب الرمز نفسه مرة ثانية</label><input id="pin2" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" pattern="[0-9]*" aria-label="تأكيد الرمز" style="margin-top:4px">`}
-    <button data-a="lggo" style="width:100%;margin-top:12px">دخول</button></div>`;
+    <button data-a="lggo" style="width:100%;margin-top:12px">دخول</button>
+    ${bio?`<button class="lite" data-a="biogo" style="width:100%;margin-top:10px">الدخول بالبصمة</button><button class="txt" data-a="biooff" style="margin-top:8px">إلغاء البصمة من هذا الجهاز</button>`:""}</div>`;
 }
 async function doLogin(){
   const p1=($("#pin1")||{}).value||"",p2=($("#pin2")||{}).value;
@@ -832,9 +864,7 @@ async function doLogin(){
   if(doc&&doc.pin){if(doc.pin!==h){toast("الرمز غير صحيح");$("#pin1").value="";return}}
   else{if(p2!==p1){toast("الرمزان غير متطابقين");return}
     if(isA){S.admin={id:"_admin",pin:h};w(db.doc("sheikhs/_admin").set({pin:h}))}else{doc.pin=h;w(db.doc("sheikhs/"+doc.id).update({pin:h}))}}
-  setRole(isA?{t:"admin"}:{t:"sheikh",id:LG.who});LG.who="";
-  if(!isA){location.hash="mine";loadQuran().catch(()=>{})}else if(location.hash==="#mine")location.hash="today";
-  render();toast("أهلا وسهلا")}
+  const who=LG.who;finishLogin(who);setTimeout(()=>showBioOffer(who),600)}
 
 /* ---------- وقت العشاء في فلسطين ---------- */
 const CITIES={"الخليل":[31.532,35.099],"بيت لحم":[31.705,35.202],"القدس":[31.778,35.235],"رام الله":[31.903,35.204],"نابلس":[32.222,35.262],"جنين":[32.461,35.300],"طولكرم":[32.310,35.029],"قلقيلية":[32.190,34.970],"أريحا":[31.857,35.444],"غزة":[31.502,34.467]};
@@ -1245,11 +1275,16 @@ function finishMus(){
   const nm=(S.students.find(x=>x.id===M.sid)||{}).name;closeMus();toast("حُفظت قراءة "+nm)}
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b||!S.ready)return;const a=b.dataset.a;
-  if(a==="lgwho"){LG.who=b.dataset.s;try{if(LG.who!=="_admin")localStorage.setItem("halaqa-lastwho",LG.who)}catch(_){}render();setTimeout(()=>{const i=$("#pin1");i&&i.focus()},50)}
+  if(a==="lgwho"){LG.who=b.dataset.s;try{if(LG.who!=="_admin")localStorage.setItem("halaqa-lastwho",LG.who)}catch(_){}render();
+    if(bioOf(LG.who))bioLogin(LG.who);/* يُطلب أثناء الضغطة نفسها لأن الهاتف يشترط ذلك */else setTimeout(()=>{const i=$("#pin1");i&&i.focus()},50)}
+  else if(a==="biogo")bioLogin(LG.who);
+  else if(a==="biooff")bioOff(LG.who);
+  else if(a==="bioon")bioEnable(b.dataset.s);
+  else if(a==="biono"){try{const k=BIO_K()+":no",o=JSON.parse(localStorage.getItem(k)||"{}");o[b.dataset.s]=1;localStorage.setItem(k,JSON.stringify(o))}catch(_){}hideBioOffer()}
   else if(a==="lgback"){LG.who="";render()}
   else if(a==="lggo")doLogin();
   else if(a==="logout"&&!LOGOUT_ARM){LOGOUT_ARM=1;whoUI();setTimeout(()=>{LOGOUT_ARM=0;whoUI()},4000)}
-  else if(a==="logout"){LOGOUT_ARM=0;setRole(null);LG.who="";closeMus();if(location.hash==="#mine")history.replaceState(null,"",location.pathname+location.search);render()}
+  else if(a==="logout"){LOGOUT_ARM=0;hideBioOffer();setRole(null);LG.who="";closeMus();if(location.hash==="#mine")history.replaceState(null,"",location.pathname+location.search);render()}
   else if((a==="sessgo"||a==="read"||a==="mabs"||a==="nextset")&&!guard()){}
   else if(a==="sessgo"){try{localStorage.setItem(sessKey(),JSON.stringify({start:Date.now()}))}catch(_){}render();toast("بدأت جلسة القراءة")}
   else if(a==="sessend"){try{localStorage.removeItem(sessKey())}catch(_){}render()}

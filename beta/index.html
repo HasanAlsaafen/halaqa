@@ -193,6 +193,15 @@ th{font-weight:700;background:var(--soft)}
 </main>
 
 <style>
+.qrcard{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;margin:14px 0}.qrcard p{margin:2px 0 10px;color:var(--mute);font-size:15px}
+.qrcard .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qrcard button{color:var(--ink);border-color:var(--green)}
+#qrx{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;align-items:flex-start;justify-content:center;overflow:auto}
+#qrx .qxb{width:100%;max-width:520px;padding:calc(18px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;text-align:center}
+#qrx h3{font-size:24px}#qrx p{margin:0;line-height:1.7}#qrx .qxn{color:var(--mute);font-size:15px}
+#qrx canvas{align-self:center;width:min(100%,440px,calc(100vh - 300px));height:auto;image-rendering:pixelated;border-radius:6px;background:#fff}
+#qrx .qxv{position:relative;align-self:center;width:min(100%,420px,calc(100vh - 320px));aspect-ratio:1;overflow:hidden;border-radius:8px;background:#000}
+#qrx video{width:100%;height:100%;object-fit:cover}#qrx .qxv i{position:absolute;inset:9%;border:3px solid #c9a85a;border-radius:10px}
+#qrx .qxpb{height:8px;border-radius:99px;background:var(--rule);overflow:hidden;display:flex}#qrx .qxpb i{width:0;background:var(--green);transition:width .2s}
 #biooffer{position:fixed;inset:auto 12px calc(84px + env(safe-area-inset-bottom)) 12px;z-index:24;display:none;background:var(--paper);border:1px solid var(--rule);border-inline-start:4px solid var(--green);border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px #0003;max-width:540px;margin:0 auto}
 #biooffer p{margin:0 0 10px;line-height:1.7;font-size:16px}#biooffer div{display:flex;gap:8px}#biooffer button{flex:1}
 #ov{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:9}
@@ -558,22 +567,26 @@ function vToday(){
   });
   const k="cancel:"+cur.date;
   if(!recs.length)h+=`<div class="foot"><button class="${confirmKey===k?"warn":"txt"}" data-a="cancel">${confirmKey===k?"تأكيد: هذا الدرس لم يُعقد":"هذا الدرس لم يُعقد؟"}</button><div class="note">تسجيل ذلك يمنع تقدم الدور في هذا اليوم.</div></div>`;
+  h+=qrCard();
   return h;
 }
 function baseRec(sid){const st=S.students.find(x=>x.id===sid)||{};const s=sheikhOf(st,cur.date);return{date:cur.date,type:cur.type,studentId:sid,studentName:st.name||"",sheikhId:s?s.id:"",sheikhName:s?teacher(cur.date,s):"",present:false}}
 /* حفظ جزء الشيخ فقط (القرآن أو الشعر) دمجا مع السجل، حتى لا يمحو حفظُ أحدهما ما سجله الآخر ولو كان أحدهما دون إنترنت */
 /* كل حفظ يكتب ما تغيّر فقط (merge)، فلا يمسح جهاز كان بلا إنترنت ما سجّله غيره للطالب نفسه */
-function saveRecPart(n,keys){const id=rid(n.date,n.studentId),fl=keys.includes("surah")?"qabs":keys.includes("poem")?"pabs":"";n.ts=Date.now();if(fl)n[fl]=false;S.records[id]=n;render();
-  const part={date:n.date,studentId:n.studentId,studentName:n.studentName||"",type:n.type,present:true,ts:n.ts};if(fl)part[fl]=false;keys.forEach(k=>part[k]=n[k]===undefined?null:n[k]);
+function saveRecPart(n,keys){const id=rid(n.date,n.studentId),fl=keys.includes("surah")?"qabs":keys.includes("poem")?"pabs":"";n.ts=Date.now();if(fl){n[fl]=false;n[fl[0]+"ts"]=n.ts}S.records[id]=n;render();
+  const part={date:n.date,studentId:n.studentId,studentName:n.studentName||"",type:n.type,present:true,ts:n.ts};if(fl){part[fl]=false;part[fl[0]+"ts"]=n.ts}keys.forEach(k=>part[k]=n[k]===undefined?null:n[k]);
   w(db.doc("records/"+id).set(part,{merge:true}))}
 function saveRec(n){const id=rid(n.date,n.studentId),old=S.records[id]||{},E=v=>JSON.stringify(v===undefined||v===""?null:v);n.ts=Date.now();
   const part={date:n.date,studentId:n.studentId,studentName:n.studentName||"",type:n.type,present:!!n.present,ts:n.ts};
   Object.keys(n).forEach(k=>{if(k!=="id"&&!(k in part)&&E(n[k])!==E(old[k]))part[k]=n[k]===undefined?null:n[k]});
+  const pc=!!old.present!==!!n.present;if(pc||QF.some(k=>k in part))part.qts=n.qts=n.ts;if(pc||PF.some(k=>k in part))part.pts=n.pts=n.ts;
   S.records[id]=n;render();w(db.doc("records/"+id).set(part,{merge:true}))}
+/* حقول جزء القرآن وحقول جزء الشعر، ولكل جزء وقت آخر تعديل: qts وpts */
+const QF=["sheikhId","sheikhName","surah","esurah","from","to","dur","qerr"],PF=["psheikhId","psheikhName","poem","pfrom","pto","verses","pdur","ptest","ptres","perr"];
 /* غياب يسجله شيخ: لشيخ القرآن علامة ولشيخ الشعر علامة، ومن قرأ عند أحدهما فهو حاضر */
 const recFix=r=>{if(!r.present&&(r.surah||r.poem)&&(r.qabs||r.pabs))r.present=true;return r};
 function markAbs(sid){const id=rid(cur.date,sid),ex=S.records[id],st=S.students.find(x=>x.id===sid);if(!st)return;const P=isP(me()),fl=P?"pabs":"qabs",ab=!isAbs(st),b=baseRec(sid);
-  const part={date:cur.date,studentId:sid,studentName:st.name||"",type:cur.type,present:!ab,ts:Date.now(),[fl]:ab};if(!P&&!(ex&&ex.sheikhId)){part.sheikhId=b.sheikhId;part.sheikhName=b.sheikhName}
+  const part={date:cur.date,studentId:sid,studentName:st.name||"",type:cur.type,present:!ab,ts:Date.now(),[fl]:ab,[fl[0]+"ts"]:Date.now()};if(!P&&!(ex&&ex.sheikhId)){part.sheikhId=b.sheikhId;part.sheikhName=b.sheikhName}
   S.records[id]=recFix({...(ex||b),...part});render();w(db.doc("records/"+id).set(part,{merge:true}))}
 function saveSession(d,fn){
   const old=S.sessions[d]||{date:d,at:{}};const n=JSON.parse(JSON.stringify(old));n.at=n.at||{};fn(n);n.type=cur.type;n.date=d;
@@ -1002,7 +1015,8 @@ function vMine(){
     <small class="approx" style="opacity:.75;font-size:12px">أوقات الأذان تقريبية، والعبرة بأذان المسجد.</small>
     <details class="cityd"><summary>المدينة: ${esc(CITY)} (تغيير)</summary><select data-a="city" aria-label="المدينة" style="margin-top:6px;background:transparent;color:#d6c189;border-color:#d6c18944;min-height:36px;font-size:14px">${Object.keys(CITIES).map(c=>`<option${c===CITY?" selected":""}>${c}</option>`).join("")}</select></details></div>`;
   {const z=staleSince();if(z)h+=`<div class="notice" id="stale"><b>بيانات هذا الهاتف أقدم من الدرس الماضي</b> (${esc(fmt(z).replace(/ \d{4}$/,""))})، فقد لا يظهر أين وصل الطالب ولا أخطاؤه عند الشيخ السابق. شغّل الإنترنت دقيقة، ولو من نقطة اتصال هاتف آخر، ثم ابدأ.</div>`}
-  if(!list.length)return h+`<div class="notice">لا يوجد طلاب عندك في هذا الدرس.</div>`;
+  const QO=syOff();if(QO)h+=qrCard();
+  if(!list.length)return h+`<div class="notice">لا يوجد طلاب عندك في هذا الدرس.</div>`+(QO?"":qrCard());
   const OPEN=editOpen();
   if(!OPEN)h+=`<div class="notice lock">${esc(lockMsg())} يمكنك الاطلاع على الطلاب فقط.</div>`;
   const P=isP(s),dl=list.filter(recDone),al=list.filter(st=>!recDone(st)&&isAbs(st)),pl=list.filter(st=>!recDone(st)&&!isAbs(st));
@@ -1036,7 +1050,8 @@ function vMine(){
         {const T=H.typ.filter(([,n])=>n>1).slice(0,3);if(T.length)t+=`<span class="etags"><small>يتكرر خطؤه</small>${T.map(([x,n])=>`<i class="et2">${esc(x)} <b>${n}</b></i>`).join("")}</span>`}return t})()}
       ${se&&!dn&&!ab?`<span class="alloc" data-alloc>&nbsp;</span>`:""}</div></div>
       <div class="acts"${OPEN?"":" hidden"}>${dn?`<button class="lite" data-a="read" data-s="${esc(st.id)}">تعديل القراءة</button>${P?`<button class="lite" data-a="nextset" data-s="${esc(st.id)}">${pq?"تعديل المطلوب":"المطلوب القادم"}</button>`:""}`:ab?`<button class="lite" data-a="mabs" data-s="${esc(st.id)}">حاضر</button>`:`<button data-a="read" data-s="${esc(st.id)}">ابدأ القراءة</button><button class="lite" data-a="mabs" data-s="${esc(st.id)}" style="flex:0 0 auto">غائب</button>`}</div></div>`}).join("");
-  if(!me())h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0. وبدايات صفحات مصحف المدينة من حزمة quran-meta، برخصة MIT. نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0. ونصا الدرة المضية وطيبة النشر مؤقتان غير مشكولين، من المكتبة الشاملة عبر مشروع OpenITI.</p>`;
+  if(!me())h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0. وبدايات صفحات مصحف المدينة من حزمة quran-meta، برخصة MIT. ورمز QR بمكتبات qrcode-generator وfflate (MIT) وjsQR (Apache 2.0). نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0. ونصا الدرة المضية وطيبة النشر مؤقتان غير مشكولين، من المكتبة الشاملة عبر مشروع OpenITI.</p>`;
+  if(!QO)h+=qrCard();
   return h}
 let mineTimer=null,lastOpen=null;
 setInterval(()=>{if(!ROLE||ROLE.t==="admin")return;const o=editOpen();if(lastOpen!==null&&o!==lastOpen&&view()==="mine"&&!$("#mus:not([hidden])"))render();lastOpen=o},20000);
@@ -1400,7 +1415,7 @@ const nObj=()=>M.npoem?(M.nk==="t"?{k:"t",poem:M.npoem,from:null,to:null}:(M.nf?
 const nSel=()=>{const x=nObj();return x?`<b>${esc(pnTxt(x))}</b>`:M.nk==="v"&&M.npoem&&poemText(M.npoem)?"اضغط على أول بيت مطلوب ثم آخر بيت.":"لم يُحدَّد المطلوب بعد"};
 function tapN(n){if(!M.nf||M.nt){M.nf=n;M.nt=null}else if(n<M.nf){M.nt=M.nf;M.nf=n}else M.nt=n;
   const lo=M.nf,hi=M.nt||M.nf;document.querySelectorAll("#mus .bt").forEach(e=>{const k=+e.dataset.n;e.className="bt"+(k>=lo&&k<=hi?(k===lo?" a in":k===hi?" b in":" in"):"")});$("#msel").innerHTML=nSel()}
-function saveTres(){if(!M.isTest||!M.tres)return;const id=rid(cur.date,M.sid),r=S.records[id];if(r&&r.ptres!==M.tres){r.ptres=M.tres;w(db.doc("records/"+id).update({ptres:M.tres}))}}
+function saveTres(){if(!M.isTest||!M.tres)return;const id=rid(cur.date,M.sid),r=S.records[id];if(r&&r.ptres!==M.tres){r.ptres=M.tres;r.pts=Date.now();w(db.doc("records/"+id).update({ptres:M.tres,pts:r.pts}))}}
 function saveNext(){if(!guard())return;const v=k=>{const e=$(k);if(!e)return undefined;const x=parseInt(e.value,10);return x>0?x:null};const a=v("#mnf"),b=v("#mnt");if(a!==undefined){M.nf=a;M.nt=b}
   const x=nObj();if(!x){toast(M.npoem?"حدّد أول بيت مطلوب":"اختر القصيدة");return}if(x.k==="v"&&x.to<x.from){toast("بيت النهاية قبل بيت البداية");return}
   const st=S.students.find(y=>y.id===M.sid);if(!st)return;saveTres();
@@ -1550,6 +1565,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
   if(a==="theme"){themeToggle();return}
   if(!S.ready)return;
+  if(a==="qrsend"){qrSend();return}if(a==="qrrecv"){qrRecv();return}if(a==="qrx"){qrClose();return}
   if(a==="lgwho"){LG.who=b.dataset.s;try{if(LG.who!=="_admin")localStorage.setItem("halaqa-lastwho",LG.who)}catch(_){}render();
     if(bioOf(LG.who))bioLogin(LG.who);/* يُطلب أثناء الضغطة نفسها لأن الهاتف يشترط ذلك */else setTimeout(()=>{const i=$("#pin1");i&&i.focus()},50)}
   else if(a==="biogo")bioLogin(LG.who);
@@ -1677,6 +1693,92 @@ document.addEventListener("keydown",e=>{
   else if(id==="sub-in"){e.preventDefault();const b=document.querySelector('[data-a="subsave"]');b&&b.click()}
 });
 
+/* ---------- نقل القراءات بين هاتفين بلا إنترنت برمز QR ----------
+   هاتف يعرض الرمز وآخر يصوّره. المحتوى مضغوط ومشفّر بمفتاح مشتق من رابط الحلقة، ولا يحوي أسماء الطلاب، فلا يفيد من يصوّره من خارجها.
+   ما يصل يُحفظ في «الوارد» على الهاتف ويظهر فورا، ويُرفع عند أول اتصال إن لم يكن في الخادم أحدث منه. */
+const IB_K=()=>syK().replace("halaqa-sync:","halaqa-inbox:");
+let INBOX=(()=>{try{return JSON.parse(localStorage.getItem(IB_K())||"{}")}catch(_){return{}}})();
+const ibSave=()=>{try{localStorage.setItem(IB_K(),JSON.stringify(INBOX))}catch(_){}};
+const qHas=r=>!!(r&&(r.surah||r.qabs||r.qts)),pHas=r=>!!(r&&(r.poem||r.pabs||r.pts));
+const qTs=r=>r?(r.qts||(r.surah||(!r.present&&!r.poem)?r.ts||1:0)):0,pTs=r=>r?(r.pts||(r.poem?r.ts||1:0)):0;
+/* إظهار الوارد فوق المحفوظ إن كان أحدث، جزءا جزءا */
+function overlay(m){for(const id in INBOX){const x=INBOX[id],o=m[id];let r=o?{...o}:{date:x.date,studentId:x.sid,studentName:(S.students.find(s=>s.id===x.sid)||{}).name||"",type:typeFor(x.date),present:false,ts:0},ch=0;
+    if(x.q&&x.q.qts>qTs(o)){Object.assign(r,x.q);ch=1}if(x.p&&x.p.pts>pTs(o)){Object.assign(r,x.p);ch=1}
+    if(ch){r.present=!!(r.surah||r.poem||!(r.qabs||r.pabs));r.ts=Math.max(r.ts||0,(x.q||{}).qts||0,(x.p||{}).pts||0);m[id]=r}}
+  return m}
+let IBB=0;
+/* عند الاتصال: يُرفع من الوارد ما لا يوجد أحدث منه في الخادم، ثم يُحذف من الوارد */
+async function flushInbox(){if(IBB||!SY.on||!db||!Object.keys(INBOX).length)return;IBB=1;
+  try{for(const id of Object.keys(INBOX)){const x=INBOX[id];let o=null;try{const g=await db.doc("records/"+id).get({source:"server"});o=g.exists?g.data():null}catch(_){break}
+    const part={};if(x.q&&x.q.qts>qTs(o))Object.assign(part,x.q);if(x.p&&x.p.pts>pTs(o))Object.assign(part,x.p);
+    if(Object.keys(part).length){const all={...(o||{}),...part};Object.assign(part,{date:x.date,studentId:x.sid,studentName:(S.students.find(s=>s.id===x.sid)||{}).name||(o||{}).studentName||"",type:typeFor(x.date),present:!!(all.surah||all.poem||!(all.qabs||all.pabs)),ts:Math.max((o||{}).ts||0,part.qts||0,part.pts||0)});
+      w(db.doc("records/"+id).set(part,{merge:true}))}
+    if(INBOX[id]===x)delete INBOX[id];ibSave()}}finally{IBB=0}}
+let qrLib=null;const loadQR=()=>qrLib||(qrLib=new Promise((ok,no)=>{if(window.HQR)return ok();const e=document.createElement("script");e.src="qr.js";e.onload=ok;e.onerror=()=>{qrLib=null;no()};document.head.appendChild(e)}));
+const B45="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
+const b45e=u=>{let o="";for(let i=0;i<u.length;i+=2){if(i+1<u.length){let n=u[i]*256+u[i+1];o+=B45[n%45];n=Math.floor(n/45);o+=B45[n%45]+B45[Math.floor(n/45)]}else o+=B45[u[i]%45]+B45[Math.floor(u[i]/45)]}return o};
+const b45d=t=>{const o=[];for(let i=0;i<t.length;i+=3){const a=B45.indexOf(t[i]),b=B45.indexOf(t[i+1]),c=i+2<t.length?B45.indexOf(t[i+2]):-1;if(a<0||b<0)throw 0;if(c>=0){const n=a+b*45+c*2025;o.push(n>>8,n&255)}else o.push(a+b*45)}return new Uint8Array(o)};
+const qrKey=async()=>crypto.subtle.importKey("raw",await crypto.subtle.digest("SHA-256",new TextEncoder().encode("halaqa-qr:"+syK().slice(12))),"AES-GCM",false,["encrypt","decrypt"]);
+/* قائمة ثابتة لأسماء الأحكام، ومن خارجها يُرسل الاسم نصا */
+const QR_R=TAJ_G.flatMap(g=>g[1]),QR_BASE="2026-01-01",dNum=d=>Math.round((parse(d)-parse(QR_BASE))/864e5);
+/* الحزمة: قراءات آخر أسبوعين. الطلاب والمشايخ بمعرّفاتهم لا بأسمائهم */
+function qrPack(){const from=addDays(today,-15),PN=[],pn=n=>{let i=PN.indexOf(n);if(i<0)i=PN.push(n)-1;return i},T=t=>Math.round(t/1000),rows=[];
+  const er=L=>(Array.isArray(L)?L:[]).slice(0,40).map(e=>{const i=QR_R.indexOf(e.t);return[e.k,i<0?e.t:i]});
+  Object.values(S.records).forEach(r=>{if(r.date<from||r.date>today||!r.studentId)return;let q=0,p=0;
+    if(qHas(r)||(!r.present&&!r.poem))q=[r.sheikhId||0,SURAH.indexOf(r.surah),r.esurah&&r.esurah!==r.surah?SURAH.indexOf(r.esurah):0,r.from||0,r.to||0,r.dur||0,er(r.qerr),r.qabs||(!r.present&&!r.surah&&!r.poem)?1:0,T(qTs(r))];
+    if(pHas(r))p=[r.psheikhId||0,r.poem?pn(r.poem):-1,r.pfrom||0,r.pto||0,r.pdur||0,r.ptest?1:0,r.ptres||0,r.pabs?1:0,T(pTs(r))];
+    if(q||p)rows.push([r.studentId,dNum(r.date),q,p])});
+  const nx=S.students.filter(s=>s.pnext&&s.pnext.d>=from).map(s=>{const x=s.pnext;return[s.id,x.k,pn(x.poem||""),x.from||0,x.to||0,dNum(x.d),(S.sheikhs.find(z=>z.name===x.by)||{}).id||0]});
+  return{n:rows.length,o:{v:1,f:(me()||{}).id||0,p:PN,r:rows,x:nx}}}
+async function qrFrames(o){const z=HQR.zip(new TextEncoder().encode(JSON.stringify(o))),iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await qrKey(),z)),a=new Uint8Array(12+c.length);a.set(iv);a.set(c,12);
+  const N=240,k=Math.ceil(a.length/N),id=B45.slice(0,36)[iv[0]%36]+B45.slice(0,36)[iv[1]%36],b=n=>n.toString(36).toUpperCase().padStart(2,"0");
+  return Array.from({length:k},(_,i)=>"HQ1"+id+b(i)+b(k)+b45e(a.slice(i*N,i*N+N)))}
+async function qrOpen(parts){let n=0;parts.forEach(p=>n+=p.length);const a=new Uint8Array(n);let i=0;parts.forEach(p=>{a.set(p,i);i+=p.length});
+  const z=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(0,12)},await qrKey(),a.slice(12)));return JSON.parse(new TextDecoder().decode(HQR.unzip(z)))}
+/* إدخال ما وصل: لا يُقبل إلا طالب معروف وأرقام صحيحة، ولا يستبدل إلا ما هو أقدم منه */
+function qrImport(o){if(!o||o.v!==1||!Array.isArray(o.r))throw 0;let nw=0,same=0,unk=0;const PN=(o.p||[]).map(String),I=(v,a,b)=>{v=Math.floor(+v);return v>=a&&v<=b?v:null},who=new Set(),now=Date.now()+3600e3;
+  o.r.forEach(([sid,dn,q,p])=>{const st=S.students.find(s=>s.id===sid);if(!st){unk++;return}const date=addDays(QR_BASE,I(dn,0,9999)||0),id=rid(date,sid),cu=S.records[id],x=INBOX[id]||{date,sid};let ch=0;
+    if(Array.isArray(q)){const ts=Math.min(q[8]*1000,now),s=S.sheikhs.find(z=>z.id===q[0]),si=I(q[1],0,113),ei=I(q[2],1,113);
+      if(ts>qTs(cu)+999){const g={sheikhId:s?s.id:"",sheikhName:s?teacher(date,s):"",surah:si===null?"":SURAH[si],esurah:si!==null&&ei!==null?SURAH[ei]:"",from:si===null?null:I(q[3],1,AYAT[si]),to:si===null?null:I(q[4],1,AYAT[ei===null?si:ei]),dur:I(q[5],0,36000)||0,
+          qerr:(Array.isArray(q[6])?q[6]:[]).slice(0,40).map(([k,t])=>({k:String(k),t:typeof t==="number"?QR_R[t]||"":String(t).slice(0,60)})).filter(e=>/^\d+:\d+(:\d+)?$/.test(e.k)&&e.t).map(e=>{const[a,b,c]=e.k.split(":").map(Number),W=c>=0&&QURAN?qWord(a,b,c):"";return W?{...e,w:W}:e}),qabs:!!q[7],qts:ts};x.q=g;ch=1}}
+    if(Array.isArray(p)){const ts=Math.min(p[8]*1000,now),s=S.sheikhs.find(z=>z.id===p[0]);
+      if(ts>pTs(cu)+999){const f=I(p[2],1,5000),t=I(p[3],1,5000);x.p={psheikhId:s?s.id:"",psheikhName:s?s.name:"",poem:p[1]>=0?PN[p[1]]||"":"",pfrom:f,pto:t,verses:f&&t?t-f+1:null,pdur:I(p[4],0,36000)||0,ptest:!!p[5],ptres:p[6]?String(p[6]).slice(0,30):"",pabs:!!p[7],pts:ts};ch=1}}
+    if(ch){INBOX[id]=x;nw++;who.add(sid)}else same++});
+  (o.x||[]).forEach(([sid,k,pi,f,t,dn,by])=>{const st=S.students.find(s=>s.id===sid),d=addDays(QR_BASE,I(dn,0,9999)||0);if(!st||!PN[pi]||!["v","t"].includes(k)||(st.pnext&&st.pnext.d>=d))return;
+    st.pnext={k,poem:PN[pi],from:I(f,1,5000),to:I(t,1,5000),d,by:(S.sheikhs.find(z=>z.id===by)||{}).name||""};w(db.doc("students/"+sid).update({pnext:st.pnext}));who.add(sid)});
+  ibSave();S.records=overlay({...S.records});PROG=null;render();flushInbox();return{nw,same,unk,st:who.size,by:(S.sheikhs.find(z=>z.id===o.f)||{}).name||""}}
+/* الواجهة */
+const QX={tm:0,st:null,got:null,run:0,wl:null};
+const stN=n=>n===1?"طالب واحد":n===2?"طالبين":n<=10?n+" طلاب":n+" طالبا";
+function qrBox(h){let d=$("#qrx");if(!d){d=document.createElement("div");d.id="qrx";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","نقل القراءات بين هاتفين");document.body.appendChild(d)}d.innerHTML=`<div class="qxb">${h}</div>`;d.style.display="flex";document.body.style.overflow="hidden";return d}
+function qrStop(){QX.run=0;clearInterval(QX.tm);if(QX.st){QX.st.getTracks().forEach(t=>t.stop());QX.st=null}if(QX.wl){try{QX.wl.release()}catch(_){}QX.wl=null}}
+function qrClose(){qrStop();const d=$("#qrx");if(d){d.style.display="none";d.innerHTML=""}document.body.style.overflow="";render()}
+const qrWake=async()=>{try{if(navigator.wakeLock)QX.wl=await navigator.wakeLock.request("screen")}catch(_){}};
+async function qrSend(){const pk=qrPack();if(!pk.n){toast("لا توجد قراءات مسجلة لإرسالها");return}
+  try{await loadQR()}catch(_){toast("تعذر تحميل أداة الرمز. افتح التطبيق مرة وأنت متصل.");return}
+  const F=await qrFrames(pk.o);let i=0;
+  qrBox(`<h3>إرسال القراءات</h3><p>يضغط الشيخ الآخر على «استقبال»، ثم يوجّه كاميرته إلى هذا الرمز حتى يظهر عنده «وصلت القراءات».</p><canvas id="qxc" role="img" aria-label="رمز القراءات"></canvas>
+    <p class="qxn">${F.length>1?`الرمز يتغير تلقائيا، وفيه ${F.length} أجزاء. أبقِ الشاشة مفتوحة.`:"أبقِ الشاشة مفتوحة."}</p><button data-a="qrx">تم، إغلاق</button>`);
+  const cv=$("#qxc"),sz=Math.min(innerWidth-48,innerHeight-300,440)*Math.min(3,devicePixelRatio||1),draw=()=>{HQR.make(F[i%F.length],cv,sz);cv.dataset.i=i%F.length;i++};draw();if(F.length>1)QX.tm=setInterval(draw,420);QX.frames=F;qrWake()}
+/* يقبل نص رمز واحد؛ يعيد true عند اكتمال الأجزاء */
+async function qrFeed(t){const m=/^HQ1(..)(..)(..)(.+)$/.exec(t||"");if(!m)return"no";const i=parseInt(m[2],36),k=parseInt(m[3],36);if(!(k>0&&i<k))return"no";
+  if(!QX.got||QX.got.id!==m[1]||QX.got.k!==k)QX.got={id:m[1],k,p:{},n:0};const g=QX.got;if(!g.p[i]){try{g.p[i]=b45d(m[4])}catch(_){return"no"}g.n++}
+  const s=$("#qxs");if(s)s.textContent=`وصل ${g.n} من ${g.k}`;const b=$("#qxp");if(b)b.style.width=Math.round(g.n/g.k*100)+"%";
+  if(g.n<g.k)return"more";QX.got=null;let r;try{r=qrImport(await qrOpen(Array.from({length:k},(_,j)=>g.p[j])))}catch(_){return"bad"}
+  qrStop();try{navigator.vibrate&&navigator.vibrate(120)}catch(_){}
+  qrBox(`<h3>${r.st?"وصلت القراءات":"لا جديد"}</h3><p>${r.st?`وصل جديد عن ${stN(r.st)}${r.by?` من هاتف الشيخ ${esc(r.by)}`:""}. ${SY.on?"ويُرفع الآن إلى بقية المشايخ.":"ويُرفع إلى بقية المشايخ عند أول اتصال لأحد الهاتفين."}`:"كل ما في الرمز موجود عندك من قبل."}</p>${r.unk?`<p class="qxn">بعض القراءات لطلاب أضيفوا حديثا ولم يصلوا إلى هذا الهاتف، وتظهر بعد الاتصال بالإنترنت.</p>`:""}<button data-a="qrx">إغلاق</button>`);return"done"}
+async function qrRecv(){qrStop();QX.got=null;qrBox(`<h3>استقبال القراءات</h3><p>وجّه الكاميرا إلى الرمز على شاشة الشيخ الآخر، واجعله داخل الإطار.</p><div class="qxv"><video id="qxvd" playsinline muted autoplay></video><i></i></div><div class="qxpb"><i id="qxp"></i></div><p id="qxs" class="qxn" role="status">بانتظار الرمز...</p><button class="lite" data-a="qrx">إلغاء</button>`);
+  try{await Promise.all([loadQR(),loadQuran().catch(()=>{})])}catch(_){$("#qxs").textContent="تعذر تحميل أداة الرمز. افتح التطبيق مرة وأنت متصل.";return}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}})}catch(e){const s=$("#qxs");if(s)s.textContent=e&&e.name==="NotAllowedError"?"لم يُسمح باستعمال الكاميرا. اسمح بها من إعدادات الهاتف ثم أعد المحاولة.":"تعذر فتح الكاميرا على هذا الهاتف.";return}
+  const v=$("#qxvd");if(!v){st.getTracks().forEach(t=>t.stop());return}QX.st=st;QX.run=1;v.srcObject=st;try{await v.play()}catch(_){}qrWake();
+  let det=null;try{if(window.BarcodeDetector&&(await BarcodeDetector.getSupportedFormats()).includes("qr_code"))det=new BarcodeDetector({formats:["qr_code"]})}catch(_){}
+  const c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true});
+  while(QX.run){if(v.videoWidth){let t="";const n=Math.min(v.videoWidth,v.videoHeight),z=Math.min(n,640);c.width=c.height=z;x.drawImage(v,(v.videoWidth-n)/2,(v.videoHeight-n)/2,n,n,0,0,z,z);
+      if(det){try{const r=await det.detect(c);t=r[0]?r[0].rawValue:""}catch(_){det=null}}else t=HQR.scan(x.getImageData(0,0,z,z).data,z,z);
+      if(t&&QX.run){const r=await qrFeed(t);if(r==="done")return;if(r==="bad"){const s=$("#qxs");if(s)s.textContent="هذا الرمز ليس من حلقتكم، أو لم يُقرأ كاملا. أعد المحاولة."}else if(r==="no"){const s=$("#qxs");if(s&&!QX.got)s.textContent="هذا ليس رمز قراءات من التطبيق."}}}
+    await new Promise(r=>setTimeout(r,60))}}
+const qrCard=()=>`<section class="qrcard"><b>نقل القراءات بلا إنترنت</b><p>بين هاتفين متجاورين: أحدهما يعرض رمزا والآخر يصوّره.</p><div class="row2"><button class="lite" data-a="qrsend">إرسال</button><button class="lite" data-a="qrrecv">استقبال</button></div></section>`;
+
 /* ---------- البيانات ---------- */
 (()=>{
   const timer=setTimeout(()=>{if(!S.ready)fail(navigator.onLine?"تعذر فتح السجل. تأكد من الاتصال بالإنترنت ثم أعد فتح الصفحة.":"لا توجد بيانات محفوظة على هذا الجهاز بعد. افتح السجل مرة واحدة وأنت متصل بالإنترنت، وبعدها يعمل دون اتصال.")},12000);
@@ -1702,7 +1804,7 @@ document.addEventListener("keydown",e=>{
   let got=0;const need=5;
   const sub=(c,fn)=>{let first=true;db.collection(c).onSnapshot({includeMetadataChanges:true},sn=>{
       SY.pend[c]=sn.docs.filter(d=>d.metadata&&d.metadata.hasPendingWrites).length;if(c==="records")sySet(!(sn.metadata&&sn.metadata.fromCache));else netUI();
-      if(!first&&sn.docChanges&&!sn.docChanges().length)return;/* تغيّرت حالة المزامنة فقط */
+      if(!first&&sn.docChanges&&!sn.docChanges().length){if(c==="records"&&SY.on)flushInbox();return}/* تغيّرت حالة المزامنة فقط */
       fn(sn.docs.map(d=>({id:d.id,...d.data()})),sn);if(first){first=false;if(++got===need){S.ready=true;clearTimeout(timer);$("#msg").style.display="none";render()}}else render()},
     err=>{clearTimeout(timer);fail("تعذرت قراءة السجل"+(err&&err.message?": "+err.message:""))})};
   let pshDone=false;
@@ -1718,7 +1820,7 @@ document.addEventListener("keydown",e=>{
       if(!(c&&c.psh)){DEFAULT_PSH.forEach((n,i)=>{if(!d.some(x=>x.kind==="p"&&x.name===n)){const v={name:n,kind:"p",order:901+i};w(db.doc("sheikhs/psh"+(i+1)).set(v,{merge:true}));S.sheikhs.push({id:"psh"+(i+1),...v})}});
         w(db.doc("sheikhs/_cfg").set({psh:true},{merge:true}))}if(S.ready)render()}
   sub("students",d=>S.students=d);
-  sub("records",d=>{const m={};d.forEach(r=>{m[rid(r.date,r.studentId)]=recFix(r)});S.records=m});
+  sub("records",d=>{const m={};d.forEach(r=>{m[rid(r.date,r.studentId)]=recFix(r)});S.records=overlay(m);if(SY.on)setTimeout(flushInbox,0)});
   sub("sessions",d=>{const m={};d.forEach(s=>{m[s.date||s.id]=s});S.sessions=m});
   sub("poems",d=>S.poems=d.sort((a,b)=>(a.name||"").localeCompare(b.name||"","ar")));
 })();

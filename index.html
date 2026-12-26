@@ -961,7 +961,8 @@ const TAJ_G=[
  ["الحروف",["مخارج الحروف","صفات الحروف"]],
  ["الوقف والابتداء",["وقف غير صحيح","ابتداء غير صحيح"]],
  ["المقطوع والموصول",["مقطوع","موصول"]],
- ["مواضع خاصة بحفص من الشاطبية",["السكت","الإمالة","التسهيل","الإشمام والروم","الصاد والسين","حذف الألف وصلا","إبدال همزة الوصل"]]];
+ ["الروم والإشمام عند الوقف",["الروم","الإشمام","روم أو إشمام في غير موضعه"]],
+ ["مواضع خاصة بحفص من الشاطبية",["السكت","الإمالة","التسهيل","الإشمام والروم في «تأمنا»","الصاد والسين","حذف الألف وصلا","إبدال همزة الوصل"]]];
 const TAJ_N={"مد متصل":"يُمد 4 أو 5 حركات","مد منفصل":"يُمد 4 أو 5 حركات","مد لازم":"يُمد 6 حركات","مد عارض للسكون":"2 أو 4 أو 6 حركات عند الوقف","مد بدل":"حركتان","مد صلة صغرى":"حركتان","مد صلة كبرى":"4 أو 5 حركات، كالمنفصل","مد طبيعي":"حركتان","مد لين":"2 أو 4 أو 6 عند الوقف","غنة النون والميم المشددتين":"غنة بمقدار حركتين","إخفاء حقيقي":"مع الغنة","إقلاب":"قلب النون ميما مع الغنة","قلقلة كبرى":"عند الوقف"};
 const TJ_BASE=c=>{const k=c.charCodeAt(0);return((k>=0x621&&k<=0x64A)&&k!==0x640)||k===0x671};
 const TJ_V=/[\u064B-\u0651\u0656\u0657\u065E]/;               // حركة أو تنوين أو شدة أو سكون مدور
@@ -997,6 +998,26 @@ function mmInfo(si,ay,wj){try{const W=(QURAN[si][ay-1]||"").split(" ").map(MM_SK
   for(const r of MM_JOIN)if(r.a.test(w))out.push({t:"موصول",n:r.n,v:r.v});return out}catch(_){return[]}}
 const mmNote=i=>i.t==="مقطوع"?`«${i.n}» مقطوعة في الرسم، فعند الوقف اضطرارا أو اختبارا يجوز الوقف على الكلمة الأولى`:`«${i.n}» موصولة في الرسم، فلا يوقف إلا على آخر الكلمة`;
 const mmVerse=v=>{try{const x=POEMS&&POEMS.jazariyya&&POEMS.jazariyya.v[v-1];return x?`الجزرية ${v}: ${x.join(" ... ")}`:`المقدمة الجزرية، البيت ${v}`}catch(_){return`المقدمة الجزرية، البيت ${v}`}};
+/* ---------- الروم والإشمام عند الوقف (الشاطبية، باب الوقف على أواخر الكلم، الأبيات 366 إلى 375) ----------
+   الروم والإشمام في المضموم والمرفوع، والروم وحده في المكسور والمجرور، ولا يدخلان المفتوح والمنصوب،
+   ولا هاء التأنيث ولا ميم الجمع ولا الحركة العارضة، وفي هاء الضمير خلاف إذا سبقها ضم أو واو أو كسر أو ياء.
+   يُكشف في مواضع الوقف: آخر الآية، أو كلمة عليها علامة وقف (صلى، قلى، م، ج، ∴). */
+const RM_D=/[\u064F\u064C\u065E]/,RM_K=/[\u0650\u064D\u0656]/,RM_F=/[\u064E\u064B\u0657]/;
+function rmInfo(si,ay,wj){try{const words=(QURAN[si][ay-1]||"").split(" "),raw=words[wj]||"",last=wj===words.length-1;
+  if(!last&&!/[\u06D6\u06D7\u06D8\u06DA\u06DB]/.test(raw))return null;
+  const w=tjParse(raw),L=w[w.length-1],P=w[w.length-2];if(!L)return null;
+  const nx=words[wj+1]||"";if(L.c==="م"&&RM_D.test(L.m)&&/^[\u0671]/.test(nx))return null;/* ميم الجمع أو حركة عارضة للوصل */
+  if(L.c==="ة")return{t:["روم أو إشمام في غير موضعه"],n:{"روم أو إشمام في غير موضعه":"هاء التأنيث يوقف عليها بالسكون، فلا روم فيها ولا إشمام"},v:373};
+  if(/[\u064B\u0657]/.test(L.m))return null;/* تنوين الفتح يُبدل ألفا عند الوقف */
+  if(RM_F.test(L.m))return{t:["روم أو إشمام في غير موضعه"],n:{"روم أو إشمام في غير موضعه":"المفتوح يوقف عليه بالسكون فقط، فلا روم فيه ولا إشمام"},v:371};
+  const D=RM_D.test(L.m),K=RM_K.test(L.m);if(!D&&!K)return null;
+  /* هاء الضمير: عليها صلة، أو قبلها ساكن أو حرف مد */
+  let hx="";if(L.c==="ه"&&!/[\u064C\u064D\u065E\u0656]/.test(L.m)&&P&&(/[\u06E5\u06E6]/.test(L.m)||/\u06E1/.test(P.m)||tjBare(P))){
+    const pd=/\u064F/.test(P.m)||(P.c==="و"&&(tjBare(P)||/\u06E1/.test(P.m))),pk=/\u0650/.test(P.m)||(P.c==="ي"&&(tjBare(P)||/\u06E1/.test(P.m)));
+    if(pd||pk)hx="، وهي هاء ضمير قبلها "+(pd?"ضم أو واو":"كسر أو ياء")+"، فمنعهما قوم وأجازهما بعضهم في كل حال"}
+  if(D)return{t:["الروم","الإشمام"],n:{"الروم":"المضموم يوقف عليه بالسكون أو الروم أو الإشمام"+hx,"الإشمام":"الإشمام ضم الشفتين بعد السكون بلا صوت"+hx},v:hx?374:370};
+  return{t:["الروم"],n:{"الروم":"المكسور يوقف عليه بالسكون أو الروم، ولا إشمام فيه"+hx},v:hx?374:370}}catch(_){return null}}
+const rmVerse=v=>{try{const S2=POEMS&&POEMS.shatibiyya&&POEMS.shatibiyya.v,a=S2&&S2[v-1],b=v===374&&S2?S2[374]:null;return a?`الشاطبية ${v}${b?" و375":""}: ${a.join(" ... ")}${b?" ... "+b.join(" ... "):""}`:`الشاطبية، البيت ${v}`}catch(_){return`الشاطبية، البيت ${v}`}};
 function tajRules(si,ay,wj){
   if(!QURAN||!QURAN[si])return[];let SILAHK=0;const words=(QURAN[si][ay-1]||"").split(" "),W=words.map(tjParse),w=W[wj]||[],last=wj===W.length-1,out=new Set(),loc=(si+1)+":"+ay;
   const add=t=>t&&out.add(t);
@@ -1031,7 +1052,7 @@ function tajRules(si,ay,wj){
     if(/\u06DC/.test(m))add(l.c==="ص"?"الصاد والسين":"السكت");
     if(/\u06E3/.test(m)&&l.c==="ص")add("الصاد والسين");
     if(/\u065C/.test(m))add("الإمالة");
-    if(/\u06EC/.test(m))add(loc==="12:11"?"الإشمام والروم":"التسهيل");
+    if(/\u06EC/.test(m))add(loc==="12:11"?"الإشمام والروم في «تأمنا»":"التسهيل");
     if(/\u06E0/.test(m))add("حذف الألف وصلا")});
   // اللام الشمسية والقمرية ولفظ الجلالة
   const ai=w.findIndex(l=>l.c==="ٱ");if(ai>=0&&w[ai+1]&&w[ai+1].c==="ل"){const L=w[ai+1],n2=w[ai+2];if(/\u06E1/.test(L.m))add("اللام القمرية");else if(n2&&/\u0651/.test(n2.m)&&n2.c!=="ل")add("اللام الشمسية")}
@@ -1045,6 +1066,7 @@ function tajRules(si,ay,wj){
   if(SILAHK)out.delete("مد منفصل");/* الصلة الكبرى حكمها مستقل فلا تُعرض معها «منفصل» */
   if([...out].some(t=>t.startsWith("مد ")&&t!=="مد طبيعي"))out.delete("مد طبيعي");
   mmInfo(si,ay,wj).forEach(i=>out.add(i.t));
+  {const r=rmInfo(si,ay,wj);if(r)r.t.forEach(t=>out.add(t))}
   return[...out]}
 const TJ_LOCNOTE={"2:245":"تُقرأ بالسين","7:69":"تُقرأ بالسين","52:37":"بالصاد والسين، والصاد أشهر","69:28":"السكت أو الإدغام","30:54":"الفتح مقدّم، ويجوز الضم"};
 
@@ -1188,10 +1210,10 @@ function paintErr(){if(M.tab!=="q")return;const kind=M.tab,list=curErr(),H=errHi
   const m=$("#msel");if(m&&M.errMode)m.innerHTML=`اضغط على الكلمة التي أخطأ فيها الطالب.`+(list.length?` <b>أخطاء اليوم: ${esc(errSum(list))}</b>`:"")}
 function errPick(kind,x,y,wj){const k=errKey(kind,x,y,wj),list=curErr(),n=list.filter(e=>e.k===k).length,word=kind==="q"?qWord(x,y,wj):"";
   const old=$("#mus .errpick");if(old)old.remove();const d=document.createElement("div");d.className="errpick";d.setAttribute("role","dialog");d.setAttribute("aria-label","نوع الخطأ");
-  const sug=kind==="q"?tajRules(x,y,wj):[],loc=(x+1)+":"+y,mmi=kind==="q"?mmInfo(x,y,wj):[];if(mmi.length)loadPoems().catch(()=>{});
-  const note=t=>{const i=mmi.find(z=>z.t===t);return i?mmNote(i):_note0(t)},_note0=t=>TAJ_N[t]||((t==="الصاد والسين"||t==="السكت"||t==="الفتح والضم في ضعف")&&TJ_LOCNOTE[loc])||"";
+  const sug=kind==="q"?tajRules(x,y,wj):[],loc=(x+1)+":"+y,mmi=kind==="q"?mmInfo(x,y,wj):[],rmi=kind==="q"?rmInfo(x,y,wj):null;if(mmi.length||rmi)loadPoems().catch(()=>{});
+  const note=t=>{if(rmi&&rmi.n[t])return rmi.n[t];const i=mmi.find(z=>z.t===t);return i?mmNote(i):_note0(t)},_note0=t=>TAJ_N[t]||((t==="الصاد والسين"||t==="السكت"||t==="الفتح والضم في ضعف")&&TJ_LOCNOTE[loc])||"";
   const btn=(t,cls)=>`<button class="${cls}" data-a="eadd" data-k="${esc(k)}" data-t="${esc(t)}" data-w="${esc(word)}">${esc(t)}${note(t)&&cls==="sug"?`<small>${esc(note(t))}</small>`:""}</button>`;
-  const mmv=mmi.length?`<p class="emv">${esc(mmVerse(mmi[0].v))}</p>`:"";
+  const mmv=(mmi.length?`<p class="emv">${esc(mmVerse(mmi[0].v))}</p>`:"")+(rmi?`<p class="emv">${esc(rmVerse(rmi.v))}</p>`:"");
   let h=`<div class="eph">${word?`<span class="epw">${esc(qd(word))}</span>`:""}<span>${esc(kind==="q"?SURAH[x]+" "+y:"بيت "+y)}</span></div>`;
   if(kind==="q"){h+=sug.length?`<span class="egh">أحكام هذه الكلمة</span><div class="eg">${sug.map(t=>btn(t,"sug")).join("")}</div>${mmv}`:`<p class="egn">لم يُعثر على حكم ظاهر في هذه الكلمة، فاختر من القائمة.</p>`;
     h+=`<details class="egall"${sug.length?"":" open"}><summary>كل الأحكام</summary><div class="egs">${TAJ_G.map(([g,L])=>`<span class="egh">${esc(g)}</span><div class="eg">${L.map(t=>btn(t,"oth")).join("")}</div>`).join("")}</div></details>`}

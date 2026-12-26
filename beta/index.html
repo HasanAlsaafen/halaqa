@@ -217,6 +217,8 @@ th{font-weight:700;background:var(--soft)}
 .login{max-width:460px;margin:10px auto}
 .login .opt{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .login .opt button{justify-content:flex-start;text-align:start;background:var(--paper);color:var(--ink);border-color:var(--rule);min-height:50px;font-size:17px}
+.login .lgh{margin:16px 2px 0;font-size:14px;font-weight:700;color:var(--mute)}
+.login .opt button.lastw{border-color:var(--green);border-width:2px}
 .login .opt button.adm{color:var(--green);border-style:dashed}
 .pin{font-size:26px;letter-spacing:10px;text-align:center;direction:ltr}
 .isha{background:var(--band);color:#f4ecd6;border-radius:8px;padding:14px;margin:12px 0;display:grid;gap:4px;text-align:center}
@@ -306,6 +308,13 @@ th{font-weight:700;background:var(--soft)}
 .errpick .egall summary{cursor:pointer;font-weight:700;padding:6px 0;color:var(--green)}
 .errpick .egs{display:grid;gap:6px}
 .mst .eline{display:block;font-size:15px;color:var(--bad);margin-top:2px}
+.mst .etags{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}
+.mst .etags small{font-size:13px;color:var(--mute);min-width:5.6em}
+.mst .etags i{font-style:normal;font-size:14px;line-height:1.5;padding:1px 9px;border-radius:999px;border:1px solid}
+.mst .etags i b{font-weight:700;font-size:.9em;margin-inline-start:2px}
+.mst .etags .et1{background:light-dark(#fbeceb,#3a1d1a);color:light-dark(#8c1f17,#f2b8b0);border-color:light-dark(#efc6c2,#5c2c27)}
+.mst .etags .et2{background:light-dark(#fdf4e1,#33290f);color:light-dark(#74500a,#ecd08a);border-color:light-dark(#ecd6a3,#5a4718)}
+.mst .etags .etm{background:transparent;color:var(--mute);border-color:transparent}
 .over-msg{position:absolute;inset-inline:12px;top:70px;z-index:5;background:#7a2e1f;color:#fff;border-radius:10px;padding:14px;display:grid;gap:6px;box-shadow:0 8px 28px #0006;max-width:520px;margin-inline:auto}
 .over-msg b{font:700 20px "Amiri",serif}.over-msg button{background:#fff;color:#7a2e1f;min-height:42px;margin-top:4px}
 .notice.lock{border-color:#b8963f;background:color-mix(in srgb,#b8963f 12%,transparent)}
@@ -798,7 +807,14 @@ let LOGOUT_ARM=0;
 function vLogin(){
   const list=[...S.sheikhs].sort((a,b)=>(a.order||0)-(b.order||0));
   if(!LG.who)return`<div class="login card"><h2 style="font-size:24px">من أنت؟</h2><p class="note" style="margin:4px 0 0">يدخل كل شيخ إلى حسابه ليرى طلابه فقط. اختر اسمك.</p>
-    <div class="opt">${list.map(s=>`<button data-a="lgwho" data-s="${esc(s.id)}">${esc(full(s))}${isP(s)?" (الشعر)":""}</button>`).join("")}<button class="adm" data-a="lgwho" data-s="_admin">المسؤول (كل الصلاحيات)</button></div></div>`;
+    ${(()=>{/* آخر من دخل من هذا الجهاز أولا، ثم مشايخ القرآن، ثم مشايخ الشعر */
+      let last="";try{last=localStorage.getItem("halaqa-lastwho")||""}catch(_){}
+      const B=(s,cls)=>`<button data-a="lgwho" data-s="${esc(s.id)}"${cls?` class="${cls}"`:""}>${esc(full(s))}</button>`,ls=list.find(x=>x.id===last);
+      const Q=list.filter(x=>!isP(x)&&x.id!==last),Pp=list.filter(x=>isP(x)&&x.id!==last);
+      return`${ls?`<p class="lgh">آخر دخول من هذا الجهاز</p><div class="opt">${B(ls,"lastw")}</div>`:""}
+      ${Q.length?`<p class="lgh">مشايخ القرآن</p><div class="opt">${Q.map(x=>B(x)).join("")}</div>`:""}
+      ${Pp.length?`<p class="lgh">مشايخ الشعر</p><div class="opt">${Pp.map(x=>B(x)).join("")}</div>`:""}
+      <div class="opt" style="margin-top:16px"><button class="adm" data-a="lgwho" data-s="_admin">المسؤول (كل الصلاحيات)</button></div>`})()}</div>`;
   const isA=LG.who==="_admin",doc=isA?S.admin:S.sheikhs.find(x=>x.id===LG.who),nm=isA?"المسؤول":full(doc||{});
   const has=!!(doc&&doc.pin);
   return`<div class="login card"><button class="txt" data-a="lgback">رجوع</button><h2 style="font-size:22px;margin:6px 0">${esc(nm)}</h2>
@@ -909,7 +925,10 @@ function vMine(){
       <span class="ln">وصل إلى: <em>${esc(reachedTxt(g))}</em></span>
       ${dn?`<span class="nx" style="color:var(--green)">${P?"قرأ الشعر اليوم":"قرأ اليوم"}: ${esc(today_)}</span>`:ab?`<span class="ln" style="color:var(--bad)">غائب</span>`:pn?`<span class="nx">المطلوب اليوم: ${esc(pnTxt(pn))}</span>`:nextTxt(g)?`<span class="nx">يكمل اليوم: ${esc(nextTxt(g))}</span>`:""}
       ${pq?`<span class="pn">المطلوب للدرس القادم: ${esc(pnTxt(pq))}</span>`:""}
-      ${P?"":(()=>{const kind="q",H=errHist(st.id,kind);let t="";if(H.last)t+=`<span class="eline">أخطاء الدرس السابق: ${esc(errSum(H.last.list))}</span>`;{const T=H.typ.filter(([,n])=>n>1).slice(0,3);if(T.length)t+=`<span class="eline">يكثر خطؤه في: ${T.map(([x,n])=>esc(x)+` (${times(n)})`).join("، ")}</span>`}return t})()}
+      ${P?"":(()=>{const kind="q",H=errHist(st.id,kind);/* وسوم قصيرة بدل سطور حمراء طويلة: تُقرأ بنظرة أثناء التسميع */
+        let t="";const lc={};if(H.last)H.last.list.forEach(e=>lc[e.t]=(lc[e.t]||0)+1);const L=Object.entries(lc).sort((a,b)=>b[1]-a[1]);
+        if(L.length)t+=`<span class="etags"><small>الدرس السابق</small>${L.slice(0,3).map(([x,n])=>`<i class="et1">${esc(x)}${n>1?` <b>${n}</b>`:""}</i>`).join("")}${L.length>3?`<i class="etm">و${L.length-3} غيرها</i>`:""}</span>`;
+        {const T=H.typ.filter(([,n])=>n>1).slice(0,3);if(T.length)t+=`<span class="etags"><small>يتكرر خطؤه</small>${T.map(([x,n])=>`<i class="et2">${esc(x)} <b>${n}</b></i>`).join("")}</span>`}return t})()}
       ${se&&!dn&&!ab?`<span class="alloc" data-alloc>&nbsp;</span>`:""}</div></div>
       <div class="acts"${OPEN?"":" hidden"}>${dn?`<button class="lite" data-a="read" data-s="${esc(st.id)}">تعديل القراءة</button>${P?`<button class="lite" data-a="nextset" data-s="${esc(st.id)}">${pq?"تعديل المطلوب":"المطلوب القادم"}</button>`:""}`:ab?`<button class="lite" data-a="mabs" data-s="${esc(st.id)}">حاضر</button>`:`<button data-a="read" data-s="${esc(st.id)}">ابدأ القراءة</button><button class="lite" data-a="mabs" data-s="${esc(st.id)}" style="flex:0 0 auto">غائب</button>`}</div></div>`}).join("");
   if(!me())h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0. نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0. ونصا الدرة المضية وطيبة النشر مؤقتان غير مشكولين، من المكتبة الشاملة عبر مشروع OpenITI.</p>`;
@@ -1197,7 +1216,7 @@ function finishMus(){
   const nm=(S.students.find(x=>x.id===M.sid)||{}).name;closeMus();toast("حُفظت قراءة "+nm)}
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b||!S.ready)return;const a=b.dataset.a;
-  if(a==="lgwho"){LG.who=b.dataset.s;render();setTimeout(()=>{const i=$("#pin1");i&&i.focus()},50)}
+  if(a==="lgwho"){LG.who=b.dataset.s;try{if(LG.who!=="_admin")localStorage.setItem("halaqa-lastwho",LG.who)}catch(_){}render();setTimeout(()=>{const i=$("#pin1");i&&i.focus()},50)}
   else if(a==="lgback"){LG.who="";render()}
   else if(a==="lggo")doLogin();
   else if(a==="logout"&&!LOGOUT_ARM){LOGOUT_ARM=1;whoUI();setTimeout(()=>{LOGOUT_ARM=0;whoUI()},4000)}

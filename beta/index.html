@@ -1013,7 +1013,10 @@ function tajRules(si,ay,wj){
     // القلقلة
     if("قطبجد".includes(l.c)){if(/\u06E1/.test(m))add("قلقلة صغرى");else if(last&&li===w.length-1)add("قلقلة كبرى")}
     // المدود
-    if(/\u0653/.test(m)){const n2=w[li+1];if(n2&&TJ_HZ.includes(n2.c))add("مد متصل");else if(n2&&/[\u06E1\u0651]/.test(n2.m))add("مد لازم");else if(!n2){const nw=W[wj+1];if(nw&&nw[0]&&(TJ_HZ.includes(nw[0].c)||/[\u0654\u0655]/.test(nw[0].m)))add("مد منفصل");else if(ay===1&&words.length<=3)add("مد لازم");else add("مد متصل")}else if(n2&&TJ_HZ.includes(n2.c))add("مد متصل")}
+    if(/\u0653/.test(m)){let q2=li+1;while(w[q2]&&(w[q2].c==="ا"||w[q2].c==="ى")&&(tjBare(w[q2])||/[\u0652\u06E0]/.test(w[q2].m)))q2++;/* تخطي الألف الزائدة مثل «كفروٓا» */const n2=w[q2];if(n2&&TJ_HZ.includes(n2.c))add("مد متصل");else if(n2&&/[\u06E1\u0651]/.test(n2.m))add("مد لازم");else if(!n2){const hz=x=>x&&x[0]&&(TJ_HZ.includes(x[0].c)||/[\u0654\u0655]/.test(x[0].m)),nw=W[wj+1],na=last&&QURAN[si][ay]?tjParse((QURAN[si][ay]||"").split(" ")[0]):null;
+      /* آخر الآية: المنفصل يكون مع الآية التالية عند الوصل، أما فواتح السور مثل «الٓمٓ» فمدها لازم */
+      const MQ=wj===0&&ay<=2&&!/[\u064B-\u0651]/.test(words[wj]||"");/* فواتح السور: حروف بلا حركات */
+      if(MQ)add("مد لازم");else if(hz(nw))add("مد منفصل");else if(hz(na))add("مد منفصل");else add("مد متصل")}else if(n2&&TJ_HZ.includes(n2.c))add("مد متصل")}
     if(/[\u06E5\u06E6]/.test(m))add("مد صلة");
     if(TJ_HZ.includes(l.c)){const n2=w[li+1];if(n2&&((/\u064E/.test(m)&&n2.c==="ا"&&tjBare(n2))||(/\u064F/.test(m)&&n2.c==="و"&&tjBare(n2))||(/\u0650/.test(m)&&n2.c==="ي"&&tjBare(n2))||/\u0670/.test(m)))add("مد بدل")}
     if(/\u0670/.test(m)||(li>0&&((l.c==="ا"&&tjBare(l)&&/\u064E/.test(w[li-1].m))||(l.c==="و"&&tjBare(l)&&/\u064F/.test(w[li-1].m))||(l.c==="ي"&&tjBare(l)&&/\u0650/.test(w[li-1].m)))))add("مد طبيعي");

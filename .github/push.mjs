@@ -45,8 +45,9 @@ for (const K of keys) {
     const s = list.find(z => z.id === x.sid), pn = x.pn || {};
     const due = s && !cancelled && s['in' + wd(d)] !== false && NOW - close < 40 * 3600e3 && !((x.seen || 0) >= close) && x.fin !== d && (pn.d !== d || (pn.c < 2 && NOW - pn.at > 10 * 3600e3));
     if (!due && !TEST) { skip++; continue; }
-    try { await webpush.sendNotification(JSON.parse(x.sub), JSON.stringify({ t: TEST ? 'test' : 'up' }), { TTL: 2 * 86400, urgency: 'high', topic: 'halaqa-up' }); sent++; if (!TEST) await patch(`h/${K}/sheikhs/${x.id}`, { pn: { d, c: pn.d === d ? pn.c + 1 : 1, at: NOW } }); }
-    catch (e) { if (e.statusCode === 404 || e.statusCode === 410) { gone++; await del(`h/${K}/sheikhs/${x.id}`); } else { bad++; console.log('push error', e.statusCode || e.message); } }
+    /* الوسم يجب أن يكون base64url صحيح الطول، وإلا رفضته خوادم Apple (400 BadWebPushTopic) */
+    try { await webpush.sendNotification(JSON.parse(x.sub), JSON.stringify({ t: TEST ? 'test' : 'up' }), { TTL: 2 * 86400, urgency: 'high', topic: 'halaqaup' }); sent++; if (!TEST) await patch(`h/${K}/sheikhs/${x.id}`, { pn: { d, c: pn.d === d ? pn.c + 1 : 1, at: NOW } }); }
+    catch (e) { if (e.statusCode === 404 || e.statusCode === 410) { gone++; await del(`h/${K}/sheikhs/${x.id}`); } else { bad++; console.log('push error', e.statusCode || e.message, (String(e.body || '').match(/"reason"\s*:\s*"([A-Za-z]{1,40})"/) || [])[1] || ''); } }
   }
   console.log(`halaqa ${n}: phones ${subs.length}, sent ${sent}, up to date ${skip}, removed ${gone}, failed ${bad}`);
 }

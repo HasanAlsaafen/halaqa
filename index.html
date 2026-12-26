@@ -1000,7 +1000,7 @@ const mmNote=i=>i.t==="مقطوع"?`«${i.n}» مقطوعة في الرسم، ف
 const mmVerse=v=>{try{const x=POEMS&&POEMS.jazariyya&&POEMS.jazariyya.v[v-1];return x?`الجزرية ${v}: ${x.join(" ... ")}`:`المقدمة الجزرية، البيت ${v}`}catch(_){return`المقدمة الجزرية، البيت ${v}`}};
 /* ---------- الروم والإشمام عند الوقف (الشاطبية، باب الوقف على أواخر الكلم، الأبيات 366 إلى 375) ----------
    الروم والإشمام في المضموم والمرفوع، والروم وحده في المكسور والمجرور، ولا يدخلان المفتوح والمنصوب،
-   ولا هاء التأنيث ولا ميم الجمع ولا الحركة العارضة، وفي هاء الضمير خلاف إذا سبقها ضم أو واو أو كسر أو ياء.
+   ولا هاء التأنيث ولا ميم الجمع ولا الحركة العارضة، وفي هاء الضمير يُعمل بمذهب التفصيل: يمتنعان إذا سبقها ضم أو واو أو كسر أو ياء.
    يُكشف في مواضع الوقف: آخر الآية، أو كلمة عليها علامة وقف (صلى، قلى، م، ج، ∴). */
 const RM_D=/[\u064F\u064C\u065E]/,RM_K=/[\u0650\u064D\u0656]/,RM_F=/[\u064E\u064B\u0657]/;
 function rmInfo(si,ay,wj){try{const words=(QURAN[si][ay-1]||"").split(" "),raw=words[wj]||"",last=wj===words.length-1;
@@ -1014,7 +1014,8 @@ function rmInfo(si,ay,wj){try{const words=(QURAN[si][ay-1]||"").split(" "),raw=w
   /* هاء الضمير: عليها صلة، أو قبلها ساكن أو حرف مد */
   let hx="";if(L.c==="ه"&&!/[\u064C\u064D\u065E\u0656]/.test(L.m)&&P&&(/[\u06E5\u06E6]/.test(L.m)||/\u06E1/.test(P.m)||tjBare(P))){
     const pd=/\u064F/.test(P.m)||(P.c==="و"&&(tjBare(P)||/\u06E1/.test(P.m))),pk=/\u0650/.test(P.m)||(P.c==="ي"&&(tjBare(P)||/\u06E1/.test(P.m)));
-    if(pd||pk)hx="، وهي هاء ضمير قبلها "+(pd?"ضم أو واو":"كسر أو ياء")+"، فمنعهما قوم وأجازهما بعضهم في كل حال"}
+    /* المذهب المتبع: التفصيل، فيمتنعان إذا سبق الهاء ضم أو واو أو كسر أو ياء، ويجوزان فيما عدا ذلك */
+    if(pd||pk)return{t:["روم أو إشمام في غير موضعه"],n:{"روم أو إشمام في غير موضعه":"هاء ضمير قبلها "+(pd?"ضم أو واو":"كسر أو ياء")+"، فعلى مذهب التفصيل يوقف عليها بالسكون فقط، بلا روم ولا إشمام"},v:374}}
   if(D)return{t:["الروم","الإشمام"],n:{"الروم":"المضموم يوقف عليه بالسكون أو الروم أو الإشمام"+hx,"الإشمام":"الإشمام ضم الشفتين بعد السكون بلا صوت"+hx},v:hx?374:370};
   return{t:["الروم"],n:{"الروم":"المكسور يوقف عليه بالسكون أو الروم، ولا إشمام فيه"+hx},v:hx?374:370}}catch(_){return null}}
 const rmVerse=v=>{try{const S2=POEMS&&POEMS.shatibiyya&&POEMS.shatibiyya.v,a=S2&&S2[v-1],b=v===374&&S2?S2[374]:null;return a?`الشاطبية ${v}${b?" و375":""}: ${a.join(" ... ")}${b?" ... "+b.join(" ... "):""}`:`الشاطبية، البيت ${v}`}catch(_){return`الشاطبية، البيت ${v}`}};
@@ -1211,7 +1212,7 @@ function paintErr(){if(M.tab!=="q")return;const kind=M.tab,list=curErr(),H=errHi
 function errPick(kind,x,y,wj){const k=errKey(kind,x,y,wj),list=curErr(),n=list.filter(e=>e.k===k).length,word=kind==="q"?qWord(x,y,wj):"";
   const old=$("#mus .errpick");if(old)old.remove();const d=document.createElement("div");d.className="errpick";d.setAttribute("role","dialog");d.setAttribute("aria-label","نوع الخطأ");
   const sug=kind==="q"?tajRules(x,y,wj):[],loc=(x+1)+":"+y,mmi=kind==="q"?mmInfo(x,y,wj):[],rmi=kind==="q"?rmInfo(x,y,wj):null;if(mmi.length||rmi)loadPoems().catch(()=>{});
-  const note=t=>{if(rmi&&rmi.n[t])return rmi.n[t];const i=mmi.find(z=>z.t===t);return i?mmNote(i):_note0(t)},_note0=t=>TAJ_N[t]||((t==="الصاد والسين"||t==="السكت"||t==="الفتح والضم في ضعف")&&TJ_LOCNOTE[loc])||"";
+  const note=t=>{if(rmi&&rmi.n[t])return rmi.n[t]+(t==="الروم"&&sug.includes("مد عارض للسكون")?". وإذا وقف بالروم فلا يمد العارض إلا حركتين، لأن الروم كالوصل":"");const i=mmi.find(z=>z.t===t);return i?mmNote(i):_note0(t)},_note0=t=>TAJ_N[t]||((t==="الصاد والسين"||t==="السكت"||t==="الفتح والضم في ضعف")&&TJ_LOCNOTE[loc])||"";
   const btn=(t,cls)=>`<button class="${cls}" data-a="eadd" data-k="${esc(k)}" data-t="${esc(t)}" data-w="${esc(word)}">${esc(t)}${note(t)&&cls==="sug"?`<small>${esc(note(t))}</small>`:""}</button>`;
   const mmv=(mmi.length?`<p class="emv">${esc(mmVerse(mmi[0].v))}</p>`:"")+(rmi?`<p class="emv">${esc(rmVerse(rmi.v))}</p>`:"");
   let h=`<div class="eph">${word?`<span class="epw">${esc(qd(word))}</span>`:""}<span>${esc(kind==="q"?SURAH[x]+" "+y:"بيت "+y)}</span></div>`;

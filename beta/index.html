@@ -1495,7 +1495,7 @@ async function openMus(sid,stage){
   const st=S.students.find(x=>x.id===sid);if(!st)return;
   if(me()&&!getSess()&&cur.date===today&&stage!=="next"){try{localStorage.setItem(sessKey(),JSON.stringify({start:Date.now()}))}catch(_){}}
   const r=S.records[rid(cur.date,sid)],g=reached(sid),a=alloc(),pn=isP(me())?activeNext(st):null;M.warned=false;
-  Object.assign(M,{sid,t0:Date.now(),allot:a?a.per:0,tab:isP(me())?"p":"q",errMode:false,perrOpen:!isP(me()),perrCat:"",asked:new Set(),ask:null,askOpen:false,qerr:r&&Array.isArray(r.qerr)?[...r.qerr]:[],perr:r&&Array.isArray(r.perr)?[...r.perr]:[],stage:"",isTest:!!(r&&r.ptest)||!!(pn&&pn.k==="t"&&!(r&&r.poem)),tres:r&&r.ptres||""});
+  Object.assign(M,{sid,t0:Date.now(),allot:a?a.per:0,tab:isP(me())?"p":"q",errMode:false,perrOpen:false,perrCat:"",asked:new Set(),ask:null,askOpen:false,qerr:r&&Array.isArray(r.qerr)?[...r.qerr]:[],perr:r&&Array.isArray(r.perr)?[...r.perr]:[],stage:"",isTest:!!(r&&r.ptest)||!!(pn&&pn.k==="t"&&!(r&&r.poem)),tres:r&&r.ptres||""});
   M.chain=null;
   if(r&&r.surah){M.surah=M.qs=r.surah;M.qe=r.esurah||r.surah;M.a=r.from||null;M.b=r.to||null}else{M.surah=M.qs=M.qe=g.q&&g.q.nx?g.q.nx.s:(g.q?g.q.s:"الفاتحة");M.a=g.q&&g.q.nx?g.q.nx.a:null;M.b=null}
   if(r&&r.poem){M.poem=r.poem;M.pf=r.pfrom||null;M.pt=r.pto||null}
@@ -1664,7 +1664,7 @@ function errPop(){const H=errHist(M.sid,"q");if(!H.last&&!H.typ.length)return"";
     if(m.size)t+=`<div class="ejl">${[...m.values()].map(({e,n})=>`<button data-a="ejump" data-k="${esc(e.k)}"><span>${esc(errLoc("q",e.k,e.w))}</span><small>${esc(e.t)}${n>1?` (${times(n)})`:""}</small></button>`).join("")}</div>`;
     else t+=`<p class="ephint">اضغط على الباب لترى مواضع الخطأ فيه.</p>`}
   {const T=H.typ.filter(([,n])=>n>1).slice(0,2);if(T.length)t+=`<p><b>يتكرر خطؤه في:</b> ${T.map(([x,n])=>esc(x)+` (${times(n)})`).join("، ")}.</p>`}
-  return t+`</div>`}
+  return t+`<p class="ephint">الخط المنقط تحت الكلمة في المصحف يعني أن الطالب أخطأ فيها من قبل.</p></div>`}
 function errJump(k){const[i,n,j]=k.split(":").map(Number);if(!(M.chain&&M.chain.includes(i))){M.surah=SURAH[i];M.chain=null}M.perrOpen=false;drawMus(false);
   setTimeout(()=>{const a=qAyah(i,n);if(!a)return;const w=j>=0?a.querySelector('.w[data-w="'+j+'"]'):null,el=w||a;el.scrollIntoView({block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2200)},40)}
 /* تلوين مواضع الأخطاء: اليوم بالأحمر، والسابقة بخط منقط */

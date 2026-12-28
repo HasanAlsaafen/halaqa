@@ -292,7 +292,7 @@ th{font-weight:700;background:var(--soft)}
 #mus .tabs .seg button{min-height:38px;padding:0 14px}
 #mus .page{flex:1;overflow:auto;padding:14px 16px 20px;-webkit-overflow-scrolling:touch}
 #mus .sname{text-align:center;font:700 22px "Amiri",serif;color:var(--green);border:1.5px solid var(--gold);border-radius:6px;padding:4px;margin:4px auto 10px;max-width:320px}
-@font-face{font-family:"QPC Hafs";src:local("KFGQPC HAFS Uthmanic Script"),local("KFGQPC Uthmanic Script HAFS"),url("https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/hafs/font/hafs.18.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"QPC Hafs";src:url("https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@281dbbe8eed1370daa5a023b6cd81655cbfd6473/hafs/font/hafs.18.woff2") format("woff2");font-display:swap}
 #mus .basmala{text-align:center;font:400 24px/2 "QPC Hafs","Amiri Quran","Amiri",serif;margin-bottom:6px}
 #mus .qtext{font:400 25px/2.35 "QPC Hafs","Amiri Quran","Amiri",serif;text-align:justify;color:var(--ink)}
 #mus .page{overflow-anchor:none}
@@ -1076,7 +1076,7 @@ function vMine(){
         {const T=H.typ.filter(([,n])=>n>1).slice(0,3);if(T.length)t+=`<span class="etags"><small>يتكرر خطؤه</small>${T.map(([x,n])=>`<i class="et2">${esc(x)} <b>${n}</b></i>`).join("")}</span>`}return t})()}
       ${se&&!dn&&!ab?`<span class="alloc" data-alloc>&nbsp;</span>`:""}</div></div>
       <div class="acts"${OPEN?"":" hidden"}>${dn?`<button class="lite" data-a="read" data-s="${esc(st.id)}">تعديل القراءة</button>${P?`<button class="lite" data-a="nextset" data-s="${esc(st.id)}">${pq?"تعديل المطلوب":"المطلوب القادم"}</button>`:""}`:ab?`<button class="lite" data-a="mabs" data-s="${esc(st.id)}">حاضر</button>`:`<button data-a="read" data-s="${esc(st.id)}">ابدأ القراءة</button><button class="lite" data-a="mabs" data-s="${esc(st.id)}" style="flex:0 0 auto">غائب</button>`}</div></div>`}).join("");
-  if(!me())h+=`<p class="credit">نص المصحف: الرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عبر مشروع quran-json، برخصة CC BY-SA 4.0. وبدايات صفحات مصحف المدينة من حزمة quran-meta، برخصة MIT. ورمز QR بمكتبات qrcode-generator وfflate (MIT) وjsQR (Apache 2.0). نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0. ونصا الدرة المضية وطيبة النشر مؤقتان غير مشكولين، من المكتبة الشاملة عبر مشروع OpenITI.</p>`;
+  if(!me())h+=`<p class="credit">نص المصحف وخطه: مجمع الملك فهد لطباعة المصحف الشريف (حفص، الإصدار 18)، والنص مقابَل على نص تنزيل (tanzil.net) حرفا وحركة. وبدايات صفحات مصحف المدينة من حزمة quran-meta، برخصة MIT. ورمز QR بمكتبات qrcode-generator وfflate (MIT) وjsQR (Apache 2.0). نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0. ونصا الدرة المضية وطيبة النشر مؤقتان غير مشكولين، من المكتبة الشاملة عبر مشروع OpenITI.</p>`;
   h+=pushCard();if(!QO)h+=qrCard();
   return h}
 let mineTimer=null,lastOpen=null;
@@ -1088,7 +1088,15 @@ function tickMine(){clearInterval(mineTimer);const f=()=>{if(view()!=="mine"||!$
 
 /* ---------- المصحف ---------- */
 let QURAN=null,qp=null;
-function loadQuran(){if(QURAN)return Promise.resolve(QURAN);if(qp)return qp;qp=fetch("quran.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>QURAN=j).catch(e=>{qp=null;throw e});return qp}
+/* نص المصحف: نص مجمع الملك فهد (حفص، الإصدار 18)، مقابَل حرفا حرفا وحركة حركة على نص تنزيل.
+   بصمة الملف تُفحص عند كل تحميل، فإن تغيّر منه حرف واحد لم يُعرض. لا تُغيَّر البصمة إلا بعد إعادة المقابلة كاملة. */
+const MSH_F="mushaf-f44a13eed7.json",MSH_H="f44a13eed72f4b00e51f3b17d0f86dd8e4b999c524d6ab96d726509f8ca1e3b7";
+function loadQuran(){if(QURAN)return Promise.resolve(QURAN);if(qp)return qp;
+  qp=fetch(MSH_F).then(async r=>{if(!r.ok)throw 0;const b=await r.arrayBuffer();
+    if(window.crypto&&crypto.subtle){const d=[...new Uint8Array(await crypto.subtle.digest("SHA-256",b))].map(x=>x.toString(16).padStart(2,"0")).join("");
+      if(d!==MSH_H){QBAD=true;try{for(const k of await caches.keys())await(await caches.open(k)).delete(MSH_F)}catch(_){}throw new Error("mushaf")}}
+    QBAD=false;return JSON.parse(new TextDecoder().decode(b))}).then(j=>QURAN=j).catch(e=>{qp=null;throw e});return qp}
+let QBAD=false,QERR="";
 let POEMS=null,pp=null;
 function loadPoems(){if(POEMS)return Promise.resolve(POEMS);if(pp)return pp;pp=fetch("poems.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>POEMS=j).catch(e=>{pp=null;throw e});return pp}
 const poemKey=n=>!n?"":/تحفة الأطفال/.test(n)?"tuhfa":/الجزرية|المقدمة الجزري/.test(n)?"jazariyya":/الشاطبية|حرز الأماني/.test(n)?"shatibiyya":/الدرة المضية/.test(n)?"durra":/طيبة النشر/.test(n)?"tayyiba":"";
@@ -1108,7 +1116,7 @@ const TAJ_G=[
  ["الوقف والابتداء",["وقف غير صحيح","ابتداء غير صحيح","البدء بهمزة الوصل"]],
  ["الروم والإشمام عند الوقف",["الروم","الإشمام","روم أو إشمام في غير موضعه"]],
  ["الرسم",["مقطوع","موصول","التاء المفتوحة","الوقف على المرسوم","حرف زائد في الرسم"]],
- ["مواضع خاصة بحفص من الشاطبية",["السكت","الإمالة","التسهيل","الإشمام والروم في «تأمنا»","الصاد والسين","حذف الألف وصلا","إبدال همزة الوصل","الفتح والضم في ضعف","هاء الضمير لحفص","هاء السكت"]]];
+ ["مواضع خاصة بحفص من الشاطبية",["السكت","الإمالة","التسهيل","الإشمام والروم في «تأمنا»","الصاد والسين","حذف الألف وصلا","إبدال همزة الوصل","الفتح والضم في ضعف","هاء الضمير لحفص","هاء السكت","البسملة"]]];
 /* أحكام كثيرة الورود، تُعرض بعد غيرها */
 const TAJ_LOW=["اللام القمرية","اللام الشمسية","حروف الاستعلاء","مد طبيعي","حذف حرف المد وصلا","البدء بهمزة الوصل","حرف زائد في الرسم","روم أو إشمام في غير موضعه"];
 /* الدليل: S رقم البيت في الشاطبية، J رقم البيت في المقدمة الجزرية */
@@ -1124,8 +1132,10 @@ const TJ_STOP=/[\u06D6\u06D7\u06D8\u06DA\u06DB]/;
 const TJ_BASE=c=>{const k=c.charCodeAt(0);return(k>=0x621&&k<=0x64A&&k!==0x640)||k===0x671};
 const TJ_HRK=/[\u064B-\u0650\u0656\u0657\u065E]/;
 /* تفكيك الكلمة إلى حروفها كما تُنطق مراكزها: الهمزة على الكشيدة، والواو والياء الصغيرتان، والياء والنون الصغيرتان فوق الكشيدة، كلها حروف مستقلة */
-function tjParse(w){const L=[];let cur=null;const push=(c,m,x)=>{const l={c,m:m||"",...x};L.push(l);return l};
-  for(const ch of String(w||"")){if(/[\u06D6-\u06DB\u06DD\u06DE\u06E9]/.test(ch))continue;
+/* موضعان في نص المجمع يُقرآن على غير ظاهر الترميز، والتعديل للحكم لا للعرض:
+   «ليسـٔوا» (الإسراء 7) واوها الصغيرة ومدها يرسمهما الخط ولا يخزنهما النص. و«فادّٰرٰءتم» (البقرة 72) ألفها الثانية كرسي للهمزة الساكنة لا حرف مد */
+function tjParse(w){w=String(w||"").replace(/\u0633\u064F\u0640(?=\u0654\u064F)/,"\u0633\u064F\u06E5\u0653\u0640").replace("\u0670\u0621\u06E1","\u0621\u06E1");const L=[];let cur=null;const push=(c,m,x)=>{const l={c,m:m||"",...x};L.push(l);return l};
+  for(const ch of w){if(/[\u06D6-\u06DB\u06DD\u06DE\u06E4\u06E9]/.test(ch))continue;
     if(ch==="\u0640"||ch==="\u2009")cur=push("",ch==="\u2009"?"#":"",{car:1});
     else if(TJ_BASE(ch))cur=push(ch);
     else if(!cur)cur=push("",ch,{car:1});
@@ -1153,7 +1163,7 @@ function tjPh(L){const P=[];P.sil=[];const jal=TJ_JAL.test(tjSk(L));P.jal=jal;
     if(c==="ٱ"){P.push({k:"W",i});return}
     if(m.includes("\u0652")&&"اويى".includes(c)){P.sil.push({c,i,end:i===L.length-1});return}
     if(m.includes("\u06E0")){P.alif=1;return}
-    const v=/[\u064E]/.test(m)?"a":/\u064F/.test(m)?"u":/\u0650/.test(m)?"i":m.includes("\u065C")?"i":"",
+    const v=/[\u064E]/.test(m)?"a":/\u064F/.test(m)?"u":/\u0650/.test(m)?"i":m.includes("\u06EA")?"i":"",
       tn=/[\u064B\u0657]/.test(m)?"a":/[\u064C\u065E]/.test(m)?"u":/[\u064D\u0656]/.test(m)?"i":"",sh=m.includes("\u0651"),suk=m.includes("\u06E1"),iq=/[\u06E2\u06ED]/.test(m);
     const bare=!v&&!tn&&!sh&&!suk&&!iq;
     if(c==="ا"){if(m.includes("\u06EC")){P.push({k:"C",c:"ء",v:"a",tn:"",i,tash:1});return}
@@ -1163,7 +1173,7 @@ function tjPh(L){const P=[];P.sil=[];const jal=TJ_JAL.test(tjSk(L));P.jal=jal;
     if(c==="ى"&&bare){if(pv&&pv.tn==="a"){P.maq=1;return}P.push({k:"M",t:"ا",mm,i});return}
     if(c==="و"&&bare&&pv&&pv.v==="u"){P.push({k:"M",t:"و",mm,i});return}
     if(c==="ي"&&bare&&pv&&pv.v==="i"){P.push({k:"M",t:"ي",mm,i});return}
-    P.push({k:"C",c,v,tn,sh,suk,iq,bare,open:/[\u0656\u0657\u065E]/.test(m),im:m.includes("\u065C"),sakt:m.includes("\u06DC"),sil:/[\u06E5\u06E6]/.test(m),i});
+    P.push({k:"C",c,v,tn,sh,suk,iq,bare,open:/[\u0656\u0657\u065E]/.test(m),im:m.includes("\u06EA"),sakt:m.includes("\u06DC"),sil:/[\u06E5\u06E6]/.test(m),i});
     if(dag)P.push({k:"M",t:"ا",mm,i});else if(jal&&c==="ل"&&sh&&L[i+1]&&L[i+1].c==="ه")P.push({k:"M",t:"ا",mm:false,i,al:1})});
   return P}
 const tjHz=u=>!!u&&u.k==="C"&&TJ_HZ.includes(u.c);
@@ -1184,7 +1194,9 @@ function mqInfo(si,ay,L,add,nextC){const Q=L.map(l=>l.c),loc=(si+1)+":"+ay,laz=[
       else if(loc==="36:1"||loc==="68:1")put("إظهار مطلق","حفص يُظهر النون هنا عند الواو وصلا، ولا يدغمها",["S281"]);
       else if(nextC&&TJ_IKH.includes(nextC))put("إخفاء حقيقي",`نون «${MQ_N[c]}» عند وصلها بما بعدها`)}
     if("لم".includes(c)&&!end){if(n==="م")put("إدغام شفوي",`ميم «${MQ_N[c]}» في ميم «ميم» بغنة`);else put("إظهار شفوي",`ميم «${MQ_N[c]}»`)}
-    if(c==="ص")put(end?"قلقلة كبرى":"قلقلة صغرى","دال «صاد»")});
+    if(c==="ص"){if(loc==="19:1")put("قلقلة كبرى","دال «صاد» عند الوقف، وعند وصلها بـ«ذكر» يُظهرها حفص بقلقلة صغرى ولا يدغمها",["J39","S282"]);else if(end&&loc==="38:1")put("قلقلة كبرى","دال «صاد» عند الوقف، وصغرى عند الوصل");else put(end?"قلقلة كبرى":"قلقلة صغرى","دال «صاد»")}});
+  if(Q.includes("ر"))put("تفخيم الراء","«را» مفتوحة",["S358"]);
+  if(Q.some(c=>"صقط".includes(c)))put("حروف الاستعلاء","تُفخَّم");
   if(laz.length)add("مد لازم",[...new Set(laz)].join("، ")+(loc==="3:1"?". وعند وصل الميم بلفظ الجلالة تُفتح الميم، ويجوز في مدها 6 أو حركتان":""),["S177","S178"]);
   if(nat.length)add("مد طبيعي",nat.map(c=>`«${{"ح":"حا","ي":"يا","ط":"طا","ه":"ها","ر":"را"}[c]}»`).join(" و")+" حركتان",["S178"]);later.forEach(x=>add(...x))}
 /* ---------- المقطوع والموصول (المقدمة الجزرية، الأبيات 79 إلى 93) ----------
@@ -1247,6 +1259,8 @@ const MM_K={"خ":"وفيها خلاف، وهي كذلك في مصحف المدي
 function mmNote(i){const cut=i.t==="مقطوع",eff=cut?"فيجوز الوقف على الأولى اضطرارا أو اختبارا":"فلا يوقف إلا على آخر الكلمة";
   if(i.n==="يا"||i.n==="ها")return`«${i.n}» موصولة بما بعدها، فلا يوقف عليها`;
   if(i.n==="مال")return"لام الجر مقطوعة عما بعدها في الرسم، فيوقف عليها اضطرارا أو اختبارا";
+  if(i.n==="إل ياسين")return"مقطوعة رسما متصلة لفظا، فلا يوقف على «إل» دون «ياسين» لحفص، ولم تذكرها الجزرية";
+  if(i.n==="أيا ما")return"«أيا ما» مقطوعة، ولم تذكرها الجزرية. وفي الشاطبية أن حفصا يقف على «ما»، واختار ابن الجزري في النشر جواز الوقف على كل منهما اضطرارا أو اختبارا";
   if(i.n==="لات حين")return"«لات حين» مقطوعة على الصحيح، والقول بوصل التاء بـ«حين» ضعيف";
   return`«${i.n}» ${cut?"مقطوعة":"موصولة"}${i.k?"، "+MM_K[i.k]:""}${i.r&&!i.k?" هنا: "+i.r:""}${!i.v.length&&!i.k?"، ولم تذكرها الجزرية":""}، ${eff}`}
 /* ---------- الروم والإشمام عند الوقف (الشاطبية، باب الوقف على أواخر الكلم، الأبيات 366 إلى 375) ----------
@@ -1293,7 +1307,7 @@ const NOW="حُذفت الواو رسما، فيوقف على ما قبلها ب
 const TJ_LOC=[["24:31","أيه","الوقف على المرسوم",NOA,"S382"],["43:49","يأيه","الوقف على المرسوم",NOA,"S382"],["55:31","أيه","الوقف على المرسوم",NOA,"S382"],
  ["17:11","ويدع","الوقف على المرسوم",NOW],["42:24","ويمح","الوقف على المرسوم",NOW],["54:6","يدع","الوقف على المرسوم",NOW],["96:18","سندع","الوقف على المرسوم",NOW],["66:4","وصلح","الوقف على المرسوم",NOW],
  ["4:146","يؤت","الوقف على المرسوم",NOY],["5:3","واخشون","الوقف على المرسوم",NOY],["10:103","ننج","الوقف على المرسوم",NOY],["20:12","بالواد","الوقف على المرسوم",NOY],["22:54","لهاد","الوقف على المرسوم",NOY],["27:18","واد","الوقف على المرسوم",NOY,"S385"],["28:30","الواد","الوقف على المرسوم",NOY],["30:53","بهد","الوقف على المرسوم",NOY],["36:23","يردن","الوقف على المرسوم",NOY],["37:163","صال","الوقف على المرسوم",NOY],["50:41","يناد","الوقف على المرسوم",NOY],["54:5","تغن","الوقف على المرسوم",NOY],["55:24","الجوار","الوقف على المرسوم",NOY],["79:16","بالواد","الوقف على المرسوم",NOY],["81:16","الجوار","الوقف على المرسوم",NOY],
- ["17:110","أيا","الوقف على المرسوم","يوقف على «ما» لا على «أيا»","S385"],["28:82","ويكأن","الوقف على المرسوم","كلمة واحدة في الرسم، فيوقف على آخرها","S384"],["37:130","إل","الوقف على المرسوم","مفصولة رسما، ولا يوقف على «إل» دون «ياسين»","S999"],
+ ["17:110","أيا","الوقف على المرسوم","يقف حفص على «ما»، واختار ابن الجزري في النشر جواز الوقف على كل منهما","S385"],["28:82","ويكأن","الوقف على المرسوم","كلمة واحدة في الرسم، فيوقف على آخرها","S384"],["37:130","إل","الوقف على المرسوم","كلمة واحدة عند حفص وإن فُصلت رسما، فلا يوقف على «إل» دون «ياسين»","S999"],
  ["27:36","ءاتىني","الوقف على المرسوم","الياء مفتوحة وصلا، وعند الوقف وجهان: إثباتها ساكنة أو حذفها","S429"],
  ["12:32","وليكونا","الوقف على المرسوم","نون التوكيد الخفيفة رُسمت ألفا، فيوقف بالألف"],["96:15","لنسفعا","الوقف على المرسوم","نون التوكيد الخفيفة رُسمت ألفا، فيوقف بالألف"],
  ["76:4","سلسلا","الوقف على المرسوم","بلا تنوين وصلا، وعند الوقف وجهان: بالألف أو بسكون اللام","S1093"],["76:16","قواريرا","الوقف على المرسوم","بلا ألف وصلا ووقفا، فيوقف على الراء ساكنة","S1094"],
@@ -1302,8 +1316,11 @@ const TJ_LOC=[["24:31","أيه","الوقف على المرسوم",NOA,"S382"],[
  ["49:11","الاسم","البدء بهمزة الوصل","يُبدأ بها بوجهين: «اَلِسم» أو «لِسم»"],
  ["25:69","فيه","هاء الضمير لحفص","يصلها حفص بياء مع سكون ما قبلها، خلافا لبقية الباب","S159"],["39:7","يرضه","هاء الضمير لحفص","بضم الهاء بلا صلة","S164"],["7:111","أرجه","هاء الضمير لحفص","بسكون الهاء وصلا ووقفا","S167"],["26:36","أرجه","هاء الضمير لحفص","بسكون الهاء وصلا ووقفا","S167"],["27:28","فألقه","هاء الضمير لحفص","بسكون الهاء وصلا ووقفا","S161"],["24:52","ويتقه","هاء الضمير لحفص","بسكون القاف وكسر الهاء بلا صلة","S162"],["48:10","عليه","هاء الضمير لحفص","بضم الهاء، ولذلك تُفخَّم لام الجلالة بعدها","S844"],["18:63","أنسىنيه","هاء الضمير لحفص","بضم الهاء بلا صلة","S844"],
  ["68:6","بأييكم","حرف زائد في الرسم","رُسمت بياءين، وتُقرأ ياء واحدة مشددة"],
- ["2:245","ويبصط","الصاد والسين","تُقرأ بالسين","S515"],["7:69","بصطة","الصاد والسين","تُقرأ بالسين","S515"],["52:37","المصيطرون","الصاد والسين","بالصاد والسين، والصاد أشهر","S1048"],["88:22","بمصيطر","الصاد والسين","بالصاد فقط"],
- ["69:28","ماليه","السكت","بين الهاءين وجهان وصلا: السكت مع الإظهار، أو الإدغام","-"]];
+ ["2:245","ويبصط","الصاد والسين","تُقرأ بالسين","S515"],["7:69","بصطة","الصاد والسين","تُقرأ بالسين","S515"],["52:37","المصيطرون","الصاد والسين","بالصاد والسين، والصاد أشهر","S1048"],["88:22","بمصيطر","الصاد والسين","بالصاد فقط","S1110"],
+ ["69:28","ماليه","السكت","بين الهاءين وجهان وصلا: السكت مع الإظهار، أو الإدغام","-"],
+ ...["10:87 بمصر","12:21 مصر","12:99 مصر","43:51 مصر"].map(x=>[...x.split(" "),"الراء بالوجهين","إذا وُقف عليها اختبارا: التفخيم والترقيق، واختار ابن الجزري التفخيم نظرا إلى الوصل","-"]),
+ ...["11:81 فأسر","15:65 فأسر","44:23 فأسر","20:77 أسر","26:52 أسر"].map(x=>[...x.split(" "),"الراء بالوجهين","إذا وُقف عليها اختبارا: التفخيم على ظاهر الشاطبية، والترقيق نظرا إلى الياء المحذوفة","S358"]),
+ ["39:10","يعباد","الوقف على المرسوم",NOY],["43:68","يعباد","الوقف على المرسوم","حذف حفص ياءها وصلا ووقفا، فيوقف على الدال بلا ياء","S418"],["9:1","براءة","البسملة","لا بسملة في أول التوبة. وبينها وبين الأنفال ثلاثة أوجه بلا بسملة: الوقف، والسكت، والوصل","S105"]];
 const TJ_LOCM=(()=>{const o={};TJ_LOC.forEach(r=>(o[r[0]]=o[r[0]]||[]).push(r));return o})();
 const RA_YA=["89:4","54:16","54:18","54:21","54:30","54:37","54:39"];
 /* كل ما في الكلمة: [{t:الحكم, n:الشرح, v:[الأدلة]}] */
@@ -1362,7 +1379,7 @@ function tajInfo(si,ay,wj){
         if(pv.k==="M"){b=pv.t==="ي"?"R":"T";wy=pv.t==="ي"?"بعد ياء":pv.t==="ا"?"بعد ألف":"بعد واو"}
         else if(pv.v){b=pv.v==="i"?"R":"T";wy="بعد "+(pv.v==="i"?"كسر":pv.v==="u"?"ضم":"فتح")}
         else if(pv.suk&&pv.c==="ي"){b="R";wy="بعد ياء ساكنة"}
-        else if(pv.suk&&pp&&pp.v==="i"){b=TJ_ISTI.includes(pv.c)?"B":"R";wy=b==="B"?"الفاصل بينها وبين الكسر حرف استعلاء ساكن":"بعد ساكن قبله كسر"}
+        else if(pv.suk&&pp&&pp.v==="i"){b=TJ_ISTI.includes(pv.c)?"B":"R";wy=b==="B"?"الفاصل بينها وبين الكسر حرف استعلاء ساكن"+(loc==="34:12"?"، واختار ابن الجزري الترقيق نظرا إلى الوصل":""):"بعد ساكن قبله كسر"}
         else{b="T";wy="بعد ساكن قبله "+(pp&&pp.v==="u"?"ضم":"فتح")}
         ew=b==="R"?["S356","S357"]:["S355","S358"];
         if(RA_YA.includes(loc)&&/(يسر|نذر)$/.test(sk)){b="B";wy="التفخيم على ظاهر الشاطبية، والترقيق نظرا إلى الياء المحذوفة"}}
@@ -1486,8 +1503,8 @@ const errCats=list=>{const c={};list.forEach(e=>{const k=errCat(e.t);c[k]=(c[k]|
 
 const dalHTML=(ts,v,q)=>`<p class="emv">${ts.length?`<b>${esc(ts.join("، "))}${q?"،":""}</b> `:""}${q?`<span class="shq">الشاهد: «${esc(q)}»</span>`:""}${ts.length||q?"<br>":""}${esc(tajVerse(v))}</p>`;
 const ERR_P=[["",["توقف أو نسيان","حركة","أخرى"]]];
-const qWord=(i,n,j)=>{try{return(QURAN[i][n-1].split(" ")[j]||"").replace(/[\u06D6-\u06DE\u06E9]/g,"")}catch(_){return""}};
-const errLoc=(kind,k,w)=>{if(kind==="q"){const[i,n,j]=k.split(":").map(Number);const x=w||(j>=0&&QURAN?qWord(i,n,j):"");return`${SURAH[i]} ${n}`+(x?` «${qd(x)}»`:"")}const j=k.lastIndexOf("|");return`بيت ${k.slice(j+1)}`};
+const qWord=(i,n,j)=>{try{return(QURAN[i][n-1].split(" ")[j]||"").replace(/[\u06D6-\u06DB\u06DD\u06DE\u06E4\u06E9]/g,"")}catch(_){return""}};
+const errLoc=(kind,k,w)=>{if(kind==="q"){const[i,n,j]=k.split(":").map(Number);const y=j>=0&&QURAN?qWord(i,n,j):"",lt=s=>String(s||"").replace(/[^\u0621-\u063A\u0641-\u064A\u0671]/g,""),x=y&&(!w||lt(w)===lt(y))?y:w;return`${SURAH[i]} ${n}`+(x?` «${qd(x)}»`:"")}const j=k.lastIndexOf("|");return`بيت ${k.slice(j+1)}`};
 /* سجل أخطاء الطالب قبل الدرس الحالي: أخطاء آخر درس، والمواضع والأنواع الأكثر تكرارا */
 function errHist(sid,kind){const f=kind==="q"?"qerr":"perr";
   const rs=Object.values(S.records).filter(r=>r.studentId===sid&&r.date<cur.date&&Array.isArray(r[f])&&r[f].length).sort((a,b)=>a.date<b.date?-1:1);
@@ -1515,7 +1532,7 @@ async function openMus(sid,stage){
   else{M.poem=g.p?g.p.n:"";M.pf=g.p?g.p.nx.v:null;M.pt=null}
   const had=!!QURAN&&(M.tab==="q"||!!POEMS)&&!M.isTest&&stage!=="next";/* النصوص محمّلة من قبل: رسم واحد يكفي */
   $("#mus").classList.add("on");document.body.style.overflow="hidden";drawMus(true);
-  try{await Promise.all([loadQuran(),loadPoems().catch(()=>{})])}catch(_){toast("تعذر تحميل نص المصحف. افتح التطبيق مرة وأنت متصل بالإنترنت.")}
+  try{await Promise.all([loadQuran(),loadPoems().catch(()=>{})])}catch(_){QERR=QBAD?"ملف المصحف على هذا الجهاز لا يطابق النص المدقق، فلم يُعرض. أعد فتح التطبيق وأنت متصل بالإنترنت.":"تعذر تحميل نص المصحف. افتح التطبيق مرة وأنت متصل بالإنترنت.";toast(QERR)}
   if(M.isTest&&!(r&&r.poem)&&M.pf===1&&!M.pt){const P=poemText(M.poem);if(P)M.pt=P.v.length}
   if(stage==="next")startNext();
   if(!had)drawMus(stage!=="next");clearInterval(M.timer);M.timer=setInterval(musClock,1000);musClock()}
@@ -1567,7 +1584,7 @@ function drawMus(scroll){
   <div class="tabs"><div class="seg" role="group" aria-label="نوع القراءة">${!me()||M.tab==="q"?`<button data-a="mtab" data-t="q" class="${M.tab==="q"?"on":""}">القرآن</button>`:""}${!me()||M.tab==="p"?`<button data-a="mtab" data-t="p" class="${M.tab==="p"?"on":""}">الشعر</button>`:""}</div>
   ${M.tab==="q"?`<select data-a="msurah" aria-label="السورة">${SURAH.map((s,k)=>`<option value="${s}"${s===M.surah?" selected":""}>${k+1}. ${s}</option>`).join("")}</select>`:`<select id="mpoem" data-a="mpoemsel" aria-label="القصيدة"><option value="">اختر القصيدة</option>${S.poems.map(x=>`<option${x.name===M.poem?" selected":""}>${esc(x.name)}</option>`).join("")}${M.poem&&!S.poems.some(x=>x.name===M.poem)?`<option selected>${esc(M.poem)}</option>`:""}</select>`}${perrBtn()}</div>${M.perrOpen?errPop():""}<div class="page" id="mpage">${errPanel()}`;
   if(M.tab==="q"){
-    if(!QURAN)h+=`<p class="empty" style="text-align:center">جارٍ تحميل المصحف...</p>`;
+    if(!QURAN)h+=`<p class="empty" style="text-align:center">${QERR?esc(QERR):"جارٍ تحميل المصحف..."}</p>`;
     else{if(!M.chain||M.chain[0]!==i){const e=SURAH.indexOf(M.qe),sp=qSpan(i,e,M.a,M.b),wr=M.a&&M.surah===M.qs&&sp.wr&&sp.d>0;M.chain=[];for(let k=i;k<=(wr?113:e>i&&M.a?e:i);k++)M.chain.push(k);if(wr)for(let k=0;k<=e;k++)M.chain.push(k)}
       h+=(i>0?`<div class="snav"><button class="lite" data-a="sgo" data-i="${i-1}">السورة السابقة: ${esc(SURAH[i-1])}</button></div>`:"")+M.chain.map(qBlock).join("")+qMore()}
   }else{
@@ -1591,7 +1608,8 @@ function tapBayt(n){if(!M.pf||M.pt){M.pf=n;M.pt=null}else if(n<M.pf){M.pt=M.pf;M
 const QDISP={"\u0657":"\u08F0","\u065E":"\u08F1","\u0656":"\u08F2","\u0652":"\u06DF"};
 /* الخط الأساسي هو خط مجمع الملك فهد (مصمم لهذا الترميز نفسه فلا يحتاج تحويلا)، والتحويل للاحتياط فقط إن لم يُحمَّل */
 let KFOK=false;try{document.fonts.load('20px "QPC Hafs"',"\u0628").then(f=>{KFOK=f.length>0;if(KFOK){QH.w=0;if(M.sid&&M.tab==="q"&&M.stage!=="next"&&QURAN)drawMus(true)}}).catch(()=>{})}catch(_){}
-const qd=t=>KFOK?String(t||""):String(t||"").replace(/[\u0657\u065E\u0656\u0652]/g,c=>QDISP[c]);
+/* في الاحتياط أيضا: خط السجدة فوق الكلمة ليس مدا فيُحذف، وسين «المصيطرون» تحت الصاد، وواو «ليسـٔوا» الصغيرة تُكتب لأن الخط الاحتياطي لا يرسمها وحده */
+const qd=t=>KFOK?String(t||""):String(t||"").replace(/\u06E4/g,"").replace(/\u0635\u06DC\u064E/g,"\u0635\u06E3\u064E").replace(/\u0633\u064F\u0640(?=\u0654\u064F)/g,"\u0633\u064F\u0640\u06E5\u0653\u0640").replace(/[\u0657\u065E\u0656\u0652]/g,c=>QDISP[c]);
 /* المصحف متصل: عند نهاية السورة تُعرض السورة التالية تلقائيا */
 /* ---------- صفحات المصحف ----------
    السورة مقسمة على صفحات مصحف المدينة (بدايات الصفحات من حزمة quran-meta، رخصة MIT)، ولا تُرسم إلا الصفحات القريبة من الشاشة.
@@ -1604,7 +1622,7 @@ function qPages(i){if(QSEGC[i])return QSEGC[i];const out=[],s0=QOFF[i],s1=QOFF[i
   return QSEGC[i]=out}
 const QH={w:0,k:0,m:{}};let QIO=null,QMT=0,QLS=0;
 const qEst=(key,c)=>QH.m[key]||Math.max(60,Math.round(c*(QH.k||2.2)));
-function qBlock(i){return`<div class="sname" data-si="${i}">سورة ${esc(SURAH[i])}</div>${i>0&&i!==8?`<div class="basmala">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`:""}${qPages(i).map((g,x)=>`<div class="qpg" data-s="${i}" data-x="${x}" style="height:${qEst(i+"_"+x,g.c)}px"></div>`).join("")}`}
+function qBlock(i){return`<div class="sname" data-si="${i}">سورة ${esc(SURAH[i])}</div>${i>0&&i!==8?`<div class="basmala">${qd(QURAN[0][0])}</div>`:""}${qPages(i).map((g,x)=>`<div class="qpg" data-s="${i}" data-x="${x}" style="height:${qEst(i+"_"+x,g.c)}px"></div>`).join("")}`}
 function qPageHTML(i,g){const ay=QURAN[i];let h=`<div class="qtext">`;
   for(let n=g.a;n<=g.b;n++)h+=`<span class="ay" data-a="ayah" data-s="${i}" data-n="${n}" id="ay${i}_${n}">${ay[n-1].split(" ").map((x,j)=>`<span class="w" data-w="${j}">${esc(qd(x))}</span>`).join(" ")} <span class="an">﴿${n}﴾</span></span> `;
   return h+`</div>${g.end?`<div class="pno">صفحة ${g.p}</div>`:""}`}

@@ -1,6 +1,6 @@
 /* سجل الحلقة: حفظ الصفحة ومكتباتها على الجهاز للعمل دون اتصال */
-const V = 'halaqa-beta-53';
-const LOCAL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './quran.json', './poems.json', './qr.js'];
+const V = 'halaqa-beta-54';
+const LOCAL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './mushaf-f44a13eed7.json', './poems.json', './qr.js'];
 const REMOTE = [
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js',
@@ -8,7 +8,7 @@ const REMOTE = [
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
 ];
 /* خط المصحف (مجمع الملك فهد) يُطلب بوضع CORS حتى يعمل من الذاكرة دون اتصال */
-const FONTS = ['https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/hafs/font/hafs.18.woff2'];
+const FONTS = ['https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@281dbbe8eed1370daa5a023b6cd81655cbfd6473/hafs/font/hafs.18.woff2'];
 const CACHEABLE = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net'];
 
 self.addEventListener('install', e => {

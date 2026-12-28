@@ -326,6 +326,16 @@ th{font-weight:700;background:var(--soft)}
 #mus .errpop p{margin:0}#mus .ejl{display:grid;gap:6px}
 #mus .ejl button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:4px 10px;background:var(--soft);color:var(--ink);border:1px solid var(--rule);text-align:start}
 #mus .ejl button span{font:400 19px/1.5 "QPC Hafs","Amiri Quran","Amiri",serif}#mus .ejl button small{color:var(--perr);font-weight:700;font-size:14px}
+#mus .eptop{display:flex;justify-content:space-between;align-items:center;gap:8px}#mus .eptop .txt{flex:none;min-height:40px;padding:0 6px;background:none;border:0;color:var(--perr);font-size:15px;font-weight:700;text-decoration:underline}
+#mus .ecats{display:flex;flex-wrap:wrap;gap:7px}#mus .ecats button{min-height:42px;padding:0 12px;font-size:15px;font-weight:600;background:var(--soft);color:var(--ink);border:1px solid var(--rule);border-radius:999px}
+#mus .ecats button b{color:var(--perr);margin-inline-start:3px}#mus .ecats button.on{background:var(--perr);color:var(--paper);border-color:var(--perr)}#mus .ecats button.on b{color:inherit}
+#mus .ask{flex:none;background:var(--paper);color:var(--ink);border-top:3px solid var(--gold);padding:8px 14px 10px;max-height:46vh;overflow-y:auto;display:grid;gap:4px}#mus .ask[hidden]{display:none}
+#mus .askh{display:flex;justify-content:space-between;align-items:center;gap:8px}#mus .askh small{color:var(--mute);font-size:14px;font-weight:600}#mus .ask p{margin:0}
+#mus .askq{font-size:16px;line-height:1.7}#mus .askw1{background:none;border:0;color:var(--ink);min-height:0;padding:0 2px;font:400 23px/1.5 "QPC Hafs","Amiri Quran","Amiri",serif}
+#mus .ask .row2,.errpick .row2{display:flex;gap:8px;flex-wrap:wrap}#mus .ask .row2 button{flex:1;min-height:46px}#mus .foot{margin-top:0}
+#mus .askb{min-height:44px;justify-self:start;padding:0 16px}#mus .aska{font-size:16px;font-weight:600;line-height:1.7}#mus .ask .emv{font-size:14.5px;line-height:1.8}#mus .askno{color:var(--bad)}
+#mus .w.askw{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--gold) 60%,transparent)}.shq{color:var(--green);font-weight:600}
+#mus .ephint{color:var(--mute);font-size:14px}
 #mus .w.flash,#mus .ay.flash{outline:3px solid var(--perr);outline-offset:2px;background:var(--soft)}
 #mus .errmodebar{position:sticky;top:0;z-index:3;max-width:620px;margin:0 auto 10px;background:var(--err);color:var(--paper);border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.7;text-align:center}
 #mus.errmode .w{cursor:pointer}#mus.errmode .w:hover{background:var(--soft)}
@@ -350,6 +360,10 @@ th{font-weight:700;background:var(--soft)}
 .errpick .egmore summary::before{content:"+";width:1.2em;font-weight:700}.errpick .egmore[open] summary::before{content:"\2212"}
 .errpick .egall summary{cursor:pointer;font-weight:700;padding:6px 0;color:var(--green)}
 .errpick .egs{display:grid;gap:6px}
+.errpick .ehl{display:flex;flex-wrap:wrap;gap:6px}
+.errpick .ehl button{min-width:46px;min-height:50px;padding:0 8px;background:var(--paper);color:var(--ink);border:1.5px solid var(--green);font:700 23px/1.25 "Amiri",serif;display:grid;place-content:center;justify-items:center}
+.errpick .ehl button small{font:400 12px/1.2 "Noto Naskh Arabic",Tahoma,sans-serif;color:var(--mute)}
+.errpick .eg button.wide{grid-column:1/-1}.errpick .eg.one{grid-template-columns:1fr}.errpick .ephc{font:700 24px/1.4 "Amiri",serif;color:var(--ink)!important}.errpick .ephc small{font-size:15px;font-weight:400}.errpick .epw2{font:400 23px/1.5 "QPC Hafs","Amiri Quran","Amiri",serif;color:var(--ink)}
 .mst .eline{display:block;font-size:15px;color:var(--bad);margin-top:2px}
 .mst .etags{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}
 .mst .etags small{font-size:13px;color:var(--mute);min-width:5.6em}
@@ -1086,7 +1100,7 @@ const TAJ_G=[
 /* أحكام كثيرة الورود، تُعرض بعد غيرها */
 const TAJ_LOW=["اللام القمرية","اللام الشمسية","حروف الاستعلاء","مد طبيعي","حذف حرف المد وصلا","البدء بهمزة الوصل","حرف زائد في الرسم","روم أو إشمام في غير موضعه"];
 /* الدليل: S رقم البيت في الشاطبية، J رقم البيت في المقدمة الجزرية */
-const TAJ_V={"إظهار حلقي":["S289"],"إظهار مطلق":["S288"],"إدغام بغنة":["S287"],"إدغام بغير غنة":["S286"],"إقلاب":["S290"],"إخفاء حقيقي":["S290"],
+const TAJ_V={"إظهار حلقي":["S289"],"إظهار مطلق":["S288"],"إدغام بغنة":["S287"],"إدغام بغير غنة":["S286"],"إقلاب":["J68","S290"],"إخفاء حقيقي":["S290"],
  "إظهار شفوي":["J64"],"إخفاء شفوي":["J62","J63"],"إدغام شفوي":["S276"],"غنة النون والميم المشددتين":["J62"],
  "مد متصل":["S168","S170"],"مد منفصل":["S169","S170"],"مد لازم":["S176"],"مد عارض للسكون":["S176"],"مد بدل":["S171"],"مد لين":["S179","S180"],"مد صلة صغرى":["S158"],"مد صلة كبرى":["S158","S170"],
  "قلقلة صغرى":["J39"],"قلقلة كبرى":["J39"],"تفخيم لام الجلالة":["S364"],"ترقيق لام الجلالة":["S363"],"حروف الاستعلاء":["J45"],
@@ -1173,19 +1187,56 @@ const MM_CUT=[["أن لا",MM_P+"أن$","^ل"+MM_S+"?[اآ]$",80],["إن ما",M
  ["إن لم",MM_P+"إن$","^ل"+MM_S+"?م$",90],["أن لو",MM_P+"أن$","^ل"+MM_S+"?و$",0],
  ["أن لن",MM_P+"أن$","^ل"+MM_S+"?ن$",90],["إنّ ما",MM_P+"إن"+MM_S+"$","^ما$",84],["أنّ ما",MM_P+"أن"+MM_S+"$","^ما$",85],["كل ما",MM_P+"كل"+MM_S+"?$","^ما$",86],
  ["بئس ما",MM_P+"(?:ل)?بئس$","^ما$",86],["في ما",MM_P+"في$","^ما$",87],["أين ما",MM_P+"أين$","^ما$",89],["كي لا","^(?:[وف])?ل?كي$","^لا$",90],
- ["عن من",MM_P+"عن$","^م"+MM_S+"?ن$",91],["يوم هم",MM_P+"يوم$","^هم$",91],["مال",MM_P+"مال$","^(?:هذا|هؤلاء|ال"+MM_S+"?ذين)",92],["لات حين","^و"+MM_S+"?لات$","^حين$",92]]
+ ["عن من",MM_P+"عن$","^م"+MM_S+"?ن$",91],["يوم هم",MM_P+"يوم$","^هم$",91],["مال",MM_P+"مال$","^(?:هذا|هؤلاء|ال"+MM_S+"?ذين)",92],["لات حين","^و"+MM_S+"?لات$","^حين$",92],["ابن أم","^ابن$","^أم"+MM_S+"$",0],["أيا ما","^أي"+MM_S+"ا$","^م"+MM_S+"?ا$",0],["إل ياسين","^إل$","^ياسين$",0]]
  .map(([n,a,b,v])=>({n,a:new RegExp(a),b:new RegExp(b),v}));
 const MM_JOIN=[["أن لا",MM_P+"أل"+MM_S+"[اآ]$",80],["إن ما",MM_P+"إم"+MM_S+"ا$",82],["عن ما",MM_P+"عم"+MM_S+"ا$",82],["من ما",MM_P+"مم"+MM_S+"ا$",83],
  ["أم من",MM_P+"أم"+MM_S+"ن$",83],["إنّ ما",MM_P+"إن"+MM_S+"ما$",84],["أنّ ما",MM_P+"أن"+MM_S+"ما$",85],["كل ما",MM_P+"كل"+MM_S+"ما$",86],
  ["بئس ما",MM_P+"(?:ل)?بئسما$",86],["في ما",MM_P+"فيما$",87],["أين ما",MM_P+"أينما$",89],["أن لن",MM_P+"أل"+MM_S+"ن$",90],["إن لم",MM_P+"(?:ف)?إل"+MM_S+"م$",90],
- ["كي لا","^لكيلا$",90],["كالوهم ووزنوهم",MM_P+"(?:كالوهم|و"+MM_S+"?زنوهم)$",93],
+ ["كي لا","^لكيلا$",90],["أم ما","^أم"+MM_S+"ا(?:ذا)?$",82],["يوم هم","^يومهم$",91],["كالوهم ووزنوهم",MM_P+"(?:كالوهم|و"+MM_S+"?زنوهم)$",93],
  ["أن لو","^وأل"+MM_S+"و$",0],["نعم ما",MM_P+"نعم"+MM_S+"ا$",0],["رب ما","^ربما$",0],["مه ما","^مهما$",0],["كأن ما",MM_P+"كأن"+MM_S+"ما$",0],["وي كأن","^ويكأن"+MM_S,0],["يا ابن أم","^يبنؤم"+MM_S+"$",0]].map(([n,a,v])=>({n,a:new RegExp(a),v}));
-/* ما في الكلمة من مقطوع أو موصول: [{t:"مقطوع"|"موصول", n:الاسم, v:رقم البيت, first:هل هي الكلمة الأولى}] */
-function mmInfo(si,ay,wj){try{const W=(QURAN[si][ay-1]||"").split(" ").map(MM_SK),w=W[wj],out=[];if(!w)return out;
-  for(const r of MM_CUT){if(W[wj+1]!=null&&r.a.test(w)&&r.b.test(W[wj+1]))out.push({t:"مقطوع",n:r.n,v:r.v,first:true});
-    if(wj>0&&r.a.test(W[wj-1])&&r.b.test(w))out.push({t:"مقطوع",n:r.n,v:r.v,first:false})}
-  for(const r of MM_JOIN)if(r.a.test(w))out.push({t:"موصول",n:r.n,v:r.v});return out}catch(_){return[]}}
-const mmNote=i=>i.t==="مقطوع"&&i.n==="مال"?"لام الجر مفصولة عما بعدها في الرسم، فيوقف عليها اضطرارا أو اختبارا":i.t==="مقطوع"?`«${i.n}» مقطوعة في الرسم، فعند الوقف اضطرارا أو اختبارا يجوز الوقف على الكلمة الأولى`:`«${i.n}» موصولة في الرسم، فلا يوقف إلا على آخر الكلمة`;
+/* لكل كلمة: c بيت الحكم العام وشاهده، p المواضع التي عيّنتها الجزرية [البيت، الشاهد، خ إن كان مختلفا فيه، النوع]، o خلاف لم تذكره الجزرية، r سبب حكم بقية المواضع.
+   المراجعة على «فتح رب البرية» لصفوت سالم و«هداية القاري» للمرصفي و«النشر» لابن الجزري. */
+const MMX={
+ "أن لا":{t:"مقطوع",c:[80,"فَاقْطَعْ بِعَشْرِ كَلِمَاتٍ أَنْ لَا"],p:{"9:118":[80,"مَعْ مَلْجَأٍ"],"11:14":[80,"وَلَا إِلَهَ إِلَّا"],"36:60":[81,"وَتَعْبُدُوا يَاسِينَ"],"11:26":[81,"ثَانِي هُودَ"],"60:12":[81,"يُشْرِكْنَ"],"22:26":[81,"تُشْرِكْ"],"68:24":[81,"يَدْخُلَنْ"],"44:19":[81,"تَعْلُوا عَلَى"],"7:169":[82,"أَنْ لَا يَقُولُوا"],"7:105":[82,"لَا أَقُولَ"]},o:["21:87"],r:"قُطعت في عشرة مواضع ليس هذا منها"},
+ "إن ما":{t:"مقطوع",p:{"13:40":[82,"إِنْ مَّا بِالرَّعْدِ"]},r:"قُطعت في الرعد 40 وحدها"},
+ "أم ما":{t:"موصول",p:{"6:143":[82,"وَالْمَفْتُوحَ صِلْ"],"6:144":[82,"وَالْمَفْتُوحَ صِلْ"],"27:59":[82,"وَالْمَفْتُوحَ صِلْ"],"27:84":[82,"وَالْمَفْتُوحَ صِلْ"]}},
+ "عن ما":{t:"مقطوع",c:[82,"وَعَنْ مَّا"],p:{"7:166":[83,"نُهُوا اقْطَعُوا"]},r:"قُطعت في «عن ما نُهوا» بالأعراف وحدها"},
+ "من ما":{t:"مقطوع",c:[83,"مِنْ مَّا"],p:{"30:28":[83,"مِنْ مَّا بِرُومٍ"],"4:25":[83,"وَالنِّسَا"],"63:10":[83,"خُلْفُ الْمُنَافِقِينَ","خ"]},r:"قُطعت في الروم والنساء، واختُلف في المنافقين، وليس هذا منها"},
+ "أم من":{t:"مقطوع",c:[83,"أَمْ مَّنْ"],p:{"9:109":[83,"أَمْ مَّنْ أَسَّسَ"],"41:40":[84,"فُصِّلَتِ"],"4:109":[84,"النِّسَا"],"37:11":[84,"وَذِبْحٍ"]},r:"قُطعت في أربعة مواضع ليس هذا منها"},
+ "حيث ما":{t:"مقطوع",p:{"2:144":[84,"حَيْثُ مَا"],"2:150":[84,"حَيْثُ مَا"]}},
+ "أن لم":{t:"مقطوع",p:{"6:131":[84,"وَأَنْ لَّمْ الْمَفْتُوحَ"],"90:7":[84,"وَأَنْ لَّمْ الْمَفْتُوحَ"]}},
+ "إنّ ما":{t:"مقطوع",c:[84,"كَسْرُ إِنَّ مَا"],p:{"6:134":[85,"لِأَنْعَامَ"],"16:95":[85,"وَنَحْلٍ","خ","موصول"]},r:"قُطعت في الأنعام 134، واختُلف في النحل 95، وليس هذا منها"},
+ "أنّ ما":{t:"مقطوع",c:[85,"وَالْمَفْتُوحَ يَدْعُونَ مَعَا"],p:{"22:62":[85,"وَالْمَفْتُوحَ يَدْعُونَ مَعَا"],"31:30":[85,"وَالْمَفْتُوحَ يَدْعُونَ مَعَا"],"8:41":[85,"وَخُلْفُ الْأَنْفَالِ","خ","موصول"]},r:"قُطعت في «وأن ما يدعون» بالحج ولقمان، واختُلف في الأنفال 41، وليس هذا منها"},
+ "كل ما":{t:"مقطوع",c:[86,"وَكُلِّ مَا سَأَلْتُمُوهُ"],p:{"14:34":[86,"وَكُلِّ مَا سَأَلْتُمُوهُ"],"4:91":[86,"وَاخْتُلِفْ رُدُّوا","خ"]},o:["7:38","23:44","67:8"],r:"المتفق على قطعه موضع إبراهيم 34 وحده"},
+ "بئس ما":{t:"موصول",c:[86,"وَالْوَصْلَ صِفْ"],p:{"2:93":[86,"قُلْ بِئْسَمَا","خ"],"7:150":[87,"خَلَفْتُمُونِي"],"2:90":[87,"وَاشْتَرَوْا"]},r:"وُصلت في ثلاثة مواضع ليس هذا منها"},
+ "في ما":{t:"مقطوع",c:[87,"فِي مَا اقْطَعَا"],p:{"6:145":[87,"أُوحِي","ن"],"24:14":[87,"أَفَضْتُمْ","ن"],"21:102":[87,"اشْتَهَتْ","ن"],"5:48":[87,"يَبْلُوا مَعَا","ن"],"6:165":[87,"يَبْلُوا مَعَا","ن"],"2:240":[88,"ثَانِي فَعَلْنَ","ن"],"56:61":[88,"وَقَعَتْ","ن"],"30:28":[88,"رُومٌ","ن"],"39:3":[88,"كِلَا تَنْزِيلُ","ن"],"39:46":[88,"كِلَا تَنْزِيلُ","ن"],"26:146":[88,"شُعَرَاءَ"]},cr:[88,"وَغَيْرَهَا صِلَا"],r:"قُطعت في أحد عشر موضعا ليس هذا منها"},
+ "أين ما":{t:"موصول",c:[89,"فَأَيْنَمَا كَالنَّحْلِ صِلْ"],p:{"2:115":[89,"فَأَيْنَمَا"],"16:76":[89,"كَالنَّحْلِ صِلْ"],"26:92":[89,"الشُّعَرَا","خ","مقطوع"],"33:61":[89,"الْأَحْزَابِ","خ"],"4:78":[89,"وَالنِّسَا","خ"]},r:"وُصلت في البقرة 115 والنحل 76، واختُلف في ثلاثة مواضع، وليس هذا منها"},
+ "إن لم":{t:"موصول",p:{"11:14":[90,"وَصِلْ فَإِلَّمْ هُودَ"]},r:"وُصلت في هود 14 وحدها"},
+ "أن لن":{t:"موصول",c:[90,"أَلَّن نَّجْعَلَا نَجْمَعَ"],p:{"18:48":[90,"أَلَّن نَّجْعَلَا"],"75:3":[90,"نَجْمَعَ"]},o:["73:20"],r:"وُصلت في الكهف 48 والقيامة 3 وحدهما"},
+ "كي لا":{t:"موصول",c:[90,"كَيْلَا"],p:{"3:153":[90,"كَيْلَا تَحْزَنُوا"],"57:23":[90,"تَأْسَوْا عَلَى"],"22:5":[91,"حَجٌّ"],"33:50":[91,"عَلَيْكَ حَرَجٌ"]},r:"وُصلت في أربعة مواضع ليس هذا منها"},
+ "عن من":{t:"مقطوع",p:{"24:43":[91,"عَنْ مَّنْ يَشَاءُ"],"53:29":[91,"مَنْ تَوَلَّى"]}},
+ "يوم هم":{t:"مقطوع",p:{"40:16":[91,"يَوْمَ هُمْ"],"51:13":[91,"يَوْمَ هُمْ"]},r:"قُطعت في غافر 16 والذاريات 13 وحدهما"},
+ "مال":{t:"مقطوع",p:{"18:49":[92,"وَمَالِ هَذَا"],"25:7":[92,"وَمَالِ هَذَا"],"70:36":[92,"وَالَّذِينَ"],"4:78":[92,"هَؤُلَا"]}},
+ "لات حين":{t:"مقطوع",p:{"38:3":[92,"تَحِينَ فِي الْإِمَامِ صِلْ وَوُهِّلَا"]}},
+ "كالوهم ووزنوهم":{t:"موصول",p:{"83:3":[93,"وَوَزَنُوهُمُ وَكَالُوهُمْ صِلِ"]}},
+ "يا":{t:"موصول",c:[93,"وَهَا وَيَا لَا تَفْصِلِ"]},"ها":{t:"موصول",c:[93,"وَهَا وَيَا لَا تَفْصِلِ"]},
+ "أن لو":{t:"مقطوع",o:["72:16"]}};
+/* ما في الكلمة من مقطوع أو موصول: [{t:"مقطوع"|"موصول", n:الاسم, first:هل هي الكلمة الأولى، nm:عيّنته الجزرية، k:الخلاف، r:السبب، v:[الأبيات], q:{البيت:الشاهد}}] */
+function mmInfo(si,ay,wj){try{const R=(QURAN[si][ay-1]||"").split(" "),W=R.map(MM_SK),w=W[wj],out=[],loc=(si+1)+":"+ay;if(!w)return out;
+  const put=(t,n,first)=>{const X=MMX[n]||{},p=X.p&&X.p[loc],nm=!!p&&(p[3]||X.t)===t,o={t,n,first,nm,k:nm?p[2]||"":X.o&&X.o.includes(loc)?"س":"",r:nm?"":X.r||"",v:[],q:{}},cite=c=>{if(!c)return;const k="J"+c[0];if(!o.v.includes(k))o.v.push(k);if(!o.q[k])o.q[k]=c[1]};
+    if(nm)cite(p);if(!(X.o&&X.o.includes(loc))){if(!nm&&X.cr&&t!==X.t)cite(X.cr);if(X.c)cite(X.c);if(!nm&&!X.c)Object.values(X.p||{}).slice(0,1).forEach(cite)}out.push(o)};
+  for(const r of MM_CUT){if(W[wj+1]!=null&&r.a.test(w)&&r.b.test(W[wj+1]))put("مقطوع",r.n,true);
+    if(wj>0&&r.a.test(W[wj-1])&&r.b.test(w))put("مقطوع",r.n,false)}
+  for(const r of MM_JOIN)if(r.a.test(w)&&!(r.n==="إن ما"&&(!/ن\u0651/.test(W[wj+1]||"")||loc==="47:4"))&&!(r.n==="أم ما"&&!MMX["أم ما"].p[loc]))put("موصول",r.n,true);
+  if(/^(?:[\u0648\u0641]\u064E)?\u064A\u064E\u0640?\u0670/.test(R[wj]))put("موصول","يا",true);
+  else if(/^(?:[\u0623\u0648\u0641\u0628\u0644\u0643][\u064E\u0650])*\u0647\u064E\u0640?\u0670\u0653?(?:[\u0630\u0624\u0623\u0647]|\u062A\u064E\u064A)/.test(R[wj]))put("موصول","ها",true);
+  return out}catch(_){return[]}}
+const MM_K={"خ":"وفيها خلاف، وهي كذلك في مصحف المدينة","ن":"وهو الأكثر، وذكر ابن الجزري في النشر فيها خلافا","س":"وفيها خلاف لم تذكره الجزرية، وهي كذلك في مصحف المدينة"};
+function mmNote(i){const cut=i.t==="مقطوع",eff=cut?"فيجوز الوقف على الأولى اضطرارا أو اختبارا":"فلا يوقف إلا على آخر الكلمة";
+  if(i.n==="يا"||i.n==="ها")return`«${i.n}» موصولة بما بعدها، فلا يوقف عليها`;
+  if(i.n==="مال")return"لام الجر مقطوعة عما بعدها في الرسم، فيوقف عليها اضطرارا أو اختبارا";
+  if(i.n==="لات حين")return"«لات حين» مقطوعة على الصحيح، والقول بوصل التاء بـ«حين» ضعيف";
+  return`«${i.n}» ${cut?"مقطوعة":"موصولة"}${i.k?"، "+MM_K[i.k]:""}${i.r&&!i.k?" هنا: "+i.r:""}${!i.v.length&&!i.k?"، ولم تذكرها الجزرية":""}، ${eff}`}
 /* ---------- الروم والإشمام عند الوقف (الشاطبية، باب الوقف على أواخر الكلم، الأبيات 366 إلى 375) ----------
    الروم والإشمام في المضموم والمرفوع، والروم وحده في المكسور والمجرور، ولا يدخلان المفتوح والمنصوب،
    ولا هاء التأنيث ولا ميم الجمع ولا الحركة العارضة (ومنها ذال «يومئذ»)، وهاء الضمير على مذهب التفصيل. */
@@ -1205,7 +1256,26 @@ function rmInfo(si,ay,wj){const A=tjAyah(si,ay),raw=A.words[wj]||"",last=wj===A.
   if(V==="u")return{t:["الروم","الإشمام"],n:{"الروم":"المضموم يوقف عليه بالسكون أو الروم أو الإشمام","الإشمام":"ضم الشفتين بعد السكون بلا صوت"},v:["S370"]};
   return{t:["الروم"],n:{"الروم":"المكسور يوقف عليه بالسكون أو الروم، ولا إشمام فيه"},v:["S370"]}}
 /* التاء المفتوحة: هاء تأنيث رُسمت تاء، فيوقف عليها بالتاء لحفص */
-const TA_W=[["رحمت","J94"],["نعمت","J95"],["لعنت","J96"],["امرأت","J97"],["معصيت","J97"],["شجرت","J98"],["سنت","J98"],["قرت","J99"],["جنت","J99"],["فطرت","J99"],["بقيت","J99"],["ابنت","J99"],["كلمت","J99"],["غيبت","J100"],["بينت","J100"],["جملت","J100"],["مرضات","S379"],["اللت","S379"],["هيهات","S379"],["لات","S379"],["يأبت","S380"]];
+const TA_W=["رحمت","نعمت","لعنت","امرأت","معصيت","شجرت","سنت","قرت","جنت","فطرت","بقيت","ابنت","كلمت","غيبت","بينت","جملت","مرضات","اللت","هيهات","لات","يأبت"];
+/* مواضعها في المقدمة الجزرية، الأبيات 94 إلى 100: [البيت، الشاهد، ملاحظة]. ف قرأها حفص بالإفراد، ج بالجمع، خ في رسمها خلاف */
+const TA_Q="وَكُلُّ مَا اخْتُلِفْ جَمْعًا وَفَرْدًا فِيهِ بِالتَّاءِ عُرِفْ";
+const TA_L={"رحمت":{"43:32":[94,"وَرَحْمَتُ الزُّخْرُفِ"],"7:56":[94,"لِأَعْرَافِ"],"30:50":[94,"رُومٍ"],"11:73":[94,"هُودَ"],"19:2":[94,"كَافَ"],"2:218":[94,"الْبَقَرَهْ"]},
+ "نعمت":{"2:231":[95,"نِعْمَتُهَا"],"16:72":[95,"ثَلَاثُ نَحْلٍ"],"16:83":[95,"ثَلَاثُ نَحْلٍ"],"16:114":[95,"ثَلَاثُ نَحْلٍ"],"14:28":[95,"إِبْرَهَمْ مَعَا"],"14:34":[95,"إِبْرَهَمْ مَعَا"],"5:11":[95,"عُقُودُ الثَّانِ هَمّ"],"31:31":[96,"لُقْمَانُ"],"35:3":[96,"فَاطِرٌ"],"52:29":[96,"كَالطُّورِ"],"3:103":[96,"عِمْرَانَ"]},
+ "لعنت":{"3:61":[96,"لَعْنَتُ بِهَا"],"24:7":[96,"وَالنُّورِ"]},
+ "امرأت":{"12:30":[97,"وَامْرَأَتُ يُوسُفَ"],"12:51":[97,"وَامْرَأَتُ يُوسُفَ"],"3:35":[97,"عِمْرَانَ"],"28:9":[97,"الْقَصَصْ"],"66:10":[97,"تَحْرِيمُ"],"66:11":[97,"تَحْرِيمُ"]},
+ "معصيت":{"58:8":[97,"مَعْصِيَتْ بِقَدْ سَمِعْ يُخَصّ"],"58:9":[97,"مَعْصِيَتْ بِقَدْ سَمِعْ يُخَصّ"]},"شجرت":{"44:43":[98,"شَجَرَتَ الدُّخَانِ"]},
+ "سنت":{"35:43":[98,"سُنَّتْ فَاطِرِ كُلًّا"],"8:38":[98,"وَالْأَنْفَالِ"],"40:85":[98,"وَأُخْرَى غَافِرِ"]},"قرت":{"28:9":[99,"قُرَّتُ عَيْنٍ"]},"جنت":{"56:89":[99,"جَنَّتْ فِي وَقَعَتْ"]},"فطرت":{"30:30":[99,"فِطْرَتْ"]},"بقيت":{"11:86":[99,"بَقِيَّتْ"]},"ابنت":{"66:12":[99,"وَابْنَتْ"]},
+ "كلمت":{"7:137":[100,"أَوْسَطَ الْأَعْرَافِ","خ"],"6:115":[100,TA_Q,"ف"],"10:33":[100,TA_Q,"ف"],"10:96":[100,TA_Q,"فخ"],"40:6":[100,TA_Q,"فخ"]},"غيبت":{"12:10":[100,TA_Q,"ف"],"12:15":[100,TA_Q,"ف"]},"بينت":{"35:40":[100,TA_Q,"ف"]},"جملت":{"77:33":[100,TA_Q,"ف"]},
+ "ءايت":{"12:7":[100,TA_Q,"ج"],"29:50":[100,TA_Q,"ج"]},"الغرفت":{"34:37":[100,TA_Q,"ج"]},"ثمرت":{"41:47":[100,TA_Q,"ج"]}};
+/* تاء التأنيث المرسومة تاء مفتوحة في هذه الكلمة: {n:الشرح, v:[الأدلة], q:{البيت:الشاهد}, nm:مذكورة في الجزرية} */
+function taInfo(si,ay,wj){const A=tjAyah(si,ay),L=A.L[wj];if(!L||L.length<3||L[L.length-1].c!=="ت")return null;const loc=(si+1)+":"+ay,sk=MM_SK(A.words[wj]).replace(/\u0651/g,""),P=A.P[wj],U=P[P.length-1];if(!U||U.k!=="C"||U.suk||!(U.v||U.tn))return null;
+  const at=k=>["","و","ف","ب","ل","وب"].some(x=>sk===x+k),J=k=>TA_L[k]&&TA_L[k][loc];
+  for(const k of["ءايت","الغرفت","ثمرت"])if(at(k)&&J(k)){const p=J(k);return{n:"قرأها حفص بالجمع، فيوقف عليها بالتاء",v:["J"+p[0]],q:{["J"+p[0]]:p[1]},nm:true}}
+  if(/\u0670/.test(L[L.length-2].m)&&!/^ٱللت$/.test(tjSk(L)))return null;
+  const h=TA_W.find(at)||(loc==="27:60"&&sk==="ذات"?"ذات":"");if(!h)return null;const p=J(h);
+  if(!p)return{n:"رُسمت تاء، فيوقف عليها بالتاء",v:[h==="يأبت"?"S380":"S379"],q:{},nm:false};
+  const f=p[2]||"",q={["J"+p[0]]:p[1]},v=["J"+p[0]];if(h==="كلمت"&&loc==="7:137"){v.push("J99");q.J99="وَكَلِمَتْ"}
+  return{n:(f.includes("ف")?"قرأها حفص بالإفراد، و":"")+"رُسمت تاء، فيوقف عليها بالتاء"+(f.includes("خ")?". وفي رسمها خلاف، وهي بالتاء في مصحف المدينة":""),v:[...v,"S378"],q,nm:true}}
 /* مواضع يُبنى الوقف أو البدء فيها على الرسم: [السورة:الآية، أول الكلمة بلا علامات، الحكم، الشرح، الدليل] */
 const NOW="حُذفت الواو رسما، فيوقف على ما قبلها بلا واو",NOY="حُذفت الياء رسما، فيوقف على ما قبلها بلا ياء",NOA="رُسمت بلا ألف، فيوقف على الهاء ساكنة";
 const TJ_LOC=[["24:31","أيه","الوقف على المرسوم",NOA,"S382"],["43:49","يأيه","الوقف على المرسوم",NOA,"S382"],["55:31","أيه","الوقف على المرسوم",NOA,"S382"],
@@ -1229,7 +1299,7 @@ function tajInfo(si,ay,wj){
   if(typeof QURAN==="undefined"||!QURAN||!QURAN[si]||!QURAN[si][ay-1])return[];
   const A=tjAyah(si,ay),L=A.L[wj],P=A.P[wj];if(!L)return[];
   const raw=A.words[wj],last=wj===A.words.length-1,stop=TJ_STOP.test(raw),end=last||stop,loc=(si+1)+":"+ay,out=[];
-  const add=(t,n,v)=>{if(!t)return;const o=out.find(x=>x.t===t);if(o){if(n&&!o.n.includes(n))o.n+=(o.n?"، ":"")+n;return}out.push({t,n:n||"",v:v||TAJ_V[t]||[]})};
+  const add=(t,n,v,q)=>{if(!t)return;const o=out.find(x=>x.t===t);if(o){if(n&&!o.n.includes(n))o.n+=(o.n?"، ":"")+n;if(q)(v||[]).forEach(k=>{if(!o.v.includes(k))o.v=[...o.v,k];if(q[k]&&!(o.q||{})[k])o.q={...o.q,[k]:q[k]}});return}out.push({t,n:n||"",v:v||TAJ_V[t]||[],q:q||{}})};
   const nxP=A.P[wj+1],nb=last&&QURAN[si][ay]?tjAyah(si,ay+1):null,naP=nb&&!isMq(si,ay+1,0,nb.L[0])?nb.P[0]:null,N0=nxP&&nxP[0],NA=naP&&naP[0];
   if(isMq(si,ay,wj,L)){const f=N0||NA;mqInfo(si,ay,L,add,f&&f.k==="C"?f.c:"");return out}
   const nextU=p=>P[p+1]||(last?null:N0),fin=P.length-1,U=P[fin];
@@ -1321,7 +1391,7 @@ function tajInfo(si,ay,wj){
   {const z=P.sil.filter(x=>!(x.end&&x.c==="ا"&&L[x.i-1]&&"وؤ".includes(L[x.i-1].c)&&!/\u0670/.test(L[x.i-1].m)));
     if(z.length&&!TJ_LOCM[loc]?.some(r=>r[1]===sk&&r[2]==="الوقف على المرسوم"))add("حرف زائد في الرسم",z.map(x=>({"ا":"الألف","و":"الواو","ي":"الياء","ى":"الياء"}[x.c])).filter((x,i,a)=>a.indexOf(x)===i).join(" و")+" مرسومة لا تُنطق")}
   if(/^و?كأين$/.test(sk))add("الوقف على المرسوم","رُسم التنوين نونا، فيوقف على النون",["S380"]);
-  if(L.length>2&&L[L.length-1].c==="ت"&&U.k==="C"&&!U.suk&&(U.v||U.tn)&&(!/\u0670/.test(L[L.length-2].m)||/^(?:ٱللت)$/.test(tjSk(L)))){const h=TA_W.find(([k])=>sk===k||["و","ف","ب","ل","وب"].some(x=>sk===x+k))||(loc==="27:60"&&sk==="ذات"?["","S379"]:null);if(h)add("التاء المفتوحة","رُسمت تاء، فيوقف عليها بالتاء",h[1][0]==="S"?[h[1]]:["S378",h[1]])}
+  {const r=taInfo(si,ay,wj);if(r)add("التاء المفتوحة",r.n,r.v,r.q)}
   (TJ_LOCM[loc]||[]).forEach(r=>{if(r[1]===sk||(r[1]==="ويكأن"&&sk.startsWith("ويكأن"))||(r[1]==="ءاتىني"&&/^ءاتى/.test(sk)&&/\u06E6\u064E/.test(raw))||(r[1]==="لءيكة"&&/يكة$/.test(sk))||(r[1]==="أنسىنيه"&&/^أنسىنيه$/.test(sk)))add(r[2],r[3],r[4]&&r[4]!=="-"?[r[4]]:r[4]==="-"?[]:undefined)});
   if(L[L.length-1].c==="ه"&&U.suk&&/^(كتبيه|حسابيه|ماليه|سلطنيه|هيه|يتسنه|اقتده)$/.test(sk))add("هاء السكت","تثبت ساكنة وصلا ووقفا");
   // البدء بهمزة الوصل
@@ -1330,10 +1400,10 @@ function tajInfo(si,ay,wj){
       else if(/^(ٱبن|ٱبنت|ٱسم|ٱمر|ٱثن)/.test(tjSk(L))&&!/^ٱبنوا/.test(tjSk(L)))t="مكسورة";
       else{const V=/\u0651/.test(L[1].m)?L[1].m:L[2].m;t=/\u064F/.test(V)&&!/^(ٱمشوا|ٱقضوا|ٱبنوا|ٱئتوا|ٱئتون|ٱمضوا)/.test(tjSk(L))?"مضمومة":"مكسورة"}
       add("البدء بهمزة الوصل",`يُبدأ بها ${t}`+(h2?`، وتُبدل الهمزة الساكنة ${t==="مضمومة"?"واوا":"ياء"}`:""),t==="مضمومة"?["J101"]:t==="مكسورة"?["J102","J103"]:[])}}
-  mmInfo(si,ay,wj).forEach(i=>add(i.t,mmNote(i),i.n==="مال"?["S381","J92"]:i.v?["J"+i.v]:[]));
+  mmInfo(si,ay,wj).forEach(i=>{const had=out.some(x=>x.t===i.t);add(i.t,mmNote(i),i.n==="مال"?[...i.v,"S381"]:i.v,i.q);if(!had&&(i.n==="يا"||i.n==="ها"))out[out.length-1].low=1});
   {const r=rmInfo(si,ay,wj);if(r)r.t.forEach(t=>add(t,r.n[t],r.v))}
   {const g=t=>out.find(x=>x.t===t),r=g("الروم");if(r){if(g("مد عارض للسكون"))r.n+=". وإذا وقف بالروم فلا يمد العارض إلا حركتين، لأن الروم كالوصل";else if(g("مد متصل")&&/وعند الوقف/.test(g("مد متصل").n))r.n+=". وإذا وقف بالروم مدّ المتصل كالوصل: 4 أو 5 حركات"}}
-  return out.map((x,i)=>[x,i]).sort((a,b)=>((TAJ_LOW.includes(a[0].t)?1:0)-(TAJ_LOW.includes(b[0].t)?1:0))||a[1]-b[1]).map(x=>x[0])}
+  return out.map((x,i)=>[x,i]).sort((a,b)=>((a[0].low||TAJ_LOW.includes(a[0].t)?1:0)-(b[0].low||TAJ_LOW.includes(b[0].t)?1:0))||a[1]-b[1]).map(x=>x[0])}
 /* هل الحرف i هو لام التعريف؟ بعد همزة الوصل، أو بعد لام الجر والابتداء، أو بعد همزة الاستفهام الممدودة */
 function tjArt(L,i){const l=L[i];if(!l||l.c!=="ل"||/[\u064E-\u0651]/.test(l.m))return false;const p=L[i-1],n=L[i+1];if(!n)return false;
   const ok=/\u06E1/.test(l.m)?!TJ_SUN.includes(n.c):/\u0651/.test(n.m);if(!ok)return false;
@@ -1345,6 +1415,64 @@ const tajRules=(si,ay,wj)=>tajInfo(si,ay,wj).map(x=>x.t);
 /* نص الدليل: S الشاطبية، J المقدمة الجزرية */
 const tajVerse=k=>{const S0=k[0]==="S",v=+k.slice(1),nm=S0?"الشاطبية":"الجزرية";try{const x=POEMS&&POEMS[S0?"shatibiyya":"jazariyya"].v[v-1];return x?`${nm} ${v}: ${x.join(" ... ")}`:`${nm}، البيت ${v}`}catch(_){return`${nm}، البيت ${v}`}};
 
+/* ---------- مخارج الحروف وصفاتها (المقدمة الجزرية 9 إلى 26، ومعها الشاطبية 1138 إلى 1159) ----------
+   يختار الشيخ الحرف الذي وقع فيه الخطأ من حروف الكلمة المنطوقة، ثم مخرجه أو صفة من صفاته.
+   الإذلاق والإصمات غير معروضين، لأنهما لا يظهر لهما أثر في النطق. */
+const HR_N={"ء":"الهمزة","ب":"الباء","ت":"التاء","ث":"الثاء","ج":"الجيم","ح":"الحاء","خ":"الخاء","د":"الدال","ذ":"الذال","ر":"الراء","ز":"الزاي","س":"السين","ش":"الشين","ص":"الصاد","ض":"الضاد","ط":"الطاء","ظ":"الظاء","ع":"العين","غ":"الغين","ف":"الفاء","ق":"القاف","ك":"الكاف","ل":"اللام","م":"الميم","ن":"النون","ه":"الهاء","و":"الواو","ي":"الياء"};
+const HR_M=[["ءه","أقصى الحلق","J11"],["عح","وسط الحلق","J11"],["غخ","أدنى الحلق، أي أقربه إلى الفم","J12"],
+ ["ق","أقصى اللسان مع ما فوقه من الحنك الأعلى","J12"],["ك","أقصى اللسان، أسفل من مخرج القاف قليلا","J12 J13"],["جشي","وسط اللسان مع ما يقابله من الحنك الأعلى","J13"],
+ ["ض","حافة اللسان مع ما يليها من الأضراس العليا","J13 J14"],["ل","أدنى حافة اللسان إلى منتهى طرفه","J14"],["ن","طرف اللسان، تحت مخرج اللام قليلا","J15"],["ر","طرف اللسان مع ظهره، قريبا من مخرج النون","J15"],
+ ["طدت","طرف اللسان مع أصول الثنايا العليا","J16"],["صزس","طرف اللسان فوق الثنايا السفلى","J16 J17"],["ظذث","طرف اللسان مع أطراف الثنايا العليا","J17 J18"],
+ ["ف","باطن الشفة السفلى مع أطراف الثنايا العليا","J18"],["بم","الشفتان بانطباقهما","J19"],["و","الشفتان بانضمامهما","J19"]];
+/* الصفة، وحروفها، وشرحها، ودليلها. المميِّزة أولا لأن الخطأ فيها أكثر */
+const HR_S=[["صفير","صزس","صوت زائد يصحب الحرف","J24"],["تفشي","ش","ينتشر الصوت في الفم","J26"],["استطالة","ض","يمتد الصوت على حافة اللسان","J26 J52"],["تكرير","ر","يُخفى ولا يُبالغ فيه، وخاصة إذا شُددت","J26 J43"],["انحراف","لر","يميل الصوت عند النطق به","J25 J26"],
+ ["إطباق","صضطظ","ينطبق اللسان على الحنك الأعلى","J23"],["استعلاء","خصضغطقظ","يرتفع أقصى اللسان، فيُفخَّم","J22 J45"],
+ ["همس","فحثهشخصسكت","يجري النفس","J21"],["جهر","","ينحبس النفس","J20 J21"],["شدة","ءجدقطبكت","ينحبس الصوت","J21"],["توسط","لنعمر","بين الشدة والرخاوة","J22"],["رخاوة","","يجري الصوت","J20"],
+ ["استفال","","ينخفض اللسان، فيُرقَّق","J20 J34"],["انفتاح","","لا ينطبق اللسان على الحنك","J20"]];
+const HR_X={"شدةب":"J37 J38","جهرب":"J37 J38","شدةج":"J38","جهرج":"J38","شدةك":"J49","شدةت":"J49","إطباقط":"J46","انفتاحذ":"J48","انفتاحس":"J48"};
+const hrIn=(n,c)=>HR_S.find(x=>x[0]===n)[1].includes(c);
+const hrHas=(n,c)=>n==="جهر"?!hrIn("همس",c):n==="رخاوة"?!hrIn("شدة",c)&&!hrIn("توسط",c):n==="استفال"?!hrIn("استعلاء",c):n==="انفتاح"?!hrIn("إطباق",c):hrIn(n,c);
+const MQ_F={"ا":"ءلف","ل":"لام","م":"ميم","ص":"صاد","ر":"را","ك":"كاف","ه":"ها","ي":"يا","ع":"عين","ط":"طا","س":"سين","ح":"حا","ق":"قاف","ن":"نون"};
+/* الحروف المنطوقة في الكلمة بترتيبها: لا يدخل فيها ما يسقط لفظا (المدغم إدغاما كاملا، واللام الشمسية، والزائد رسما، وهمزة الوصل في الدرج) */
+function harfs(si,ay,wj){const A=tjAyah(si,ay),L=A.L[wj],P=A.P[wj];if(!L)return[];const out=[],raw=A.words[wj],last=wj===A.words.length-1,stop=TJ_STOP.test(raw),loc=(si+1)+":"+ay;
+  const put=(c,x)=>{const id=c+(x.md?"م":"")+(x.gh?"غ":"")+(x.wq||"");const o=out.find(z=>z.id===id);if(o){for(const k in x)if(x[k]&&!o[k])o[k]=x[k];return}out.push({id,c,...x})};
+  if(isMq(si,ay,wj,L)){L.forEach(l=>[...(MQ_F[l.c]||"")].forEach((c,i,a)=>{const lin=l.c==="ع"&&c==="ي";if("اوي".includes(c)&&!lin)put(c,{md:1});else put(c,{suk:i===a.length-1?1:0,lin})}));return out}
+  const N0=(A.P[wj+1]||[])[0],nb=last&&QURAN[si][ay]?tjAyah(si,ay+1).P[0][0]:null,rules=new Map(tajInfo(si,ay,wj).map(r=>[r.t,r.n]));
+  P.forEach((u,p)=>{const q=P[p+1]||(last?nb:N0),pv=P[p-1],fin=p===P.length-1;
+    if(u.k==="W"){if(p===0&&(wj===0||TJ_STOP.test(A.words[wj-1])))put("ء",{});return}
+    if(u.k==="M"){const pc=pv&&pv.k==="C"?pv.c:"";put(u.t,{md:1,tf:u.t==="ا"?(TJ_ISTI.includes(pc)&&pc?1:pc==="ر"?(rules.has("الإمالة")?0:1):u.al&&rules.has("تفخيم لام الجلالة")?1:-1):0});return}
+    let c=TJ_HZ.includes(u.c)?"ء":u.c;if(c==="ى")c="ي";
+    if(c==="ص"&&/تُقرأ بالسين/.test(rules.get("الصاد والسين")||""))c="س";
+    if(c==="ة"){if(last||stop){put("ه",{wq:"وقفا"});put("ت",{wq:"وصلا"})}else{put("ت",{wq:"وصلا"});put("ه",{wq:"وقفا"})}return}
+    if(!HR_N[c])return;
+    if(c==="ن"&&u.iq&&!u.v){put("م",{gh:1});return}
+    /* الحرف العاري من العلامات مدغم أو مخفى */
+    if(u.bare&&!fin||u.bare&&fin&&q&&q.k==="C"){if(q&&q.k==="C"&&q.sh&&loc!=="77:20")return;if("نم".includes(c)){put(c,{gh:1});return}}
+    put(c,{suk:u.suk||u.bare?1:0,fin:fin?1:0,lin:"وي".includes(c)&&u.suk&&pv&&pv.k==="C"&&pv.v==="a"?1:0,sh:u.sh?1:0});
+    if(c==="ص"&&/بالصاد والسين/.test(rules.get("الصاد والسين")||""))put("س",{});
+    if(u.sil)put(u.v==="u"?"و":"ي",{md:1})});
+  return out}
+/* المخرج والصفات لحرف واحد: {m:[الاسم,الشرح,الأدلة], s:[[اسم الخطأ, عنوان الزر, الشرح, الأدلة]]} */
+function harfInfo(h,rules){const c=h.c,nm=h.md?(c==="ا"?"الألف":c==="و"?"الواو المدية":"الياء المدية"):HR_N[c],V=x=>x?x.split(" "):[];
+  if(h.md){const s=[];if(c==="ا")s.push(h.tf>0?["تفخيم الألف","تفخيم الألف","تتبع ما قبلها، وهو هنا مفخَّم",["J34"]]:["ترقيق الألف","ترقيق الألف","تتبع ما قبلها، وهو هنا مرقَّق",["J34"]]);
+    return{nm,m:["مخرج "+nm,"الجوف",["J10"]],s}}
+  if(h.gh)return{nm:"غنة "+nm,m:["مخرج الغنة","الخيشوم، لأن الحرف هنا مخفى أو مدغم بغنة",["J19","S1151"]],s:[["غنة "+nm,"الغنة","صوت يخرج من الخيشوم",["J19","S1151"]]]};
+  const mk=HR_M.find(x=>x[0].includes(c)),s=[],has=t=>rules.has(t);
+  if("قطبجد".includes(c)&&(h.suk||h.fin)){const t=h.suk&&!h.fin?"قلقلة صغرى":has("قلقلة كبرى")?"قلقلة كبرى":"";if(t&&has(t))s.push([t,"القلقلة",t==="قلقلة كبرى"?"كبرى، عند الوقف":"صغرى",["J24","J39"]])}
+  if(h.lin)s.push(["لين "+nm,"اللين","ساكن قبله فتحة",["J24","J25"]]);
+  if("نم".includes(c)&&h.sh)s.push(["غنة النون والميم المشددتين","الغنة","حركتان، لأنه مشدد",["J62"]]);
+  if(c==="ر")["تفخيم الراء","ترقيق الراء","الراء بالوجهين"].forEach(t=>has(t)&&s.push([t,t,"",(rules.get(t)||{}).v||[]]));
+  const jl=c==="ل"&&(has("تفخيم لام الجلالة")?"تفخيم لام الجلالة":has("ترقيق لام الجلالة")?"ترقيق لام الجلالة":"");if(jl)s.push([jl,jl,"",TAJ_V[jl]]);
+  HR_S.forEach(([n,,d,v])=>{if(!hrHas(n,c)||(n==="استفال"&&(c==="ر"||jl)))return;s.push([n+" "+nm,"ال"+n,d,[...new Set([...V(v),...V(HR_X[n+c])])]])});
+  return{nm,m:["مخرج "+nm,mk[1],V(mk[2])],s}}
+/* باب الخطأ، لتجميع الأخطاء الكثيرة في عناوين قليلة */
+const TAJ_CAT=(()=>{const o={},sh={"اللام وإدغام الحروف":"اللام والإدغام","الروم والإشمام عند الوقف":"الروم والإشمام","مواضع خاصة بحفص من الشاطبية":"مواضع خاصة بحفص"};TAJ_G.forEach(([g,L])=>L.forEach(t=>o[t]=sh[g]||g));o["مخارج الحروف"]="المخارج";o["صفات الحروف"]="الصفات";o["تفخيم الألف"]=o["ترقيق الألف"]="التفخيم والترقيق";o["مخرج الغنة"]="الغنة";o["غنة النون"]=o["غنة الميم"]="الغنة";return o})();
+/* تفصيل الخطأ داخل الحكم الواحد: يُختار الحكم أولا ثم نوع الخطأ فيه. المعتمد في الحلقة في الإقلاب فرجة يسيرة بين الشفتين */
+const TAJ_SUB={"إقلاب":{h:"المعتمد: فرجة يسيرة بين الشفتين مع الغنة",l:[["إطباق الشفتين","بلا فرجة بينهما"],["المبالغة في الفرجة","تباعدت الشفتان كثيرا"],["ترك القلب","نطق النون ظاهرة"],["ترك الغنة","أو نقص زمنها"],["إطالة الغنة","زيادة على زمنها"]]}};
+const errCat=t0=>{const t=String(t0).split(":")[0];return TAJ_CAT[t]||(/^مخرج /.test(t)?"المخارج":/^لين /.test(t)||HR_S.some(x=>t.startsWith(x[0]+" "))?"الصفات":"أخرى")};
+const errCats=list=>{const c={};list.forEach(e=>{const k=errCat(e.t);c[k]=(c[k]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])};
+
+const dalHTML=(ts,v,q)=>`<p class="emv">${ts.length?`<b>${esc(ts.join("، "))}${q?"،":""}</b> `:""}${q?`<span class="shq">الشاهد: «${esc(q)}»</span>`:""}${ts.length||q?"<br>":""}${esc(tajVerse(v))}</p>`;
 const ERR_P=[["",["توقف أو نسيان","حركة","أخرى"]]];
 const qWord=(i,n,j)=>{try{return(QURAN[i][n-1].split(" ")[j]||"").replace(/[\u06D6-\u06DE\u06E9]/g,"")}catch(_){return""}};
 const errLoc=(kind,k,w)=>{if(kind==="q"){const[i,n,j]=k.split(":").map(Number);const x=w||(j>=0&&QURAN?qWord(i,n,j):"");return`${SURAH[i]} ${n}`+(x?` «${qd(x)}»`:"")}const j=k.lastIndexOf("|");return`بيت ${k.slice(j+1)}`};
@@ -1367,7 +1495,7 @@ async function openMus(sid,stage){
   const st=S.students.find(x=>x.id===sid);if(!st)return;
   if(me()&&!getSess()&&cur.date===today&&stage!=="next"){try{localStorage.setItem(sessKey(),JSON.stringify({start:Date.now()}))}catch(_){}}
   const r=S.records[rid(cur.date,sid)],g=reached(sid),a=alloc(),pn=isP(me())?activeNext(st):null;M.warned=false;
-  Object.assign(M,{sid,t0:Date.now(),allot:a?a.per:0,tab:isP(me())?"p":"q",errMode:false,perrOpen:!isP(me()),qerr:r&&Array.isArray(r.qerr)?[...r.qerr]:[],perr:r&&Array.isArray(r.perr)?[...r.perr]:[],stage:"",isTest:!!(r&&r.ptest)||!!(pn&&pn.k==="t"&&!(r&&r.poem)),tres:r&&r.ptres||""});
+  Object.assign(M,{sid,t0:Date.now(),allot:a?a.per:0,tab:isP(me())?"p":"q",errMode:false,perrOpen:!isP(me()),perrCat:"",asked:new Set(),ask:null,askOpen:false,qerr:r&&Array.isArray(r.qerr)?[...r.qerr]:[],perr:r&&Array.isArray(r.perr)?[...r.perr]:[],stage:"",isTest:!!(r&&r.ptest)||!!(pn&&pn.k==="t"&&!(r&&r.poem)),tres:r&&r.ptres||""});
   M.chain=null;
   if(r&&r.surah){M.surah=M.qs=r.surah;M.qe=r.esurah||r.surah;M.a=r.from||null;M.b=r.to||null}else{M.surah=M.qs=M.qe=g.q&&g.q.nx?g.q.nx.s:(g.q?g.q.s:"الفاتحة");M.a=g.q&&g.q.nx?g.q.nx.a:null;M.b=null}
   if(r&&r.poem){M.poem=r.poem;M.pf=r.pfrom||null;M.pt=r.pto||null}
@@ -1436,12 +1564,12 @@ function drawMus(scroll){
     else if(P){const hs=new Map(P.h.map(([i,t])=>[i,t]));h+=`<div class="ptitle">${esc(P.t)}</div><div class="pauth">${esc(P.a)}</div>${P.u?`<p class="notice" style="max-width:560px;margin:0 auto 10px;font-size:14px">نص مؤقت غير مشكول، من ${esc(P.src||"")}. سيُستبدل بنص مشكول محقق عند توفره، وقد يختلف ترقيم بعض الأبيات عن طبعتكم.</p>`:""}`;
       h+=P.v.map(([sd,aj],k)=>{const n=k+1,lo=M.pf,hi=M.pt||M.pf,cls=lo&&n>=lo&&n<=hi?(n===lo?" a in":n===hi?" b in":" in"):"";return(hs.has(k)?`<div class="bab">${esc(hs.get(k))}</div>`:"")+`<div class="bt${cls}" data-a="bayt" data-n="${n}" id="bt${n}"><span class="bn">${n}</span><span class="sd">${esc(sd)}</span><span class="aj">${esc(aj)}</span></div>`}).join("")}
     else h+=`<div class="poem"><p class="notice" style="margin:0">لا يتوفر نص محقق لهذه القصيدة في التطبيق بعد، فاكتب رقمي البيتين.</p><div class="two"><label class="f">من بيت<input id="mpf" type="number" inputmode="numeric" min="1" value="${M.pf||""}"></label><label class="f">إلى بيت<input id="mpt" type="number" inputmode="numeric" min="1" value="${M.pt||""}"></label></div></div>`}
-  h+=`</div><div class="foot"><div class="sel" id="msel">${M.tab==="p"&&M.isTest?"اختبار في القصيدة كاملة. ":""}${M.tab==="q"?(M.a?(M.b?"":"اضغط على آخر آية قرأها، ولو في سورة أخرى من القائمة. "):"اضغط على أول آية يبدأ منها. "):poemText(M.poem)?(M.pf?(M.pt?"":"اضغط على آخر بيت قرأه. "):"اضغط على أول بيت يبدأ منه. "):""}${selTxt()?`<b>${esc(selTxt())}</b>`:"لم يُحدَّد شيء بعد"}</div>
+  h+=`</div>${M.tab==="q"?`<div class="ask" id="mask" role="status" hidden></div>`:""}<div class="foot"><div class="sel" id="msel">${M.tab==="p"&&M.isTest?"اختبار في القصيدة كاملة. ":""}${M.tab==="q"?(M.a?(M.b?"":"اضغط على آخر آية قرأها، ولو في سورة أخرى من القائمة. "):"اضغط على أول آية يبدأ منها. "):poemText(M.poem)?(M.pf?(M.pt?"":"اضغط على آخر بيت قرأه. "):"اضغط على أول بيت يبدأ منه. "):""}${selTxt()?`<b>${esc(selTxt())}</b>`:"لم يُحدَّد شيء بعد"}</div>
     <div class="${M.tab==="p"?"row2":"row3"}"><button class="lite" data-a="mclear">مسح التحديد</button>${M.tab==="p"?"":`<button class="lite errbtn${M.errMode?" on":""}" data-a="merr" aria-pressed="${M.errMode}">${M.errMode?"إيقاف تعليم الأخطاء":"تعليم خطأ"}${curErr().length?` (${curErr().length})`:""}</button>`}<button data-a="mdone">إنهاء القراءة</button></div></div>`;
   $("#mus").innerHTML=h;musClock();paintErr();
   if(M.tab==="q"&&QURAN){const ti=scroll&&M.a?SURAH.indexOf(M.qs):M.chain[0],tn=scroll&&M.a?M.a:1;qSetup(ti,tn);
     if(scroll&&M.a){const e=qAyah(ti,tn);if(e)e.scrollIntoView({block:"center"})}
-    paintQ();$("#mpage").addEventListener("scroll",qScroll,{passive:true});qWatch()}
+    paintQ();$("#mpage").addEventListener("scroll",qScroll,{passive:true});qWatch();M.ask=null;M.askOpen=false;askSoon()}
   if(scroll&&M.tab==="p"&&M.pf){const e=$("#bt"+M.pf);if(e)setTimeout(()=>e.scrollIntoView({block:"center"}),30)}}
 function tapBayt(n){if(!M.pf||M.pt){M.pf=n;M.pt=null}else if(n<M.pf){M.pt=M.pf;M.pf=n}else M.pt=n;
   const lo=M.pf,hi=M.pt||M.pf;document.querySelectorAll("#mus .bt").forEach(e=>{const k=+e.dataset.n;e.className="bt"+(k>=lo&&k<=hi?(k===lo?" a in":k===hi?" b in":" in"):"")});
@@ -1471,7 +1599,7 @@ function qPageHTML(i,g){const ay=QURAN[i];let h=`<div class="qtext">`;
 /* رسم صفحة في مكانها، مع تثبيت موضع القراءة إن تغيّر ارتفاع صفحة فوق الشاشة */
 function qFix(el,h0,fn){const pg=$("#mpage"),up=pg&&el.getBoundingClientRect().bottom<=pg.getBoundingClientRect().top+1;fn();const h1=el.offsetHeight;if(up&&h1!==h0)pg.scrollTop+=h1-h0;return h1}
 function qFill(el){if(!el||el.dataset.f)return;const i=+el.dataset.s,x=+el.dataset.x,g=qPages(i)[x];
-  const h=qFix(el,el.offsetHeight,()=>{el.dataset.f="1";el.innerHTML=qPageHTML(i,g);el.style.height=""});QH.m[i+"_"+x]=h;paintSel(el);paintW(el)}
+  const h=qFix(el,el.offsetHeight,()=>{el.dataset.f="1";el.innerHTML=qPageHTML(i,g);el.style.height=""});QH.m[i+"_"+x]=h;paintSel(el);paintW(el);paintAskW(el,i,g)}
 function qDrop(el){if(!el.dataset.f)return;const h=el.offsetHeight;QH.m[el.dataset.s+"_"+el.dataset.x]=h;el.style.height=h+"px";el.innerHTML="";delete el.dataset.f}
 const qSegEl=(i,n)=>{const x=qPages(i).findIndex(g=>n>=g.a&&n<=g.b);return x<0?null:$(`#mus .qpg[data-s="${i}"][data-x="${x}"]`)};
 /* عنصر الآية، مع رسم صفحتها وما جاورها إن لم تكن مرسومة */
@@ -1491,8 +1619,32 @@ function qMeasure(){if(!M.sid||M.tab!=="q"||M.stage==="next"||!$("#mus").classLi
   for(let d=1;d<14&&!best;d++)[L[c-d],L[c+d]].forEach(e=>{if(!best&&e&&!e.dataset.f&&!QH.m[e.dataset.s+"_"+e.dataset.x])best=e});
   if(!best)return;qFill(best);qDrop(best);QMT=setTimeout(qMeasure,90)}
 const qMore=()=>{const l=M.chain[M.chain.length-1];return l<113?`<div class="snav" id="qmore"><button class="lite" data-a="qmore">متابعة إلى سورة ${esc(SURAH[l+1])}</button></div>`:""};
+/* ---------- تنبيه السؤال ----------
+   المواضع التي عيّنتها الجزرية في المقطوع والموصول والتاءات. حين يقترب أحدها أثناء القراءة يظهر للشيخ سؤال يسأله للطالب، ثم الجواب ودليله. */
+let ASKL=null;
+function askList(){if(ASKL)return ASKL;if(!QURAN)return[];const L=[],push=(si,ay,wj,o)=>{if(!L.some(x=>x.si===si&&x.ay===ay&&x.wj===wj&&x.t===o.t))L.push({si,ay,wj,id:si+":"+ay+":"+wj+o.t[0],...o})},each=(loc,f)=>{const[a,b]=loc.split(":").map(Number);(QURAN[a-1][b-1]||"").split(" ").forEach((w,j)=>f(a-1,b,j))};
+  for(const n in MMX){let one={};for(const loc in MMX[n].p||{})each(loc,(si,ay,j)=>mmInfo(si,ay,j).forEach(i=>{if(i.n!==n||!i.nm||!i.first||one[loc])return;one[loc]=1;push(si,ay,j,{t:i.t,i,mm:1})}))}
+  for(const n in TA_L)for(const loc in TA_L[n])each(loc,(si,ay,j)=>{const r=taInfo(si,ay,j);if(r&&r.nm)push(si,ay,j,{t:"التاء المفتوحة",i:r})});
+  return ASKL=L.sort((a,b)=>a.si-b.si||a.ay-b.ay||a.wj-b.wj)}
+const askEl=x=>{const a=$("#ay"+x.si+"_"+x.ay);return a&&a.querySelector(`.w[data-w="${x.wj}"]`)};
+/* أول موضع ظاهر على الشاشة أو قريب تحتها، ولم يُسأل عنه بعد */
+function askNear(){const pg=$("#mpage"),bx=$("#mask");if(!pg||!M.chain)return null;const r=pg.getBoundingClientRect(),h=r.height+(bx?bx.offsetHeight:0),lim=r.top+h*1.3;
+  for(const x of askList()){if(!M.chain.includes(x.si)||M.asked.has(x.id))continue;const w=askEl(x);if(!w)continue;const q=w.getBoundingClientRect();if(q.bottom>r.top+6&&q.top<lim)return x}return null}
+function askDone(){if(M.ask)M.asked.add(M.ask.id);M.ask=null;M.askOpen=false;paintAsk(true)}
+function askQ(x){const W=QURAN[x.si][x.ay-1].split(" "),cl=t=>qd(String(t||"").replace(/[\u06D6-\u06DE\u06E9]/g,""));
+  if(!x.mm)return{w:cl(W[x.wj])+(W[x.wj+1]?" "+cl(W[x.wj+1]):""),q:"كيف رُسمت تاؤها؟ وكيف يوقف عليها؟"};
+  return{w:cl(W[x.wj])+" "+cl(W[x.wj+1])+(x.t==="مقطوع"&&W[x.wj+2]?" "+cl(W[x.wj+2]):""),q:x.i.n==="مال"?"لام الجر هنا: مقطوعة أم موصولة؟":`«${x.i.n}» هنا: مقطوعة أم موصولة؟`}}
+function paintAsk(force){const bx=$("#mask");if(!bx||M.tab!=="q"||M.stage==="next")return;const n=M.askOpen&&M.ask?M.ask:askNear();
+  if(!force&&(n&&n.id)===(M.ask&&M.ask.id))return;M.ask=n;if(!n){M.askOpen=false;bx.hidden=true;bx.innerHTML="";return}
+  const {w,q}=askQ(n);let h=`<div class="askh"><small>اقترب موضع سؤال: ${esc(SURAH[n.si])} ${n.ay}</small><button class="txt" data-a="askskip">تخطي</button></div><p class="askq"><button class="askw1" data-a="askgo" aria-label="الانتقال إلى الموضع">${esc(w)}</button> ${esc(q)}</p>`;
+  if(!M.askOpen)h+=`<button class="lite askb" data-a="askshow">أظهر الجواب</button>`;
+  else{const v=n.i.v.filter(k=>k[0]==="J");h+=`<p class="aska">${esc(n.mm?mmNote(n.i):n.i.n)}.</p><div class="row2"><button data-a="askok">أصاب</button><button class="lite askno" data-a="askbad">أخطأ، سجّله</button></div>${v.slice(0,2).map(k=>dalHTML([],k,n.i.q[k])).join("")}`;if(!POEMS)loadPoems().then(()=>M.ask===n&&paintAsk(true)).catch(()=>{})}
+  bx.innerHTML=h;bx.hidden=false}
+let ASKT=0;const askSoon=()=>{clearTimeout(ASKT);ASKT=setTimeout(()=>{if(M.sid)paintAsk()},220)};
+/* إطار خفيف حول كلمة الموضع في المصحف */
+function paintAskW(el,i,g){askList().forEach(x=>{if(x.si!==i||x.ay<g.a||x.ay>g.b)return;const w=askEl(x);if(w)w.classList.add("askw")})}
 function qAppend(){const l=M.chain[M.chain.length-1];if(l>=113)return;M.chain.push(l+1);const e=$("#qmore");if(e)e.outerHTML=qBlock(l+1)+qMore();qWatch()}
-function qScroll(){QLS=Date.now();const p=$("#mpage");if(p&&p.scrollTop+p.clientHeight>p.scrollHeight-500)qAppend()}
+function qScroll(){QLS=Date.now();const p=$("#mpage");if(p&&p.scrollTop+p.clientHeight>p.scrollHeight-500)qAppend();askSoon()}
 function paintSel(root){const sg=M.a?qSegs({...mRec(),to:M.b||(M.qe!==M.qs?null:M.a)}):[],mp={};sg.forEach(g=>mp[g.i]=g);const si=SURAH.indexOf(M.qs),ei=SURAH.indexOf(M.b?M.qe:M.qs);
   root.querySelectorAll(".ay").forEach(e=>{const i=+e.dataset.s,n=+e.dataset.n,g=mp[i];let c="ay";
     if(g){const lo=g.a,hi=g.b||g.a;if(n>=lo&&n<=hi)c+=(i===si&&n===M.a?" a":"")+(i===ei&&n===(M.b||M.a)?" b":"")+" in"}if(e.className!==c)e.className=c})}
@@ -1503,18 +1655,18 @@ const errKey=(kind,x,y,j)=>kind==="q"?x+":"+y+":"+(j||0):M.poem+"|"+y;
 function errPanel(){if(M.stage==="next"||M.tab!=="q"||!M.errMode)return"";return`<div class="errmodebar" role="status">وضع تعليم الأخطاء: اضغط على الكلمة التي أخطأ فيها الطالب. وللعودة إلى تحديد الآيات اضغط «إيقاف تعليم الأخطاء».</div>`}
 /* زر «أخطاء سابقة» ثابت أعلى الشاشة، لأن أخطاء الدرس السابق قد تكون بعيدة عن موضع القراءة اليوم */
 function perrBtn(){if(M.tab!=="q")return"";const H=errHist(M.sid,"q");if(!H.last&&!H.typ.length)return"";return`<button class="perrbtn${M.perrOpen?" on":""}" data-a="perrs" aria-expanded="${!!M.perrOpen}">أخطاء سابقة${H.last?` (${H.last.list.length})`:""}</button>`}
+/* حتى ثلاثة أخطاء تُعرض مواضعها مباشرة. وما زاد يُجمع في أبواب، ولا تظهر مواضع الباب إلا بالضغط عليه */
 function errPop(){const H=errHist(M.sid,"q");if(!H.last&&!H.typ.length)return"";
-  let t=`<div class="errpop" role="region" aria-label="أخطاء سابقة">`;
-  if(H.last){const seen=new Set();t+=`<b>في الدرس السابق (${esc(fmt(H.last.date).replace(/ \d{4}$/,""))}):</b><div class="ejl">`+H.last.list.filter(e=>!seen.has(e.k+e.t)&&seen.add(e.k+e.t)).map(e=>`<button data-a="ejump" data-k="${esc(e.k)}"><span>${esc(errLoc("q",e.k,e.w))}</span><small>${esc(e.t)}</small></button>`).join("")+`</div>`}
-  if(H.typ.length)t+=`<p><b>يكثر خطؤه في:</b> ${H.typ.slice(0,3).map(([x,n])=>esc(x)+` (${times(n)})`).join("، ")}.</p>`;
-  return t+`<p class="errlegend"><span class="lg1"></span> خطأ سابق <span class="lg2"></span> خطأ اليوم. اضغط على الموضع للانتقال إليه.</p><button class="lite" data-a="perrs">إخفاء</button></div>`}
+  let t=`<div class="errpop" role="region" aria-label="أخطاء سابقة"><div class="eptop"><b>${H.last?`الدرس السابق (${esc(fmt(H.last.date).replace(/ \d{4}$/,""))}): ${times(H.last.list.length)}`:"أخطاء سابقة"}</b><button class="txt" data-a="perrs">إخفاء</button></div>`;
+  if(H.last){const all=H.last.list,few=all.length<=3,C=errCats(all);if(!few&&!C.some(x=>x[0]===M.perrCat))M.perrCat="";
+    if(!few)t+=`<div class="ecats" role="group" aria-label="أبواب الأخطاء">${C.map(([c,n])=>`<button data-a="ecat" data-c="${esc(c)}" class="${c===M.perrCat?"on":""}" aria-pressed="${c===M.perrCat}">${esc(c)} <b>${n}</b></button>`).join("")}</div>`;
+    const L=few?all:all.filter(e=>errCat(e.t)===M.perrCat),m=new Map();L.forEach(e=>{const k=e.k+"|"+e.t,o=m.get(k);if(o)o.n++;else m.set(k,{e,n:1})});
+    if(m.size)t+=`<div class="ejl">${[...m.values()].map(({e,n})=>`<button data-a="ejump" data-k="${esc(e.k)}"><span>${esc(errLoc("q",e.k,e.w))}</span><small>${esc(e.t)}${n>1?` (${times(n)})`:""}</small></button>`).join("")}</div>`;
+    else t+=`<p class="ephint">اضغط على الباب لترى مواضع الخطأ فيه.</p>`}
+  {const T=H.typ.filter(([,n])=>n>1).slice(0,2);if(T.length)t+=`<p><b>يتكرر خطؤه في:</b> ${T.map(([x,n])=>esc(x)+` (${times(n)})`).join("، ")}.</p>`}
+  return t+`</div>`}
 function errJump(k){const[i,n,j]=k.split(":").map(Number);if(!(M.chain&&M.chain.includes(i))){M.surah=SURAH[i];M.chain=null}M.perrOpen=false;drawMus(false);
   setTimeout(()=>{const a=qAyah(i,n);if(!a)return;const w=j>=0?a.querySelector('.w[data-w="'+j+'"]'):null,el=w||a;el.scrollIntoView({block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2200)},40)}
-function errPanel0(){const kind=M.tab,H=errHist(M.sid,kind);if(!H.last&&!H.typ.length)return"";
-  let t=`<details class="errp" open><summary>أخطاء سابقة</summary>`;
-  if(H.last)t+=`<p><b>في الدرس السابق (${esc(fmt(H.last.date).replace(/ \d{4}$/,""))}):</b> ${esc(errPlaces(kind,H.last.list))}، والأحكام: ${esc(errSum(H.last.list))}.</p>`;
-  if(H.typ.length)t+=`<p><b>يكثر خطؤه في:</b> ${H.typ.slice(0,3).map(([t,n])=>esc(t)+` (${times(n)})`).join("، ")}.</p>`;
-  return t+`<p class="errlegend"><span class="lg1"></span> خطأ سابق في هذا الموضع <span class="lg2"></span> خطأ اليوم</p></details>`}
 /* تلوين مواضع الأخطاء: اليوم بالأحمر، والسابقة بخط منقط */
 /* تلوين كلمات الأخطاء في جزء من المصحف: يمر على مواضع الأخطاء فقط، لا على كل الكلمات */
 function paintW(root){const cnt={};curErr().forEach(e=>cnt[e.k]=(cnt[e.k]||0)+1);const H=errHist(M.sid,"q");
@@ -1525,20 +1677,39 @@ function paintW(root){const cnt={};curErr().forEach(e=>cnt[e.k]=(cnt[e.k]||0)+1)
 function paintErr(){if(M.tab!=="q")return;const list=curErr();paintW($("#mus"));
   const b=$("#mus .errbtn");if(b)b.innerHTML=(M.errMode?"إيقاف تعليم الأخطاء":"تعليم خطأ")+(list.length?` (${list.length})`:"");
   const mm=$("#mus");if(mm)mm.classList.toggle("errmode",!!M.errMode);
-  const m=$("#msel");if(m&&M.errMode)m.innerHTML=`اضغط على الكلمة التي أخطأ فيها الطالب.`+(list.length?` <b>أخطاء اليوم: ${esc(errSum(list))}</b>`:"")}
+  const m=$("#msel");if(m&&M.errMode)m.innerHTML=`اضغط على الكلمة التي أخطأ فيها الطالب.`+(list.length?` <b>أخطاء اليوم: ${esc(new Set(list.map(e=>e.t)).size>3?(C=>C.slice(0,3).map(([c,n])=>c+" "+n).join("، ")+(C.length>3?"، وغيرها "+C.slice(3).reduce((a,x)=>a+x[1],0):""))(errCats(list)):errSum(list))}</b>`:"")}
 function errPick(kind,x,y,wj){const k=errKey(kind,x,y,wj),list=curErr(),n=list.filter(e=>e.k===k).length,word=kind==="q"?qWord(x,y,wj):"";
   const old=$("#mus .errpick");if(old)old.remove();const d=document.createElement("div");d.className="errpick";d.setAttribute("role","dialog");d.setAttribute("aria-label","نوع الخطأ");
-  const info=kind==="q"?tajInfo(x,y,wj):[],nt=new Map(info.map(r=>[r.t,r.n])),HEAD=6;
-  const btn=(t,cls)=>`<button class="${cls}" data-a="eadd" data-k="${esc(k)}" data-t="${esc(t)}" data-w="${esc(word)}">${esc(t)}${cls==="sug"&&nt.get(t)?`<small>${esc(nt.get(t))}</small>`:""}</button>`;
+  /* الاستعلاء يُسجَّل على حرفه من «حروف الكلمة» */
+  const info=kind==="q"?tajInfo(x,y,wj).filter(r=>r.t!=="حروف الاستعلاء"):[],HL=kind==="q"?harfs(x,y,wj):[];M.ep={x,y,wj,HL,k,word};const nt=new Map(info.map(r=>[r.t,r.n])),HEAD=6;
+  const btn=(t,cls)=>{const n=cls==="sug"&&nt.get(t)||"",sub=kind==="q"&&TAJ_SUB[t];return`<button class="${cls}${n.length>58?" wide":""}" data-a="${sub?"esub":"eadd"}" data-k="${esc(k)}" data-t="${esc(t)}" data-w="${esc(word)}">${esc(t)}${n?`<small>${esc(n)}</small>`:""}${sub?`<small>اضغط لاختيار نوع الخطأ</small>`:""}</button>`};
   let h=`<div class="eph">${word?`<span class="epw">${esc(qd(word))}</span>`:""}<span>${esc(kind==="q"?SURAH[x]+" "+y:"بيت "+y)}</span></div>`;
   if(kind==="q"){const more=info.slice(HEAD),ev=info.some(r=>r.v.length);
-    h+=info.length?`<span class="egh">أحكام هذه الكلمة</span><div class="eg">${info.slice(0,HEAD).map(r=>btn(r.t,"sug")).join("")}</div>${more.length?`<details class="egmore"><summary>أحكام أخرى في الكلمة (${more.length})</summary><div class="eg">${more.map(r=>btn(r.t,"sug")).join("")}</div></details>`:""}${ev?`<details class="egmore"><summary>الدليل من المتون</summary><div class="edal"></div></details>`:""}`:`<p class="egn">لم يُعثر على حكم ظاهر في هذه الكلمة، فاختر من القائمة.</p>`;
-    h+=`<details class="egall"${info.length?"":" open"}><summary>كل الأحكام</summary><div class="egs">${TAJ_G.map(([g,L])=>`<span class="egh">${esc(g)}</span><div class="eg">${L.map(t=>btn(t,"oth")).join("")}</div>`).join("")}</div></details>`}
+    h+=info.length?`<span class="egh">أحكام هذه الكلمة</span><div class="eg">${info.slice(0,HEAD).map(r=>btn(r.t,"sug")).join("")}</div>${more.length?`<details class="egmore"><summary>أحكام أخرى في الكلمة (${more.length})</summary><div class="eg">${more.map(r=>btn(r.t,"sug")).join("")}</div></details>`:""}${ev?`<details class="egmore"><summary>الدليل من المتون</summary><div class="edal"></div></details>`:""}`:`<p class="egn">لم يُعثر على حكم ظاهر في هذه الكلمة، فاختر من حروفها أو من القائمة.</p>`;
+    if(HL.length)h+=`<span class="egh">خطأ في مخرج حرف أو صفته</span><div class="ehl">${HL.map((l,i)=>`<button data-a="elet" data-i="${i}" aria-label="${esc(harfName(l))}">${l.c==="ه"?"هـ":esc(l.c)}${l.md||l.gh||l.wq?`<small>${l.md?"مد":l.gh?"غنة":l.wq}</small>`:""}</button>`).join("")}</div>`;
+    h+=`<details class="egall"${info.length?"":" open"}><summary>كل الأحكام</summary><div class="egs">${TAJ_G.filter(([g])=>g!=="الحروف"||!HL.length).map(([g,L])=>`<span class="egh">${esc(g)}</span><div class="eg">${L.filter(t=>t!=="حروف الاستعلاء"||!HL.length).map(t=>btn(t,"oth")).join("")}</div>`).join("")}</div></details>`}
   else h+=`<div class="egs">${ERR_P.map(([g,L])=>`<div class="eg">${L.map(t=>btn(t,"sug")).join("")}</div>`).join("")}</div>`;
   h+=`<div class="row2">${n?`<button class="lite" data-a="edel" data-k="${esc(k)}" style="color:var(--bad)">حذف أخطاء هذه الكلمة (${n})</button>`:""}<button class="lite" data-a="ecancel">إلغاء</button></div>`;
   d.innerHTML=h;$("#mus").appendChild(d);
-  const eb=d.querySelector(".edal");if(eb){const seen=new Map();info.forEach(r=>r.v.forEach(v=>seen.set(v,[...(seen.get(v)||[]),r.t])));
-    const fill=()=>{eb.innerHTML=[...seen].map(([v,ts])=>`<p class="emv"><b>${esc(ts.join("، "))}</b><br>${esc(tajVerse(v))}</p>`).join("")};fill();loadPoems().then(fill).catch(()=>{})}}
+  const eb=d.querySelector(".edal");if(eb){const seen=new Map(),sq={};info.forEach(r=>r.v.forEach(v=>{seen.set(v,[...(seen.get(v)||[]),r.t]);if(r.q&&r.q[v])sq[v]=r.q[v]}));
+    const fill=()=>{eb.innerHTML=[...seen].map(([v,ts])=>dalHTML(ts,v,sq[v])).join("")};fill();loadPoems().then(fill).catch(()=>{})}}
+const harfName=l=>harfInfo(l,new Map()).nm+(l.wq?" ("+l.wq+")":"");
+/* الخطوة الثانية: مخرج الحرف المختار وصفاته */
+function errLet(d,i){const e=M.ep,l=e&&e.HL[i];if(!l)return;const R=new Map(tajInfo(e.x,e.y,e.wj).map(r=>[r.t,r])),H=harfInfo(l,R);
+  const btn=(t,lab,n,cls)=>`<button class="${cls}" data-a="eadd" data-k="${esc(e.k)}" data-t="${esc(t)}" data-w="${esc(e.word)}">${esc(lab)}${n?`<small>${esc(n)}</small>`:""}</button>`;
+  d.innerHTML=`<div class="eph"><span class="ephc">${esc(H.nm)}${l.wq?` <small>(${l.wq})</small>`:""}</span><span>في <span class="epw2">${esc(qd(e.word))}</span></span></div>
+    <span class="egh">المخرج</span><div class="eg one">${btn(H.m[0],"خطأ في المخرج",H.m[1],"sug")}</div>
+    ${H.s.length?`<span class="egh">الصفات</span><div class="eg">${H.s.map(x=>btn(x[0],x[1],x[2],"sug")).join("")}</div>`:""}
+    <details class="egmore"><summary>الدليل من المتون</summary><div class="edal"></div></details>
+    <div class="row2"><button class="lite" data-a="eback">رجوع إلى الكلمة</button><button class="lite" data-a="ecancel">إلغاء</button></div>`;
+  d.scrollTop=0;const eb=d.querySelector(".edal"),seen=new Map();[[H.m[0],"المخرج","",H.m[2]],...H.s].forEach(x=>x[3].forEach(v=>seen.set(v,[...(seen.get(v)||[]),x[1]])));
+  const fill=()=>{eb.innerHTML=[...seen].map(([v,ts])=>dalHTML(ts,v)).join("")};fill();loadPoems().then(fill).catch(()=>{})}
+/* الخطوة الثانية لحكم له تفصيل، كالإقلاب */
+function errSub(d,t){const e=M.ep,X=TAJ_SUB[t];if(!e||!X)return;
+  const btn=(v,lab,n,cls)=>`<button class="${cls}" data-a="eadd" data-k="${esc(e.k)}" data-t="${esc(v)}" data-w="${esc(e.word)}">${esc(lab)}${n?`<small>${esc(n)}</small>`:""}</button>`;
+  d.innerHTML=`<div class="eph"><span class="ephc">${esc(t)}</span><span>في <span class="epw2">${esc(qd(e.word))}</span></span></div><p class="egn">${esc(X.h)}</p>
+    <span class="egh">نوع الخطأ</span><div class="eg">${X.l.map(([a,n])=>btn(t+": "+a,a,n,"sug")).join("")}${btn(t,"خطأ آخر في ال"+t,"","oth")}</div>
+    <div class="row2"><button class="lite" data-a="eback">رجوع إلى الكلمة</button><button class="lite" data-a="ecancel">إلغاء</button></div>`;d.scrollTop=0}
 function tapAyah(i,n,wj){if(M.errMode){errPick("q",i,n,wj);return}const sn=SURAH[i];
   if(!M.a||M.b){M.qs=M.qe=sn;M.a=n;M.b=null}
   else if(sn===M.qs){M.qe=M.qs;if(n<M.a){M.b=M.a;M.a=n}else M.b=n}
@@ -1586,6 +1757,14 @@ document.addEventListener("click",e=>{
   else if(a==="mtab"){readPoemFields();M.tab=b.dataset.t;drawMus(true)}
   else if(a==="perrs"){M.perrOpen=!M.perrOpen;const o=$("#mus .errpop"),pg=$("#mpage"),bt=$("#mus .perrbtn");if(o)o.remove();if(M.perrOpen&&pg)pg.insertAdjacentHTML("beforebegin",errPop());if(bt)bt.outerHTML=perrBtn()}
   else if(a==="ejump")errJump(b.dataset.k);
+  else if(a==="ecat"){M.perrCat=M.perrCat===b.dataset.c?"":b.dataset.c;const o=$("#mus .errpop");if(o)o.outerHTML=errPop()}
+  else if(a==="elet"){const d=b.closest(".errpick");if(d)errLet(d,+b.dataset.i)}
+  else if(a==="esub"){const d=b.closest(".errpick");if(d)errSub(d,b.dataset.t)}
+  else if(a==="askshow"){M.askOpen=true;paintAsk(true)}
+  else if(a==="askskip"||a==="askok"){askDone()}
+  else if(a==="askbad"){const x=M.ask;if(x){curErr().push({k:errKey("q",x.si,x.ay,x.wj),t:x.t,w:qWord(x.si,x.ay,x.wj)});paintErr();toast("سُجّل خطأ: "+x.t)}askDone()}
+  else if(a==="askgo"){const x=M.ask,w=x&&askEl(x);if(w){w.scrollIntoView({block:"center",behavior:"smooth"});w.classList.add("flash");setTimeout(()=>w.classList.remove("flash"),2200)}}
+  else if(a==="eback"){const e=M.ep;if(e)errPick("q",e.x,e.y,e.wj)}
   else if(a==="ayah"){const wd=e.target.closest(".w");tapAyah(+b.dataset.s,+b.dataset.n,wd?+wd.dataset.w:0)}
   else if(a==="qmore")qAppend();
   else if(a==="sgo"){M.surah=SURAH[+b.dataset.i];M.chain=null;drawMus(false);$("#mpage").scrollTop=0}

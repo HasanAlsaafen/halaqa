@@ -351,7 +351,8 @@ th{font-weight:700;background:var(--soft)}
 .errpick .eph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.errpick .eph span:last-child{color:var(--mute);font-size:14px}
 .errpick .epw{font:400 30px/1.6 "QPC Hafs","Amiri Quran","Amiri",serif}
 .errpick .egh{font-size:15px;font-weight:700;color:var(--green);margin-top:2px}
-.errpick .egn{margin:0;color:var(--mute);font-size:15px}
+.bkr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--rule)}.bkr small{display:block;color:var(--mute);font-size:13.5px}.bkr button{min-height:44px}.bkc{border:1.5px solid var(--green);border-radius:10px;padding:10px 12px;margin:10px 0}.bkc p{margin:6px 0 10px}.bkc .row2,.bkw{display:flex;gap:8px;flex-wrap:wrap}.bkw button{flex:1;min-height:48px}.bkl summary{cursor:pointer;color:var(--green);font-weight:600;min-height:44px;display:flex;align-items:center}#bk-in{width:100%;min-height:48px;padding:10px}
+.errpick .egn{margin:0;color:var(--mute);font-size:15px;line-height:1.7}.errpick .egn.src{font-size:13px}
 .errpick .eg{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
 .errpick .eg button{min-height:48px;font-size:16px;padding:4px 6px;line-height:1.3;display:grid;place-content:center;gap:1px}
 .errpick .eg button small{font-size:12.5px;opacity:.9;font-weight:400}
@@ -487,7 +488,7 @@ const syTxt=()=>{if(!SY.last)return"";const d=new Date(SY.last),k=ymd(d);return(
 const syN=n=>n===1?"تسجيل واحد":n===2?"تسجيلان":n<=10?n+" تسجيلات":n+" تسجيلا";
 let SYT=0;
 function netUI(){const n=$("#net");if(!n)return;const c=Math.max(PEND,Object.values(SY.pend).reduce((a,b)=>a+b,0));clearTimeout(SYT);
-  if(syOff()){n.className="on";n.textContent="بلا إنترنت. "+(c?syN(c)+(c===1?" ينتظر":c===2?" ينتظران":" تنتظر")+(BG?" الرفع عند عودة الاتصال، ولو أغلقت التطبيق.":" الرفع، فافتح التطبيق لاحقا وأنت متصل."):"ما تسجله محفوظ على هذا الهاتف.")+(syTxt()?" آخر تحديث وصلك: "+syTxt()+".":"")}
+  if(syOff()){n.className="on";n.textContent=(navigator.onLine?"لا اتصال بالخادم الآن. ":"بلا إنترنت. ")+(c?syN(c)+(c===1?" ينتظر":c===2?" ينتظران":" تنتظر")+(BG?" الرفع عند عودة الاتصال، ولو أغلقت التطبيق.":" الرفع، فافتح التطبيق لاحقا وأنت متصل."):"ما تسجله محفوظ على هذا الهاتف.")+(syTxt()?" آخر تحديث وصلك: "+syTxt()+".":"")}
   else{if(SY.on===false)SYT=setTimeout(()=>{netUI();if(syOff())render()},6200);
     if(c&&S.ready){n.className="on sync";n.textContent="جارٍ رفع "+syN(c)+"..."}else{n.className="";n.textContent=""}}}
 /* هل بيانات الجهاز أقدم من نهاية الدرس الماضي في هذه الحلقة؟ عندها قد لا يظهر أين وصل الطالب */
@@ -689,7 +690,8 @@ function vSheikhs(){
   h+=`<h2 class="sec">ضبط أوقات الأذان</h2><div class="card"><p style="margin-top:0">أوقات الأذان تقريبية، والعبرة بأذان المسجد. يحسب التطبيق المغرب والعشاء فلكيا لمدينة ${esc(CITY)}. اليوم: المغرب <b>${hhmm(m)}</b>، والعشاء <b>${hhmm(i)}</b>. إن اختلف أذان مسجدكم فأضف الفرق بالدقائق (موجبا للتأخير، وسالبا للتقديم).</p>
     <div class="two"><label class="f">تعديل المغرب (دقائق)<input id="c-madj" type="number" inputmode="numeric" step="1" value="${(S.cfg||{}).madj??ADJ0.madj}"></label><label class="f">تعديل العشاء (دقائق)<input id="c-iadj" type="number" inputmode="numeric" step="1" value="${(S.cfg||{}).iadj??ADJ0.iadj}"></label></div>
     <button data-a="cfgsave" style="width:100%;margin-top:10px">حفظ</button></div>`}
-  h+=`<h2 class="sec">بيانات التجربة</h2><div class="card"><p style="margin-top:0">الحذف يشمل كل الطلاب وسجلات الحضور والتسميع والدروس، في النسختين، ولا يمكن التراجع عنه. المشايخ والقصائد لا تُحذف.</p>
+  h+=bkCard();
+  h+=`<h2 class="sec">بيانات التجربة</h2><div class="card"><p style="margin-top:0">الحذف يشمل كل الطلاب وسجلات الحضور والتسميع والدروس، في النسختين. المشايخ والقصائد لا تُحذف. تُحفظ نسخة احتياطية قبل الحذف، ولا يتم إن تعذر حفظها.</p>
     <label class="f">للتأكيد اكتب كلمة: احذف<input id="wipe-in" autocomplete="off"></label>
     <button class="warn" data-a="wipe" style="width:100%;margin-top:10px">حذف كل بيانات الطلاب (${S.students.length} طالبا، ${Object.keys(S.records).length} سجلا)</button>
     <button data-a="demo" style="width:100%;margin-top:10px"${QSH().length?"":" disabled"}>إضافة بيانات تجريبية (20 طالبا مع تسميع آخر عشرة دروس وأخطائها)</button></div>`;
@@ -1191,9 +1193,9 @@ function mqInfo(si,ay,L,add,nextC){const Q=L.map(l=>l.c),loc=(si+1)+":"+ay,laz=[
     if(!MQ_N[c])return;
     if(c==="ع")laz.push("«عين» 4 أو 6 حركات، والطول أفضل");
     else laz.push(`«${MQ_N[c]}» 6 حركات${(c==="ل"&&n==="م")||(c==="س"&&n==="م")?" (مثقل)":""}`);
-    if("عسن".includes(c)){if(!end){if(n==="م")put("إدغام بغنة",`نون «${MQ_N[c]}» في ميم «ميم»`,["S283"]);else put("إخفاء حقيقي",`نون «${MQ_N[c]}» عند ${MQ_N[n]}`)}
+    if("عسن".includes(c)){if(!end){if(n==="م")put("إدغام بغنة",`نون «${MQ_N[c]}» في ميم «ميم»`,["S283"],undefined,{c:"م",w:""});else put("إخفاء حقيقي",`نون «${MQ_N[c]}» عند ${MQ_N[n]}، ${ikhDeg(n)}`,undefined,undefined,{c:n,w:""})}
       else if(loc==="36:1"||loc==="68:1")put("إظهار مطلق","حفص يُظهر النون هنا عند الواو وصلا، ولا يدغمها",["S281"]);
-      else if(nextC&&TJ_IKH.includes(nextC))put("إخفاء حقيقي",`نون «${MQ_N[c]}» عند وصلها بما بعدها`)}
+      else if(nextC&&TJ_IKH.includes(nextC))put("إخفاء حقيقي",`نون «${MQ_N[c]}» عند وصلها بما بعدها، ${ikhDeg(nextC)}`,undefined,undefined,{c:nextC,w:"عند وصلها بما بعدها"})}
     if(c==="م"&&end&&nextC&&!"بم".includes(nextC))put("إظهار شفوي",(nextC==="و"?"ميم «ميم» عند وصلها بما بعدها، أشد إظهارا، لقرب مخرج الميم من الواو":"ميم «ميم» عند وصلها بما بعدها"));
     if("لم".includes(c)&&!end){if(n==="م")put("إدغام شفوي",`ميم «${MQ_N[c]}» في ميم «ميم» بغنة`);else put("إظهار شفوي",`ميم «${MQ_N[c]}»`)}
     if(c==="ص"){if(loc==="19:1")put("قلقلة كبرى","دال «صاد» عند الوقف، وعند وصلها بـ«ذكر» يُظهرها حفص بقلقلة صغرى ولا يدغمها",["J39","S282"]);else if(end)put("قلقلة كبرى","دال «صاد» عند الوقف، وصغرى عند الوصل");else put("قلقلة صغرى","دال «صاد»")}});
@@ -1329,11 +1331,18 @@ const TJ_LOCM=(()=>{const o={};TJ_LOC.forEach(r=>(o[r[0]]=o[r[0]]||[]).push(r));
 const RA_YA=["89:4","54:16","54:18","54:21","54:30","54:37","54:39"];
 /* كل ما في الكلمة: [{t:الحكم, n:الشرح, v:[الأدلة]}] */
 const BSM_U={k:"C",c:"ب",v:"i"};
+/* مراتب الإخفاء الحقيقي بحسب قرب الحرف من النون: المنح الفكرية لعلي القاري، ونهاية القول المفيد، وهداية القاري */
+const ikhDeg=c=>"طدت".includes(c)?"المرتبة العليا":"قك".includes(c)?"المرتبة الدنيا":"المرتبة الوسطى";
+/* غنة الإخفاء تتبع ما بعدها تفخيما وترقيقا */
+const ghTaf=c=>"صضطظق".includes(c);
+/* مراتب الغنة الخمس: هداية القاري. الثلاث الأولى كاملة بمقدار حركتين، والأخيرتان أصل الغنة فقط */
+const GH_R={1:["المشدد","الأولى"],2:["المدغم","الثانية"],3:["المخفى","الثالثة"],4:["الساكن المظهر","الرابعة"],5:["المتحرك","الخامسة"]};
+const ghTxt=r=>`الغنة: مرتبة ${GH_R[r][0]}، وهي ${GH_R[r][1]} من خمس، ${r<4?"كاملة بمقدار حركتين":"أصل الغنة فقط بلا تطويل"}`;
 function tajInfo(si,ay,wj){
   if(typeof QURAN==="undefined"||!QURAN||!QURAN[si]||!QURAN[si][ay-1])return[];
   const A=tjAyah(si,ay),L=A.L[wj],P=A.P[wj];if(!L)return[];
   const raw=A.words[wj],last=wj===A.words.length-1,stop=TJ_STOP.test(raw),end=last||stop,loc=(si+1)+":"+ay,out=[];
-  const add=(t,n,v,q)=>{if(!t)return;const o=out.find(x=>x.t===t);if(o){if(n&&!o.n.includes(n))o.n+=(o.n?"، ":"")+n;if(q)(v||[]).forEach(k=>{if(!o.v.includes(k))o.v=[...o.v,k];if(q[k]&&!(o.q||{})[k])o.q={...o.q,[k]:q[k]}});return}out.push({t,n:n||"",v:v||TAJ_V[t]||[],q:q||{}})};
+  const add=(t,n,v,q,s)=>{if(!t)return;const o=out.find(x=>x.t===t);if(o){if(s)(o.s=o.s||[]).push(s);if(n&&!o.n.includes(n))o.n+=(o.n?"، ":"")+n;if(q)(v||[]).forEach(k=>{if(!o.v.includes(k))o.v=[...o.v,k];if(q[k]&&!(o.q||{})[k])o.q={...o.q,[k]:q[k]}});return}out.push({t,n:n||"",v:v||TAJ_V[t]||[],q:q||{},...(s?{s:[s]}:{})})};
   const nxP=A.P[wj+1],nb=last&&QURAN[si][ay]?tjAyah(si,ay+1):null,naP=nb&&!isMq(si,ay+1,0,nb.L[0])?nb.P[0]:null,N0=nxP&&nxP[0],NA=naP&&naP[0],NW=last?(nb?NA:BSM_U):N0,WX=last?(nb?"عند وصل الآية بما بعدها":si===7?"عند الوصل بأول التوبة":"عند الوصل بالبسملة"):stop?"عند الوصل":"",wn=x=>WX?WX+(x?"، ":"")+(x||""):x||"";
   if(isMq(si,ay,wj,L)){const f=N0||NA||(nb&&{k:"C",c:nb.L[0].c});mqInfo(si,ay,L,add,f&&f.k==="C"?f.c:"");return out}
   const nextU=p=>P[p+1]||NW,fin=P.length-1,U=P[fin];
@@ -1359,8 +1368,8 @@ function tajInfo(si,ay,wj){
     if(u.iq)add("إقلاب",fl?wn("قلب النون ميما مع الغنة"):"قلب النون ميما مع الغنة");
     else if(u.c==="ن"&&!u.sh&&!u.v&&!u.tn){
       if(u.suk){if(!u.sakt&&nc){if(TJ_HALQ.includes(nc))add("إظهار حلقي",fl?wn(""):"");else if(!fl&&"ينمو".includes(nc))add("إظهار مطلق","النون وما بعدها في كلمة واحدة، فلا إدغام")}}
-      else if(nc)add(tjKind(nc),(fl?wn:x=>x)(TJ_IKH.includes(nc)?"مع الغنة بمقدار حركتين":""))}
-    if(u.tn&&!u.iq&&fl){if(nc){const o=WX&&out.find(x=>x.t===tjKind(nc));add(tjKind(nc),o?(o.n?"ومثله التنوين ":"في النون الساكنة، وفي التنوين ")+WX:wn(TJ_IKH.includes(nc)?"مع الغنة بمقدار حركتين":""))}else if(NW&&NW.k==="W")add("كسر التنوين وصلا","يلتقي ساكنان، فتُكسر نون التنوين "+(WX||"عند الوصل"))}
+      else if(nc)add(tjKind(nc),(fl?wn:x=>x)(TJ_IKH.includes(nc)?ikhDeg(nc)+"، مع الغنة بمقدار حركتين":""),undefined,undefined,{c:nc,w:fl?WX:""})}
+    if(u.tn&&!u.iq&&fl){if(nc){const o=(WX||TJ_IKH.includes(nc))&&out.find(x=>x.t===tjKind(nc));add(tjKind(nc),o?(TJ_IKH.includes(nc)?`والتنوين في ${ikhDeg(nc)} `:o.n?"ومثله التنوين ":"في النون الساكنة، وفي التنوين ")+WX:wn(TJ_IKH.includes(nc)?ikhDeg(nc)+"، مع الغنة بمقدار حركتين":""),undefined,undefined,{c:nc,tn:1,w:WX})}else if(NW&&NW.k==="W")add("كسر التنوين وصلا","يلتقي ساكنان، فتُكسر نون التنوين "+(WX||"عند الوصل"))}
     // الميم الساكنة
     if(u.c==="م"){if(u.sh)add("غنة النون والميم المشددتين","غنة بمقدار حركتين");
       else if(u.suk)add("إظهار شفوي","وف".includes(nc||"-")?fl&&WX?(out.some(x=>x.t==="إظهار شفوي"&&x.n)?`والميم الأخيرة كذلك ${WX}، لقربها من ${nc==="و"?"الواو":"الفاء"}`:`${WX} أشد إظهارا، لقرب مخرج الميم من ${nc==="و"?"الواو":"الفاء"}`):"أشد إظهارا، لقرب مخرج الميم من "+(nc==="و"?"الواو":"الفاء"):"");
@@ -1474,7 +1483,7 @@ function harfs(si,ay,wj){const A=tjAyah(si,ay),L=A.L[wj],P=A.P[wj];if(!L)return[
   const put=(c,x)=>{const id=c+(x.md?"م":"")+(c==="ا"&&x.tf>0?"خ":"")+(x.gh?"غ":"")+(x.wq||"");const o=out.find(z=>z.id===id);if(o){for(const k in x)if(x[k]&&!o[k])o[k]=x[k];return}out.push({id,c,...x})};
   if(isMq(si,ay,wj,L)){L.forEach(l=>[...(MQ_F[l.c]||"")].forEach((c,i,a)=>{const lin=l.c==="ع"&&c==="ي";if("اوي".includes(c)&&!lin)put(c,{md:1});else put(c,{suk:i===a.length-1?1:0,lin})}));return out}
   const N0=(A.P[wj+1]||[])[0],nb=last?(QURAN[si][ay]?tjAyah(si,ay+1).P[0][0]:BSM_U):null,NX=last?nb:N0,rules=new Map(tajInfo(si,ay,wj).map(r=>[r.t,r.n]));
-  const tnw=u=>{if((u.tn||u.iq&&u.v)&&NX){const nc=NX.k==="C"?(TJ_HZ.includes(NX.c)?"ء":NX.c):"";if(u.iq)put("م",{gh:1,wq:"وصلا"});else if(!nc||"ءهعحغخ".includes(nc))put("ن",{suk:nc?1:0,wq:"وصلا"});else if(!NX.sh)put("ن",{gh:1,wq:"وصلا"})}};
+  const tnw=u=>{if((u.tn||u.iq&&u.v)&&NX){const nc=NX.k==="C"?(TJ_HZ.includes(NX.c)?"ء":NX.c):"";if(u.iq)put("م",{gh:1,wq:"وصلا"});else if(!nc||"ءهعحغخ".includes(nc))put("ن",{suk:nc?1:0,wq:"وصلا",[nc?"g4":"g5"]:1});else if(!NX.sh)put("ن",{gh:1,wq:"وصلا",nx:nc})}};
   P.forEach((u,p)=>{const q=P[p+1]||(last?nb:N0),pv=P[p-1],fin=p===P.length-1;
     if(u.k==="W"){if(p===0&&(wj===0||TJ_STOP.test(A.words[wj-1])))put("ء",{});return}
     if(u.k==="M"){const pc=pv&&pv.k==="C"?pv.c:"";put(u.t,{md:1,...(fin&&rules.has("حذف حرف المد وصلا")?{wq:"وقفا"}:{}),tf:u.t==="ا"?(TJ_ISTI.includes(pc)&&pc?1:pc==="ر"?(rules.has("الإمالة")?0:1):u.al&&rules.has("تفخيم لام الجلالة")?1:-1):0});return}
@@ -1482,10 +1491,10 @@ function harfs(si,ay,wj){const A=tjAyah(si,ay),L=A.L[wj],P=A.P[wj];if(!L)return[
     if(c==="ص"&&/تُقرأ بالسين/.test(rules.get("الصاد والسين")||""))c="س";
     if(c==="ة"){if(last||stop){put("ه",{wq:"وقفا"});put("ت",{wq:"وصلا"})}else{put("ت",{wq:"وصلا"});put("ه",{wq:"وقفا"})}tnw(u);return}
     if(!HR_N[c])return;
-    if(c==="ن"&&u.iq&&!u.v){if(fin&&(last||stop)){put("م",{gh:1,wq:"وصلا"});put("ن",{suk:1,fin:1,wq:"وقفا"})}else put("م",{gh:1});return}
+    if(c==="ن"&&u.iq&&!u.v){if(fin&&(last||stop)){put("م",{gh:1,wq:"وصلا"});put("ن",{suk:1,fin:1,wq:"وقفا",g4:1})}else put("م",{gh:1});return}
     /* الحرف العاري من العلامات مدغم أو مخفى */
-    if(u.bare&&!fin||u.bare&&fin&&q&&q.k==="C"){const w2=fin&&(last||stop);if(q&&q.k==="C"&&q.sh&&loc!=="77:20"){if(w2)put(c,{suk:1,fin:1,wq:"وقفا"});return}if("نم".includes(c)){if(w2){put(c,{gh:1,wq:"وصلا"});put(c,{suk:1,fin:1,wq:"وقفا"})}else put(c,{gh:1});return}}
-    put(c,{suk:u.suk||u.bare?1:0,fin:fin?1:0,lin:"وي".includes(c)&&u.suk&&pv&&pv.k==="C"&&pv.v==="a"?1:0,sh:u.sh?1:0});
+    if(u.bare&&!fin||u.bare&&fin&&q&&q.k==="C"){const w2=fin&&(last||stop);if(q&&q.k==="C"&&q.sh&&!(loc==="77:20"&&c==="ق")){if(w2)put(c,{suk:1,fin:1,wq:"وقفا",..."نم".includes(c)?{g4:1}:{}});return}if("نم".includes(c)){const nx=q.k==="C"?q.c:"";if(w2){put(c,{gh:1,wq:"وصلا",nx});put(c,{suk:1,fin:1,wq:"وقفا",g4:1})}else put(c,{gh:1,nx});return}}
+    put(c,{suk:u.suk||u.bare?1:0,fin:fin?1:0,...("نم".includes(c)&&!u.sh?(u.suk||u.bare?{g4:1}:{g5:1,...(fin&&(last||stop)?{g4:1}:{})}):{}),lin:"وي".includes(c)&&u.suk&&pv&&pv.k==="C"&&pv.v==="a"?1:0,sh:u.sh?1:0});
     if(c==="ص"&&/بالصاد والسين/.test(rules.get("الصاد والسين")||""))put("س",{});
     if(u.sil)put(u.v==="u"?"و":"ي",{md:1});
     /* نون التنوين وصلا، وألف العوض وقفا */
@@ -1496,19 +1505,36 @@ function harfs(si,ay,wj){const A=tjAyah(si,ay),L=A.L[wj],P=A.P[wj];if(!L)return[
 function harfInfo(h,rules){const c=h.c,nm=h.md?(c==="ا"?"الألف":c==="و"?"الواو المدية":"الياء المدية"):HR_N[c],V=x=>x?x.split(" "):[];
   if(h.md){const s=[];if(c==="ا")s.push(h.tf>0?["تفخيم الألف","تفخيم الألف","تتبع ما قبلها، وهو هنا مفخَّم",["J34"]]:["ترقيق الألف","ترقيق الألف","تتبع ما قبلها، وهو هنا مرقَّق",["J34"]]);
     return{nm,m:["مخرج "+nm,"الجوف",["J10"]],s}}
-  if(h.gh)return{nm:"غنة "+nm,m:["مخرج الغنة","الخيشوم، لأن الحرف هنا مخفى أو مدغم بغنة",["J19","S1151"]],s:[["غنة "+nm,"الغنة","صوت يخرج من الخيشوم",["J19","S1151"]]]};
+  if(h.gh){const r=c==="ن"&&h.nx&&"وي".includes(h.nx)?2:3,b="غنة "+nm+": ",z="، مرتبة "+GH_R[r][0],ev=["J19","S1151"],ik=c==="ن"&&h.nx&&TJ_IKH.includes(h.nx);
+    return{nm:"غنة "+nm,hd:[ghTxt(r)],m:["مخرج الغنة","الخيشوم، لأن الحرف هنا مخفى أو مدغم بغنة",ev],s:[[b+"نقص الغنة"+z,...GH_NQ,ev],[b+"إطالة الغنة"+z,...GH_TL,ev],...(ik?[ghTaf(h.nx)?[b+"ترقيق الغنة"+z,"ترقيق الغنة",`وحقها التفخيم، لأن بعدها ${HR_N[h.nx]}`,[]]:[b+"تفخيم الغنة"+z,"تفخيم الغنة",`وحقها الترقيق، لأن بعدها ${HR_N[h.nx]}`,[]]]:[])]}}
   const mk=HR_M.find(x=>x[0].includes(c)),s=[],has=t=>rules.has(t);
   if("قطبجد".includes(c)&&(h.suk||h.fin)){const t=h.suk&&!h.fin?"قلقلة صغرى":has("قلقلة كبرى")?"قلقلة كبرى":"";if(t&&has(t))s.push([t,"القلقلة",t==="قلقلة كبرى"?"كبرى، عند الوقف":"صغرى",["J24","J39"]])}
   if(h.lin)s.push(["لين "+nm,"اللين","ساكن قبله فتحة",["J24","J25"]]);
-  if("نم".includes(c)&&h.sh)s.push(["غنة النون والميم المشددتين","الغنة","حركتان، لأنه مشدد",["J62"]]);
+  if("نم".includes(c)&&h.sh)[GH_NQ,GH_TL].forEach(x=>s.push(["غنة النون والميم المشددتين: "+x[0],x[0],h.g4||h.g5?x[1]+"، في المشددة":x[1],["J62"]]));
+  if(h.g4||h.g5)s.push(["غنة "+nm+": تطويل الغنة"+(h.g4&&h.g5?"":"، مرتبة "+GH_R[h.g4?4:5][0]),"تطويل الغنة","وحقها أصل الغنة بلا زيادة",[]]);
   if(c==="ر")["تفخيم الراء","ترقيق الراء","الراء بالوجهين"].forEach(t=>has(t)&&s.push([t,t,"",(rules.get(t)||{}).v||[]]));
   const jl=c==="ل"&&(has("تفخيم لام الجلالة")?"تفخيم لام الجلالة":has("ترقيق لام الجلالة")?"ترقيق لام الجلالة":"");if(jl)s.push([jl,jl,"",TAJ_V[jl]]);
   HR_S.forEach(([n,,d,v])=>{if(!hrHas(n,c)||(n==="استفال"&&(c==="ر"||jl)))return;s.push([n+" "+nm,"ال"+n,d,[...new Set([...V(v),...V(HR_X[n+c])])]])});
-  return{nm,m:["مخرج "+nm,mk[1],V(mk[2])],s}}
+  const gr=[h.sh&&"نم".includes(c)&&1,h.g4&&4,h.g5&&5].filter(Boolean);
+  return{nm,hd:gr.map(ghTxt),m:["مخرج "+nm,mk[1],V(mk[2])],s}}
 /* باب الخطأ، لتجميع الأخطاء الكثيرة في عناوين قليلة */
 const TAJ_CAT=(()=>{const o={},sh={"اللام وإدغام الحروف":"اللام والإدغام","الروم والإشمام عند الوقف":"الروم والإشمام","مواضع خاصة بحفص من الشاطبية":"مواضع خاصة بحفص"};TAJ_G.forEach(([g,L])=>L.forEach(t=>o[t]=sh[g]||g));o["مخارج الحروف"]="المخارج";o["صفات الحروف"]="الصفات";o["تفخيم الألف"]=o["ترقيق الألف"]="التفخيم والترقيق";o["مخرج الغنة"]="الغنة";o["غنة النون"]=o["غنة الميم"]="الغنة";return o})();
 /* تفصيل الخطأ داخل الحكم الواحد: يُختار الحكم أولا ثم نوع الخطأ فيه. المعتمد في الحلقة في الإقلاب فرجة يسيرة بين الشفتين */
-const TAJ_SUB={"إقلاب":{h:"المعتمد: فرجة يسيرة بين الشفتين مع الغنة",l:[["إطباق الشفتين","بلا فرجة بينهما"],["المبالغة في الفرجة","تباعدت الشفتان كثيرا"],["ترك القلب","نطق النون ظاهرة"],["ترك الغنة","أو نقص زمنها"],["إطالة الغنة","زيادة على زمنها"]]}};
+const GH_NQ=["نقص الغنة","أقل من حركتين"],GH_TL=["إطالة الغنة","زيادة على زمنها"],GH_IS=["إشباع الحركة قبلها","حتى يتولد منها حرف مد"],GH_TS=["ترك التشديد","نُطق الحرف مخففا"];
+const TAJ_SUB={
+ "إقلاب":()=>({h:["المعتمد: فرجة يسيرة بين الشفتين مع الغنة",ghTxt(3)],o:"خطأ آخر في الإقلاب",l:[["إطباق الشفتين","بلا فرجة بينهما"],["المبالغة في الفرجة","تباعدت الشفتان كثيرا"],["ترك القلب","نطق النون ظاهرة"],["ترك الغنة","أو نقص زمنها"],GH_TL]}),
+ "إخفاء حقيقي":s=>{const c=s&&s.c,d=c&&ikhDeg(c),N=c&&HR_N[c],hi=d==="المرتبة العليا",lo=d==="المرتبة الدنيا";
+  return{suf:d,o:"خطأ آخر في الإخفاء",src:"المنح الفكرية، ونهاية القول المفيد، وهداية القاري",
+   h:[...(d?[`الإخفاء: ${d}، لأن بعد ${s.tn?"التنوين":"النون"} ${N}، وهي ${hi?"من أقرب الحروف إلى النون، فيقرب الإخفاء من الإدغام":lo?"من أبعد الحروف عن النون، فيقرب الإخفاء من الإظهار":"متوسطة بين القرب والبعد"}`]:[]),ghTxt(3)+(c?`، وهي هنا ${ghTaf(c)?"مفخَّمة":"مرقَّقة"}`:"")],
+   l:[["إظهار النون","نُطقت ظاهرة من مخرجها"],["إدغام النون","دخلت كلها في الحرف بعدها"],...(d?[["درجة الإخفاء",hi?"لم يقرب من الإدغام كما ينبغي":lo?"لم يقرب من الإظهار كما ينبغي":"مال إلى الإظهار أو إلى الإدغام"]]:[]),GH_NQ,GH_TL,...(c?[ghTaf(c)?["ترقيق الغنة",`وحقها التفخيم، لأن بعدها ${N}`]:["تفخيم الغنة",`وحقها الترقيق، لأن بعدها ${N}`]]:[]),GH_IS]}},
+ "إخفاء شفوي":()=>({h:[ghTxt(3)],o:"خطأ آخر في الإخفاء الشفوي",src:"هداية القاري",l:[["إظهار الميم","نُطقت ظاهرة"],GH_NQ,GH_TL,GH_IS]}),
+ "غنة النون والميم المشددتين":()=>({h:[ghTxt(1)],o:"خطأ آخر في الغنة",src:"هداية القاري",l:[GH_NQ,GH_TL,GH_TS,GH_IS]}),
+ "إدغام بغنة":s=>{const c=s&&s.c,k=c&&"نم".includes(c);return{suf:c&&"مرتبة "+GH_R[k?1:2][0],o:"خطأ آخر في الإدغام",src:"هداية القاري",
+   h:c?[k?`إدغام كامل في ${HR_N[c]}، فيُشدَّد الحرف`:`إدغام ناقص في ${HR_N[c]}، لبقاء الغنة`,ghTxt(k?1:2)]:[],
+   l:[["إظهار النون","لم تدخل في الحرف بعدها"],GH_NQ,GH_TL,...(!c?[]:k?[GH_TS]:[["ترك الغنة","صار إدغاما كاملا بلا غنة"]])]}},
+ "إدغام شفوي":()=>({h:[ghTxt(1)],o:"خطأ آخر في الإدغام الشفوي",src:"هداية القاري",l:[["إظهار الميم","لم تدخل في الميم بعدها"],GH_NQ,GH_TL,GH_TS]})};
+/* نوع الخطأ مع مرتبته دون تفصيله، للإحصاء: «إخفاء حقيقي: نقص الغنة، المرتبة العليا» يصير «إخفاء حقيقي، المرتبة العليا» */
+const errTy=t=>{const m=/^([^:]+): (?:.*، )?((?:المرتبة (?:العليا|الوسطى|الدنيا))|(?:مرتبة (?:المشدد|المدغم|الساكن المظهر|المتحرك)))$/.exec(t);return m?m[1]+"، "+m[2]:t};
 /* أسماء من نسخ سابقة بقيت في سجلات محفوظة */
 Object.assign(TAJ_CAT,{"الراء":TAJ_CAT["تفخيم الراء"],"لام لفظ الجلالة":TAJ_CAT["تفخيم الراء"],"المقطوع والموصول":TAJ_CAT["مقطوع"],"مد صلة":TAJ_CAT["مد منفصل"]});
 const errNm=t=>({"الراء":"حكم الراء","لام لفظ الجلالة":"لام الجلالة"})[t]||t;
@@ -1522,7 +1548,7 @@ const errLoc=(kind,k,w)=>{if(kind==="q"){const[i,n,j]=k.split(":").map(Number);c
 /* سجل أخطاء الطالب قبل الدرس الحالي: أخطاء آخر درس، والمواضع والأنواع الأكثر تكرارا */
 function errHist(sid,kind){const f=kind==="q"?"qerr":"perr";
   const rs=Object.values(S.records).filter(r=>r.studentId===sid&&r.date<cur.date&&Array.isArray(r[f])&&r[f].length).sort((a,b)=>a.date<b.date?-1:1);
-  const loc={},typ={};rs.forEach(r=>r[f].forEach(e=>{loc[e.k]=(loc[e.k]||0)+1;typ[e.t]=(typ[e.t]||0)+1}));
+  const loc={},typ={};rs.forEach(r=>r[f].forEach(e=>{loc[e.k]=(loc[e.k]||0)+1;const y=errTy(e.t);typ[y]=(typ[y]||0)+1}));
   const top=Object.entries(loc).filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1]).slice(0,4);
   const last=rs.length?rs[rs.length-1]:null;
   return{last:last?{date:last.date,list:last[f]}:null,top,typ:Object.entries(typ).sort((a,b)=>b[1]-a[1]),keys:new Set(Object.keys(loc))}}
@@ -1743,7 +1769,7 @@ const harfName=l=>harfInfo(l,new Map()).nm+(l.wq?" ("+l.wq+")":"");
 /* الخطوة الثانية: مخرج الحرف المختار وصفاته */
 function errLet(d,i){const e=M.ep,l=e&&e.HL[i];if(!l)return;const R=new Map(tajInfo(e.x,e.y,e.wj).map(r=>[r.t,r])),H=harfInfo(l,R);
   const btn=(t,lab,n,cls)=>`<button class="${cls}" data-a="eadd" data-k="${esc(e.k)}" data-t="${esc(t)}" data-w="${esc(e.word)}">${esc(lab)}${n?`<small>${esc(n)}</small>`:""}</button>`;
-  d.innerHTML=`<div class="eph"><span class="ephc">${esc(H.nm)}${l.wq?` <small>(${l.wq})</small>`:""}</span><span>في <span class="epw2">${esc(qd(e.word))}</span></span></div>
+  d.innerHTML=`<div class="eph"><span class="ephc">${esc(H.nm)}${l.wq?` <small>(${l.wq})</small>`:""}</span><span>في <span class="epw2">${esc(qd(e.word))}</span></span></div>${(H.hd||[]).map(x=>`<p class="egn">${esc(x)}</p>`).join("")}
     <span class="egh">المخرج</span><div class="eg one">${btn(H.m[0],"خطأ في المخرج",H.m[1],"sug")}</div>
     ${H.s.length?`<span class="egh">الصفات</span><div class="eg">${H.s.map(x=>btn(x[0],x[1],x[2],"sug")).join("")}</div>`:""}
     <details class="egmore"><summary>الدليل من المتون</summary><div class="edal"></div></details>
@@ -1751,10 +1777,15 @@ function errLet(d,i){const e=M.ep,l=e&&e.HL[i];if(!l)return;const R=new Map(tajI
   d.scrollTop=0;const eb=d.querySelector(".edal"),seen=new Map();[[H.m[0],"المخرج","",H.m[2]],...H.s].forEach(x=>x[3].forEach(v=>seen.set(v,[...(seen.get(v)||[]),x[1]])));
   const fill=()=>{eb.innerHTML=[...seen].map(([v,ts])=>dalHTML(ts,v)).join("")};fill();loadPoems().then(fill).catch(()=>{})}
 /* الخطوة الثانية لحكم له تفصيل، كالإقلاب */
-function errSub(d,t){const e=M.ep,X=TAJ_SUB[t];if(!e||!X)return;
+function errSub(d,t){const e=M.ep,F=TAJ_SUB[t];if(!e||!F)return;
   const btn=(v,lab,n,cls)=>`<button class="${cls}" data-a="eadd" data-k="${esc(e.k)}" data-t="${esc(v)}" data-w="${esc(e.word)}">${esc(lab)}${n?`<small>${esc(n)}</small>`:""}</button>`;
-  d.innerHTML=`<div class="eph"><span class="ephc">${esc(t)}</span><span>في <span class="epw2">${esc(qd(e.word))}</span></span></div><p class="egn">${esc(X.h)}</p>
-    <span class="egh">نوع الخطأ</span><div class="eg">${X.l.map(([a,n])=>btn(t+": "+a,a,n,"sug")).join("")}${btn(t,"خطأ آخر في ال"+t,"","oth")}</div>
+  /* قد يقع الحكم مرتين في الكلمة بمرتبتين مختلفتين: النون في وسطها والتنوين في آخرها */
+  const r=tajInfo(e.x,e.y,e.wj).find(x=>x.t===t),S=[];((r&&r.s)||[]).forEach(s=>{const X=F(s),o=S.find(z=>z.X.h.join()===X.h.join());if(!o)S.push({s,X})});if(!S.length)S.push({X:F()});
+  const many=S.length>1,src=S[0].X.src;
+  d.innerHTML=`<div class="eph"><span class="ephc">${esc(t)}</span><span>في <span class="epw2">${esc(qd(e.word))}</span></span></div>
+    ${S.map(({s,X})=>`${many?`<span class="egh">${s.tn?"التنوين":"النون الساكنة"} عند ${esc(HR_N[s.c])}${s.w?`، ${esc(s.w)}`:""}</span>`:""}${X.h.map(x=>`<p class="egn">${esc(x)}</p>`).join("")}
+    ${many?"":`<span class="egh">نوع الخطأ</span>`}<div class="eg">${X.l.map(([a,n])=>btn(t+": "+a+(X.suf?"، "+X.suf:""),a,n,"sug")).join("")}${btn(X.suf?t+": "+X.suf:t,X.o,"","oth")}</div>`).join("")}
+    ${src?`<p class="egn src">المرجع في المراتب: ${esc(src)}</p>`:""}
     <div class="row2"><button class="lite" data-a="eback">رجوع إلى الكلمة</button><button class="lite" data-a="ecancel">إلغاء</button></div>`;d.scrollTop=0}
 function tapAyah(i,n,wj){if(M.errMode){errPick("q",i,n,wj);return}const sn=SURAH[i];
   if(!M.a||M.b){M.qs=M.qe=sn;M.a=n;M.b=null}
@@ -1885,9 +1916,16 @@ document.addEventListener("click",e=>{
   else if(a==="addpsh"||a==="importpsh"){const L=a==="addpsh"?[$("#n-psh").value.trim()].filter(Boolean):DEFAULT_PSH.filter(n=>!PSH().some(x=>x.name===n));if(!L.length){toast("اكتب اسم الشيخ");return}
     L.forEach(n=>{const sid=uid(),d={name:n,kind:"p",order:900+PSH().length};S.sheikhs.push({id:sid,...d});w(db.doc("sheikhs/"+sid).set(d))});render();toast("أُضيف "+L.join(" و"))}
   else if(a==="wipe"){if(($("#wipe-in")||{}).value.trim()!=="احذف"){toast("اكتب كلمة احذف للتأكيد");return}
+    /* لا حذف كاملا إلا بعد نسخة على الخادم */
+    if(BK.col&&!b.dataset.ok){b.disabled=true;toast("تُحفظ نسخة احتياطية قبل الحذف...");bkSafe().then(ok=>{if(!ok)throw 0;b.disabled=false;b.dataset.ok=1;b.click()}).catch(()=>{b.disabled=false;toast("لم يُحذف شيء: يلزم اتصال بالإنترنت لحفظ نسخة قبل الحذف")});return}
     S.students.forEach(x=>w(db.doc("students/"+x.id).delete()));Object.keys(S.records).forEach(k=>w(db.doc("records/"+k).delete()));Object.keys(S.sessions).forEach(k=>w(db.doc("sessions/"+k).delete()));
     S.students=[];S.records={};S.sessions={};clearIdx();PROG=null;render();toast("حُذفت بيانات الطلاب")}
   else if(a==="demo")addDemo();
+  else if(a==="bknow"){toast("جارٍ حفظ النسخة...");bkServer(true).then(r=>{toast(r?"حُفظت نسخة على الخادم":SY.on?"لم يتغير شيء منذ آخر نسخة":"يلزم اتصال بالإنترنت");render()}).catch(()=>toast("تعذر حفظ النسخة. تأكد من الاتصال."))}
+  else if(a==="bkfile")bkFile().catch(()=>toast("تعذر حفظ الملف"));
+  else if(a==="bkpick"){toast("جارٍ فتح النسخة...");bkPick(b.dataset.s).catch(x=>toast((x&&x.message)||"تعذر فتح النسخة"))}
+  else if(a==="bkdo")bkRestore();
+  else if(a==="bkno"){BK.cand=null;render()}
   else if(a==="cfgsave"){const v=k=>{const x=parseInt(($(k)||{}).value,10);return isFinite(x)?Math.max(-60,Math.min(60,x)):0};const c={madj:v("#c-madj"),iadj:v("#c-iadj")};S.cfg={...(S.cfg||{}),...c};w(db.doc("sheikhs/_cfg").set(c,{merge:true}));render();toast("حُفظ ضبط الأوقات")}
   else if(a==="importsh"&&!QSH().length){DEFAULT_SH.forEach((x,i)=>{const id="sh"+(i+1),d={name:x.name,order:i+1,o3:i+1,o5:i+1};if(x.alt)d.alt=x.alt;S.sheikhs.push({id,...d});w(db.doc("sheikhs/"+id).set(d))});render();toast("أُضيف المشايخ")}
 });
@@ -2060,6 +2098,79 @@ async function qrRecv(){qrStop();QX.got=null;qrBox(`<h3>استقبال القر�
 const QR_ON=/\/beta\//.test(location.pathname)||location.hostname==="localhost";
 const qrCard=()=>!QR_ON?"":`<section class="qrcard"><b>نقل القراءات بلا إنترنت</b><p>بين هاتفين متجاورين: أحدهما يعرض رمزا والآخر يصوّره.</p><div class="row2"><button class="lite" data-a="qrsend">إرسال</button><button class="lite" data-a="qrrecv">استقبال</button></div></section>`;
 
+/* ---------- حفظ البيانات وتوفرها ----------
+   أربع طبقات: الخادم، ونسخة مؤرخة على الخادم في مسار مستقل، ونسخة يومية على كل هاتف، وملف يحفظه المسؤول حيث شاء.
+   والقراءات القديمة تُحفظ على الهاتف ولا تُطلب من الخادم عند كل فتح، لأن للخادم المجاني حدا يوميا (50 ألف قراءة وثيقة). */
+const kv=(()=>{let p=null;const open=()=>p||(p=new Promise((ok,no)=>{const r=indexedDB.open("halaqa-store",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>ok(r.result);r.onerror=()=>{p=null;no(r.error)}}));
+  const run=(mode,fn)=>open().then(d=>new Promise((ok,no)=>{const t=d.transaction("s",mode),q=fn(t.objectStore("s"));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}));
+  return{get:k=>run("readonly",o=>o.get(k)),set:(k,v)=>run("readwrite",o=>{o.put(v,k)}),del:k=>run("readwrite",o=>{o.delete(k)}),keys:()=>run("readonly",o=>o.getAllKeys())}})();
+const shaB=async b=>new Uint8Array(await crypto.subtle.digest("SHA-256",typeof b==="string"?new TextEncoder().encode(b):b));
+const hexB=b=>[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
+const b64B=u=>{let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const unb64B=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const pipeB=async(u,S1)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(S1)).arrayBuffer());
+/* القديم: ما قبل ARC.W يُقرأ من الهاتف، وما بعده من الخادم. يُعاد جلب القديم كل ARC_MAX يوما، أو حين يتغير _cfg.av لأن جهازا عدّل قراءة قديمة */
+const ARC_D=21,ARC_MAX=28,ARC_MIN=300;let ARC=null;
+const avMs=v=>v?(v.toMillis?v.toMillis():+v||0):0;
+const arcMap=L=>{const m={};L.forEach(r=>{m[rid(r.date,r.studentId)]=recFix(r)});return m};
+/* النسخ الاحتياطي */
+const BK={kid:"",col:null,raw:{},list:null,busy:0,msg:"",cand:null,sig:"",dirty:0},BK_GAP=30*60e3,BK_COLS=["sheikhs","students","records","sessions","poems"];
+const bkN=n=>`${n.students} طالبا، ${n.records} قراءة`;
+const bkT=ms=>{const k=ymd(new Date(ms));return(k===today?"اليوم":k===addDays(today,-1)?"أمس":fmt(k))+" الساعة "+hhmm(ms)};
+function bkData(){const d={};BK_COLS.forEach(c=>{const L=c==="records"?Object.entries(S.records).map(([id,r])=>({...r,id})):BK.raw[c]||[];
+    d[c]=L.filter(x=>!/^_(sub_|push)/.test(x.id)).map(({id,...v})=>{if(id==="_cfg")delete v.av;return[id,v]}).sort((a,b)=>a[0]<b[0]?-1:1)});return d}
+async function bkPack(){const d=bkData(),n={};BK_COLS.forEach(c=>n[c]=d[c].filter(x=>x[0][0]!=="_").length);const t=JSON.stringify(d),sig=hexB(await shaB(t)).slice(0,32);let u=new TextEncoder().encode(t),z=0;
+  if(typeof CompressionStream==="function"&&typeof DecompressionStream==="function"){u=await pipeB(u,new CompressionStream("gzip"));z=1}return{u,z,n,sig,at:Date.now()}}
+async function bkOpen(u,z,h){if(h&&hexB(await shaB(u))!==h)throw new Error("النسخة غير مكتملة");if(z)u=await pipeB(u,new DecompressionStream("gzip"));const d=JSON.parse(new TextDecoder().decode(u));if(!BK_COLS.every(c=>Array.isArray(d[c])))throw new Error("الملف ليس نسخة من هذا التطبيق");return d}
+/* نسخة على الهاتف مرة في اليوم، قبل وصول أي تغيير من الخادم، وتبقى آخر سبع */
+async function bkLocal(){if(!BK.kid||!Object.keys(S.records).length)return;const pre="bk:"+BK.kid+":",k=pre+today;
+  try{const K=(await kv.keys()).filter(x=>String(x).startsWith(pre)).sort();if(K.includes(k))return;const p=await bkPack();await kv.set(k,{at:p.at,n:p.n,z:p.z,u:p.u,h:hexB(await shaB(p.u))});K.push(k);for(const x of K.slice(0,-7))await kv.del(x)}catch(_){}}
+/* نسخة على الخادم كلما تغيرت البيانات، بفاصل نصف ساعة على الأقل، من أي هاتف متصل */
+async function bkServer(force){if(!BK.col||BK.busy||!SY.on||!S.ready||PEND||Object.values(SY.pend).some(n=>n))return false;
+  if(!force&&(!BK.dirty||(BK.list&&BK.list[0]&&Date.now()-BK.list[0].at<BK_GAP)))return false;BK.busy=1;const ver=BK.dirty;
+  try{const p=await bkPack(),done=()=>{BK.sig=p.sig;if(BK.dirty===ver)BK.dirty=0};if(!p.n.records&&!p.n.students)return false;
+    const L=(await BK.col("sessions").get({source:"server"})).docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>b.at-a.at),last=L[0];BK.list=L;
+    if(last&&last.sig===p.sig){done();return false}if(!force&&last&&Date.now()-last.at<BK_GAP)return false;
+    const id=today+"_"+uid(),t=b64B(p.u),sz=700000,parts=Math.ceil(t.length/sz),good=L.find(x=>!x.low),e={at:p.at,day:today,n:p.n,z:p.z,sig:p.sig,parts,h:hexB(await shaB(p.u)),low:!!(last&&last.n.records>=20&&p.n.records<last.n.records*.9||last&&last.low&&last.day===today&&good&&p.n.records<good.n.records*.9)};
+    for(let i=0;i<parts;i++)await BK.col("records").doc(id+"_"+i).set({d:t.slice(i*sz,(i+1)*sz)});
+    await BK.col("sessions").doc(id).set(e);done();L.unshift({id,...e});BK.list=await bkPrune(L);return true}
+  finally{BK.busy=0}}
+/* هل على الخادم نسخة مطابقة لما في السجل الآن تماما؟ */
+async function bkSafe(){if(!SY.on)return false;await bkServer(true);const p=await bkPack(),L=(await BK.col("sessions").get({source:"server"})).docs.map(x=>x.data());return(!p.n.records&&!p.n.students)||L.some(x=>x.sig===p.sig)}
+/* تبقى آخر نسخة من كل يوم لأربعة عشر يوما، ثم نسخة من كل شهر لسنة. النسخة التي نقص عددها فجأة لا تزيح ما قبلها */
+async function bkPrune(L){const keep=new Set(),D={},M={};L.forEach(x=>{const k=x.day+(x.low?"!":"");if(!D[k])D[k]=x});
+  const days=[...new Set(L.map(x=>x.day))];days.slice(0,14).forEach(d=>["","!"].forEach(s=>D[d+s]&&keep.add(D[d+s].id)));
+  L.filter(x=>!x.low).forEach(x=>{const m=x.day.slice(0,7);if(!M[m])M[m]=x});Object.keys(M).sort().reverse().slice(0,12).forEach(m=>keep.add(M[m].id));
+  const out=L.filter(x=>!keep.has(x.id));for(const x of out){try{await BK.col("sessions").doc(x.id).delete();for(let i=0;i<x.parts;i++)await BK.col("records").doc(x.id+"_"+i).delete()}catch(_){}}return L.filter(x=>keep.has(x.id))}
+/* ما في النسخة وليس في السجل الآن. الاستعادة تضيف الناقص فقط، ولا تغيّر ما هو موجود ولا تحذف شيئا */
+function bkMiss(d){const cur0={sheikhs:new Set((BK.raw.sheikhs||[]).map(x=>x.id)),students:new Set(S.students.map(x=>x.id)),records:new Set(Object.keys(S.records)),sessions:new Set((BK.raw.sessions||[]).map(x=>x.id)),poems:new Set(S.poems.map(x=>x.id))},m={};
+  BK_COLS.forEach(c=>m[c]=d[c].filter(([id])=>!cur0[c].has(id)));return m}
+function bkCand(d,at){const m=bkMiss(d),n=BK_COLS.reduce((a,c)=>a+m[c].length,0);BK.cand={m,n,at};BK.msg="";$("#toast").style.display="none";render();const e=$("#bk");e&&e.scrollIntoView({block:"start"})}
+async function bkRestore(){const c=BK.cand;if(!c||!c.n)return;BK.cand=null;BK_COLS.forEach(k=>c.m[k].forEach(([id,v])=>w(db.doc(k+"/"+id).set(v))));BK.msg=`أُعيد ${c.n} من العناصر الناقصة.`;render()}
+const bkKey=()=>shaB("halaqa-file:"+syK().slice(12)).then(k=>crypto.subtle.importKey("raw",k,"AES-GCM",false,["encrypt","decrypt"]));
+async function bkFile(){const p=await bkPack(),iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await bkKey(),p.u)),
+    f=new File([JSON.stringify({halaqa:1,at:p.at,n:p.n,z:p.z,iv:b64B(iv),d:b64B(c)})],"نسخة سجل الحلقة "+today+".json",{type:"application/json"});
+  if(IOS&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e&&e.name==="AbortError")return}return}
+  const url=URL.createObjectURL(f),a=document.createElement("a");a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast("حُفظ الملف في التنزيلات")}
+async function bkRead(file){const o=JSON.parse(await file.text());if(!o||!o.halaqa||!o.d)throw new Error("الملف ليس نسخة من هذا التطبيق");let u;
+  try{u=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64B(o.iv)},await bkKey(),unb64B(o.d)))}catch(_){throw new Error("هذه نسخة حلقة أخرى، أو الملف تالف")}bkCand(await bkOpen(u,o.z),o.at)}
+async function bkPick(id){if(id.startsWith("bk:")){const x=await kv.get(id);bkCand(await bkOpen(x.u,x.z,x.h),x.at);return}
+  const e=(BK.list||[]).find(x=>x.id===id);if(!e)return;let t="";for(let i=0;i<e.parts;i++){const g=await BK.col("records").doc(id+"_"+i).get({source:"server"});if(!g.exists)throw new Error("النسخة غير مكتملة");t+=g.data().d}bkCand(await bkOpen(unb64B(t),e.z,e.h),e.at)}
+async function bkLoad(){try{const pre="bk:"+BK.kid+":";BK.loc=[];for(const k of (await kv.keys()).filter(x=>String(x).startsWith(pre)).sort().reverse()){const x=await kv.get(k);BK.loc.push({id:k,at:x.at,n:x.n})}}catch(_){}
+  try{if(BK.col)BK.list=(await BK.col("sessions").get({source:"server"})).docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>b.at-a.at)}catch(_){}render()}
+function bkCard(){if(!BK.col)return"";if(!BK.asked){BK.asked=1;setTimeout(bkLoad,0)}const L=BK.list,l=L&&L[0],C=BK.cand,N={sheikhs:"من المشايخ",students:"من الطلاب",records:"من القراءات",sessions:"من الدروس",poems:"من القصائد"};
+  const row=(x,where)=>`<div class="bkr"><span>${esc(bkT(x.at))}<small>${esc(bkN(x.n))}${where}${x.low?"، نقص عددها عما قبلها":""}</small></span><button class="lite" data-a="bkpick" data-s="${esc(x.id)}">استعادة</button></div>`;
+  return`<h2 class="sec" id="bk">النسخ الاحتياطي</h2><div class="card"><p style="margin-top:0">تُحفظ نسخة من كل البيانات تلقائيا على الخادم كلما تغيّر شيء، ونسخة على كل هاتف مرة في اليوم.</p>
+    <p class="note">${l?`آخر نسخة: ${esc(bkT(l.at))} (${esc(bkN(l.n))}).`:L?"لا توجد نسخة على الخادم بعد. تُحفظ أول نسخة خلال دقائق.":"جارٍ قراءة النسخ. يلزم اتصال بالإنترنت."}</p>
+    ${l&&l.low?`<p class="note" style="color:var(--bad)">عدد القراءات أقل من النسخة التي قبلها. إن لم تحذف شيئا، فاستعد النسخة السابقة.</p>`:""}
+    ${BK.msg?`<p class="note"><b>${esc(BK.msg)}</b></p>`:""}
+    ${C?`<div class="bkc"><b>نسخة ${esc(bkT(C.at))}</b><p>${C.n?"فيها ما ليس في السجل الآن: "+BK_COLS.filter(c=>C.m[c].length).map(c=>`${C.m[c].length} ${N[c]}`).join("، ")+". الاستعادة تضيف الناقص فقط، ولا تغيّر ما هو موجود.":"كل ما فيها موجود في السجل، فلا حاجة إلى الاستعادة."}</p><div class="row2">${C.n?`<button data-a="bkdo">إضافة الناقص (${C.n})</button>`:""}<button class="lite" data-a="bkno">إغلاق</button></div></div>`:""}
+    <div class="bkw"><button data-a="bknow">نسخة الآن</button><button class="lite" data-a="bkfile">حفظ نسخة في ملف</button></div>
+    <label class="f" style="margin-top:10px">استعادة من ملف<input type="file" id="bk-in" accept=".json,application/json"></label>
+    <p class="note">الملف مشفّر، ولا يُفتح إلا من رابط الحلقة نفسه.</p>
+    ${(L&&L.length)||(BK.loc&&BK.loc.length)?`<details class="bkl"><summary>النسخ المحفوظة</summary>${(L||[]).map(x=>row(x,"")).join("")}${(BK.loc||[]).map(x=>row(x,"، على هذا الهاتف")).join("")}</details>`:""}</div>`}
+document.addEventListener("change",e=>{if(e.target.id!=="bk-in"||!e.target.files[0])return;const f=e.target.files[0];e.target.blur();bkRead(f).catch(x=>toast((x&&x.message)||"تعذرت قراءة الملف"))});
+
 /* ---------- البيانات ---------- */
 (()=>{
   const timer=setTimeout(()=>{if(!S.ready)fail(navigator.onLine?"تعذر فتح السجل. تأكد من الاتصال بالإنترنت ثم أعد فتح الصفحة.":"لا توجد بيانات محفوظة على هذا الجهاز بعد. افتح السجل مرة واحدة وأنت متصل بالإنترنت، وبعدها يعمل دون اتصال.")},12000);
@@ -2081,19 +2192,34 @@ const qrCard=()=>!QR_ON?"":`<section class="qrcard"><b>نقل القراءات �
   const fs=firebase.firestore();
   try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(_){}
   const base="h/"+KEY+"/";
-  db={collection:c=>fs.collection(base+c),doc:p=>obDoc(fs.doc(base+p),p,base+p)};
+  /* تعديل قراءة قديمة: تُعلَّم في _cfg.av ليعيد كل جهاز جلب القديم */
+  let avT=0,avAt=0;const avBump=()=>{const go=()=>{avAt=Date.now();fs.doc(base+"sheikhs/_cfg").set({av:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(()=>{})};if(Date.now()-avAt>4000)go();else avAt=Date.now();clearTimeout(avT);avT=setTimeout(go,1500)};
+  const arcDoc=(o,p)=>{if(!/^records\//.test(p)||p.slice(8,18)>=addDays(today,-ARC_D))return o;const id=p.slice(8),put=(v,m)=>{if(ARC){if(v)ARC.map[id]={...(m?ARC.map[id]||{}:{}),...v};else delete ARC.map[id]}avBump()};
+    return{...o,set:(v,x)=>{put(v,x&&x.merge);return o.set(v,x)},update:v=>{put(v,true);return o.update(v)},delete:()=>{put(null);return o.delete()}}};
+  db={collection:c=>fs.collection(base+c),doc:p=>arcDoc(obDoc(fs.doc(base+p),p,base+p),p)};
   /* تسجيلات سابقة لم يُؤكد رفعها: يُؤخَّر الاتصال حتى تُقارن بما في الخادم */
   let netReady=Promise.resolve();
   if((()=>{try{return localStorage.getItem(obF())}catch(_){return null}})()&&fs.disableNetwork){fs.disableNetwork().catch(()=>{});
     netReady=(async()=>{for(let k=0;;k++){try{await obGuard(fs,base);break}catch(_){if(navigator.onLine&&k>=2)break;await new Promise(r=>{const t=setTimeout(r,navigator.onLine?4000:15000);addEventListener("online",()=>{clearTimeout(t);setTimeout(r,800)},{once:true})})}}await fs.enableNetwork().catch(()=>{})})()}
   let got=0;const need=5;
-  const sub=(c,fn)=>{let first=true;db.collection(c).onSnapshot({includeMetadataChanges:true},sn=>{
+  const sub=(c,fn,q)=>{let first=true,wait=30000;const col=()=>q?q(db.collection(c)):db.collection(c);const go=()=>col().onSnapshot({includeMetadataChanges:true},sn=>{wait=30000;
       SY.pend[c]=sn.docs.filter(d=>d.metadata&&d.metadata.hasPendingWrites).length;if(c==="records")sySet(!(sn.metadata&&sn.metadata.fromCache));else netUI();if(SY.on)obClean(base);
-      if(!first&&sn.docChanges&&!sn.docChanges().length){if(c==="records"&&SY.on)flushInbox();return}/* تغيّرت حالة المزامنة فقط */
-      fn(sn.docs.map(d=>({id:d.id,...d.data()})),sn);if(first){first=false;if(++got===need){S.ready=true;clearTimeout(timer);$("#msg").style.display="none";render()}}else render()},
-    err=>{clearTimeout(timer);fail("تعذرت قراءة السجل"+(err&&err.message?": "+err.message:""))})};
+      if(!first&&sn.docChanges&&!sn.docChanges().length){if(c==="records"&&SY.on){flushInbox();arcBuild(sn)}else if(c==="sheikhs")arcCheck(sn);return}/* تغيّرت حالة المزامنة فقط */
+      BK.dirty++;fn(sn.docs.map(d=>({id:d.id,...d.data()})),sn);if(first){first=false;if(++got===need){S.ready=true;clearTimeout(timer);$("#msg").style.display="none";render();setTimeout(bkLocal,1500)}}else render()},
+    /* توقف الخادم لا يوقف التطبيق: يبقى ما على الهاتف ظاهرا، ويُعاد الاتصال تلقائيا */
+    err=>{if(first&&!S.ready&&err&&err.code==="permission-denied"){clearTimeout(timer);fail("تعذرت قراءة السجل. تأكد من الرابط.");return}
+      if(c==="records")sySet(false);setTimeout(go,wait);wait=Math.min(wait*2,15*60e3)});go()};
+  let LIVE={},LSN=null,avS=null,arcB=0;
+  const recsUp=()=>{S.records=overlay(ARC?{...ARC.map,...LIVE}:LIVE)};
+  const arcSave=(W,recs)=>kv.set("arc:"+BK.kid,{W,av:avS,at:Date.now(),recs}).catch(()=>{});
+  /* بعد أول مطابقة كاملة مع الخادم يُحفظ القديم على الهاتف */
+  function arcBuild(sn){if(ARC||arcB||avS===null||!BK.kid||!sn||(sn.metadata&&sn.metadata.fromCache))return;const W=addDays(today,-ARC_D),L=sn.docs.map(d=>d.data()).filter(r=>r.date<W);if(L.length<ARC_MIN)return;arcB=1;arcSave(W,L)}
+  function arcCheck(sn){if(sn.metadata&&sn.metadata.fromCache)return;const d=sn.docs.find(x=>x.id==="_cfg");if(d&&d.metadata&&d.metadata.hasPendingWrites)return;avS=avMs(d&&d.data().av);
+    if(!ARC){if(LSN)arcBuild(LSN);return}arcGet()}
+  function arcGet(){if(!ARC||arcB||ARC.av===avS)return;arcB=1;const a=avS;let ok=0;
+    db.collection("records").where("date","<",ARC.W).get({source:"server"}).then(s=>{const L=s.docs.map(x=>x.data());ok=1;ARC={W:ARC.W,av:a,map:arcMap(L.map(r=>({...r})))};arcSave(ARC.W,L);recsUp();render()}).catch(()=>{}).finally(()=>{arcB=0;if(ARC.av!==avS)setTimeout(arcGet,ok?500:60000)})}
   let pshDone=false;
-  sub("sheikhs",(d,sn)=>{S.admin=d.find(x=>x.id==="_admin")||null;S.cfg=d.find(x=>x.id==="_cfg")||{};S.push=d.find(x=>x.id==="_push"&&x.pub)||null;S.subs=d.filter(x=>x.id.startsWith("_sub_"));S.sheikhs=d.filter(x=>x.id[0]!=="_").sort((a,b)=>(a.order||0)-(b.order||0));
+  sub("sheikhs",(d,sn)=>{BK.raw.sheikhs=d;arcCheck(sn);S.admin=d.find(x=>x.id==="_admin")||null;S.cfg=d.find(x=>x.id==="_cfg")||{};S.push=d.find(x=>x.id==="_push"&&x.pub)||null;S.subs=d.filter(x=>x.id.startsWith("_sub_"));S.sheikhs=d.filter(x=>x.id[0]!=="_").sort((a,b)=>(a.order||0)-(b.order||0));
     /* إضافة مشايخ الشعر المعتمدين مرة واحدة تلقائيا، بعد قراءة الخادم لا الذاكرة المحلية */
     if(!pshDone&&!(sn&&sn.metadata&&sn.metadata.fromCache))initServer(d)});
   /* القراءة من الذاكرة المحلية لا تكفي للحكم أن السجل فارغ، فنسأل الخادم مرة واحدة */
@@ -2104,10 +2230,14 @@ const qrCard=()=>!QR_ON?"":`<section class="qrcard"><b>نقل القراءات �
         S.sheikhs.sort((a,b)=>(a.order||0)-(b.order||0));setTimeout(()=>{if(!S.students.length){addDemo();toast("هذه نسخة تجريبية ببيانات وهمية")}},1500)}const c=d.find(x=>x.id==="_cfg");
       if(!(c&&c.psh)){DEFAULT_PSH.forEach((n,i)=>{if(!d.some(x=>x.kind==="p"&&x.name===n)){const v={name:n,kind:"p",order:901+i};w(db.doc("sheikhs/psh"+(i+1)).set(v,{merge:true}));S.sheikhs.push({id:"psh"+(i+1),...v})}});
         w(db.doc("sheikhs/_cfg").set({psh:true},{merge:true}))}if(S.ready)render()}
-  sub("students",d=>S.students=d);
-  sub("records",d=>{const m={};d.forEach(r=>{m[rid(r.date,r.studentId)]=recFix(r)});S.records=overlay(m);if(SY.on)setTimeout(flushInbox,0)});
-  sub("sessions",d=>{const m={};d.forEach(s=>{m[s.date||s.id]=s});S.sessions=m});
-  sub("poems",d=>S.poems=d.sort((a,b)=>(a.name||"").localeCompare(b.name||"","ar")));
+  sub("students",d=>{BK.raw.students=d;S.students=d});
+  const recSub=()=>sub("records",(d,sn)=>{LIVE=arcMap(d);LSN=sn;recsUp();if(SY.on){setTimeout(flushInbox,0);arcBuild(sn)}},ARC?c=>c.where("date",">=",ARC.W):null);
+  (async()=>{try{const k=hexB(await shaB("halaqa-backup:"+KEY));BK.kid=k.slice(0,24);BK.col=c=>fs.collection("h/bk"+k+"/"+c);
+      const A=await Promise.race([kv.get("arc:"+BK.kid),new Promise(r=>setTimeout(r,2000))]);if(A&&A.recs&&A.W<=today&&Date.now()-A.at<ARC_MAX*864e5&&Date.now()>=A.at-864e5)ARC={W:A.W,av:A.av,map:arcMap(A.recs)}}catch(_){}
+    recSub()})();
+  setTimeout(()=>bkServer().catch(()=>{}),20000+Math.random()*40000);setInterval(()=>bkServer().catch(()=>{}),6*60e3);
+  sub("sessions",d=>{BK.raw.sessions=d;const m={};d.forEach(s=>{m[s.date||s.id]=s});S.sessions=m});
+  sub("poems",d=>{BK.raw.poems=d;S.poems=d.slice().sort((a,b)=>(a.name||"").localeCompare(b.name||"","ar"))});
 })();
 }
 </script>

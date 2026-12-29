@@ -339,7 +339,7 @@ th{font-weight:700;background:var(--soft)}
 #mus .ephint{color:var(--mute);font-size:14px}
 #mus .w.flash,#mus .ay.flash{outline:3px solid var(--perr);outline-offset:2px;background:var(--soft)}
 #mus .errmodebar{position:sticky;top:0;z-index:3;max-width:620px;margin:0 auto 10px;background:var(--err);color:var(--paper);border-radius:8px;padding:3px 12px;font-size:14px;line-height:1.6;text-align:center}#mus:has(.errpick) .errmodebar{visibility:hidden}#mus .sel small.lph{display:block;color:var(--mute);font-size:14px}
-#mus.errmode .w{cursor:pointer}#mus.errmode .w:hover{background:var(--soft)}
+#mus.errmode .page{box-shadow:inset 0 5px 0 var(--err)}#mus.errmode .w{cursor:pointer}#mus.errmode .w:hover{background:var(--soft)}
 #mus .w.err{background:var(--errbg);color:var(--ink);text-decoration:underline solid var(--err);text-underline-offset:7px;text-decoration-thickness:2px}
 #mus .w.perr:not(.err){text-decoration:underline dotted var(--perr);text-underline-offset:7px;text-decoration-thickness:2px}
 #mus .w.err::after{content:attr(data-e);display:inline-block;min-width:18px;margin-inline-start:2px;padding:0 4px;border-radius:9px;background:var(--err);color:var(--paper);font:700 12px/18px Tahoma,sans-serif;text-align:center;vertical-align:super}
@@ -362,14 +362,15 @@ th{font-weight:700;background:var(--soft)}
 .errpick .rvm{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:58px;padding:4px 2px;background:none;border:0;color:var(--ink);text-align:start}
 .errpick .rvw{flex:none;min-width:84px;font:400 25px/1.6 "QPC Hafs","Amiri Quran","Amiri",serif;text-align:center}.errpick .rvi{display:grid;gap:1px;font-size:16px;line-height:1.45}.errpick .rvi small{color:var(--mute);font-size:14px}
 .errpick .rv.un .rvi b{color:var(--err);text-decoration:underline}
-#mus .w.pick,#mus .w.err.pick{background:light-dark(#ffe9a8,#6a5313);color:var(--ink);border-radius:6px;box-shadow:0 0 0 3px var(--gold)}
+#mus .w.pick,#mus .w.err.pick{background:light-dark(#ffe9a8,#6a5313)!important;color:var(--ink);border-radius:6px;box-shadow:0 0 0 3px var(--gold)}
 #mus .page{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#mus .ay{touch-action:manipulation}
 #mus .an{padding:6px 4px}
-.esnack{position:absolute;inset-inline:10px;z-index:7;max-width:600px;margin-inline:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 14px;padding-inline:14px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 20px #0005;font-size:16px;line-height:1.5}
-.esnack i{font:400 21px/1.4 "QPC Hafs","Amiri Quran","Amiri",serif;margin-inline-end:8px}.esnack div{flex:none;display:flex;gap:6px}
-.esnack button{min-height:46px;padding:0 12px;font-size:15.5px;background:transparent;color:inherit;border:1.5px solid currentColor}
-#mus .erevb{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:4px 12px;text-align:start;font-size:15.5px;color:var(--ink);border:1.5px solid var(--err)}
-#mus .erevb b{flex:none;color:var(--err)}#mus .erevb small{flex:1;min-width:0;font-size:14px;color:var(--mute);line-height:1.4}#mus .erevb i{flex:none;font-style:normal;font-weight:700;color:var(--err)}
+.esnack{background:var(--ink);color:var(--bg);border-radius:10px;padding:5px 12px;padding-inline:12px 6px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;line-height:1.35}.esnack>span{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.esnack.up{position:absolute;inset-inline:10px;z-index:7;max-width:600px;margin-inline:auto;box-shadow:0 6px 20px #0005}#mus .foot:has(.esnack) .sel,#mus .foot:has(.esnack) .erevb{display:none}
+.esnack i{font:400 20px/1.2 "QPC Hafs","Amiri Quran","Amiri",serif;margin-inline-end:8px}.esnack div{flex:none;display:flex;gap:6px}
+.esnack button{min-height:44px;padding:0 10px;font-size:15px;white-space:nowrap;background:transparent;color:inherit;border:1.5px solid currentColor}
+#mus .erevb{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 12px;text-align:start;font-size:15.5px;color:var(--ink);border:1.5px solid var(--err)}
+#mus .erevb b{flex:none;color:var(--err)}#mus .erevb small{flex:1;min-width:0;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mus .sel:empty{display:none}#mus .erevb i{flex:none;font-style:normal;font-weight:700;color:var(--err)}
 .errpick .epw{font:400 30px/1.6 "QPC Hafs","Amiri Quran","Amiri",serif}
 .errpick .egh{font-size:15px;font-weight:700;color:var(--green);margin-top:2px}
 .bkr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--rule)}.bkr small{display:block;color:var(--mute);font-size:13.5px}.bkr button{min-height:44px}.bkc{border:1.5px solid var(--green);border-radius:10px;padding:10px 12px;margin:10px 0}.bkc p{margin:6px 0 10px}.bkc .row2,.bkw{display:flex;gap:8px;flex-wrap:wrap}.bkw button{flex:1;min-height:48px}.bkl summary{cursor:pointer;color:var(--green);font-weight:600;min-height:44px;display:flex;align-items:center}#bk-in{width:100%;min-height:48px;padding:10px}
@@ -1657,7 +1658,7 @@ function drawMus(scroll){
       h+=P.v.map(([sd,aj],k)=>{const n=k+1,lo=M.pf,hi=M.pt||M.pf,cls=lo&&n>=lo&&n<=hi?(n===lo?" a in":n===hi?" b in":" in"):"";return(hs.has(k)?`<div class="bab">${esc(hs.get(k))}</div>`:"")+`<div class="bt${cls}" data-a="bayt" data-n="${n}" id="bt${n}"><span class="bn">${n}</span><span class="sd">${esc(sd)}</span><span class="aj">${esc(aj)}</span></div>`}).join("")}
     else h+=`<div class="poem"><p class="notice" style="margin:0">لا يتوفر نص محقق لهذه القصيدة في التطبيق بعد، فاكتب رقمي البيتين.</p><div class="two"><label class="f">من بيت<input id="mpf" type="number" inputmode="numeric" min="1" value="${M.pf||""}"></label><label class="f">إلى بيت<input id="mpt" type="number" inputmode="numeric" min="1" value="${M.pt||""}"></label></div></div>`}
   h+=`</div>${M.tab==="q"?`<div class="ask" id="mask" role="status" hidden></div>`:""}<div class="foot"><div class="sel" id="msel">${M.tab==="p"&&M.isTest?"اختبار في القصيدة كاملة. ":""}${M.tab==="q"?(M.a?(M.b?"":"اضغط على آخر آية قرأها، ولو في سورة أخرى من القائمة. "):"اضغط على أول آية يبدأ منها. "):poemText(M.poem)?(M.pf?(M.pt?"":"اضغط على آخر بيت قرأه. "):"اضغط على أول بيت يبدأ منه. "):""}${selTxt()?`<b>${esc(selTxt())}</b>`:"لم يُحدَّد شيء بعد"}</div>
-    <div class="${M.tab==="p"?"row2":"row3"}"><button class="lite" data-a="mclear">مسح التحديد</button>${M.tab==="p"?"":`<button class="lite errbtn${M.errMode?" on":""}" data-a="merr" aria-pressed="${M.errMode}">${M.errMode?"إيقاف تعليم الأخطاء":"تعليم خطأ"}${curErr().length?` (${curErr().length})`:""}</button>`}<button data-a="mdone">إنهاء القراءة</button></div></div>`;
+    <div class="${M.tab==="p"?"row2":"row3"}"><button class="lite" data-a="mclear">مسح التحديد</button>${M.tab==="p"?"":`<button class="lite errbtn${M.errMode?" on":""}" data-a="merr" aria-pressed="${M.errMode}">${M.errMode?"إيقاف التعليم":"تعليم خطأ"}</button>`}<button data-a="mdone">إنهاء القراءة</button></div></div>`;
   $("#mus").innerHTML=h;musClock();paintErr();
   if(M.tab==="q"&&QURAN){const ti=scroll&&M.a?SURAH.indexOf(M.qs):M.chain[0],tn=scroll&&M.a?M.a:1;qSetup(ti,tn);
     if(scroll&&M.a){const e=qAyah(ti,tn);if(e)e.scrollIntoView({block:"center"})}
@@ -1747,7 +1748,7 @@ function paintQ(){paintSel($("#mus"));paintErr();
   const m=$("#msel");if(m&&!M.errMode)m.innerHTML=(M.a?(M.b?"":"اضغط على آخر آية قرأها، ولو في السورة التالية. "):"اضغط على أول آية يبدأ منها. ")+(selTxt()?`<b>${esc(selTxt())}</b>`:"")}
 const curErr=()=>M.tab==="q"?M.qerr:M.perr;
 const errKey=(kind,x,y,j)=>kind==="q"?x+":"+y+":"+(j||0):M.poem+"|"+y;
-function errPanel(){if(M.stage==="next"||M.tab!=="q"||!M.errMode)return"";return`<div class="errmodebar" role="status">وضع تعليم الأخطاء</div>`}
+function errPanel(){return""}
 /* زر «أخطاء سابقة» ثابت أعلى الشاشة، لأن أخطاء الدرس السابق قد تكون بعيدة عن موضع القراءة اليوم */
 function perrBtn(){if(M.tab!=="q")return"";const H=errHist(M.sid,"q");if(!H.last&&!H.typ.length)return"";return`<button class="perrbtn${M.perrOpen?" on":""}" data-a="perrs" aria-expanded="${!!M.perrOpen}">أخطاء سابقة${H.last?` (${H.last.list.length})`:""}</button>`}
 /* حتى ثلاثة أخطاء تُعرض مواضعها مباشرة. وما زاد يُجمع في أبواب، ولا تظهر مواضع الباب إلا بالضغط عليه */
@@ -1770,9 +1771,9 @@ function paintW(root){const cnt={};curErr().forEach(e=>cnt[e.k]=(cnt[e.k]||0)+1)
   H.keys.forEach(k=>at(k,e=>e.classList.add("perr")));
   for(const k in cnt)at(k,e=>{e.classList.add("err");e.dataset.e=cnt[k]})}
 function paintErr(){if(M.tab!=="q")return;const list=curErr();paintW($("#mus"));
-  const b=$("#mus .errbtn");if(b)b.innerHTML=(M.errMode?"إيقاف تعليم الأخطاء":"تعليم خطأ")+(list.length?` (${list.length})`:"");
+  const b=$("#mus .errbtn");if(b)b.innerHTML=(M.errMode?"إيقاف التعليم":"تعليم خطأ");
   const mm=$("#mus");if(mm)mm.classList.toggle("errmode",!!M.errMode);
-  const m=$("#msel");if(!m)return;let v=$("#mus .erevb");const sl=M.a&&M.b&&selTxt()?`<b>${esc(selTxt())}</b>`:"اضغط على الكلمة التي أخطأ فيها الطالب. ورقم الآية يحدد آخر ما قرأ.";if(M.errMode)m.innerHTML=sl;else if(!list.length&&M.a&&!m.querySelector(".lph"))m.insertAdjacentHTML("beforeend",`<small class="lph">لتعليم خطأ: ضغطة مطولة على الكلمة.</small>`);if(!list.length){if(v)v.remove();return}
+  const m=$("#msel");if(!m)return;let v=$("#mus .erevb");const sl=M.a&&M.b&&selTxt()?`<b>${esc(selTxt())}</b>`:list.length?"":"اضغط على الكلمة التي أخطأ فيها، ورقم الآية يحدد آخر ما قرأ.";if(M.errMode)m.innerHTML=sl;else if(!list.length&&M.a&&!m.querySelector(".lph"))m.insertAdjacentHTML("beforeend",`<small class="lph">لتعليم خطأ: ضغطة مطولة على الكلمة.</small>`);if(!list.length){if(v)v.remove();return}
   if(!v){v=document.createElement("button");v.className="lite erevb";v.dataset.a="erev";m.after(v)}const u=list.filter(e=>e.t===ERR_U).length;
   v.innerHTML=`<b>أخطاء اليوم (${list.length})</b><small>${esc(errCats(list).slice(0,3).map(([c,n])=>c+" "+n).join("، "))}</small><i>${u?"أكمل النوع":"مراجعة"}</i>`}
 /* ---------- لوحة تعليم الخطأ ----------
@@ -1811,13 +1812,13 @@ function errNav(dl){const e=M.ep;if(!e)return;let{x,y,wj}=e;const W=(i,n)=>QURAN
 /* تسجيل الخطأ: إن كانت الكلمة معلَّمة دون نوع حل النوع محلها. ويبقى زر التراجع ظاهرا ثواني */
 function errAdd(o){const L=curErr(),u=o.t===ERR_U?-1:L.findIndex(e=>e.k===o.k&&e.t===ERR_U);
   if(u>=0){M.undo={o,was:L[u]};L[u]=o}else{M.undo={o};L.push(o)}closePick();paintErr();dfSave();try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}
-  if(M.rev){errRev(M.rev);return}snack(o.t===ERR_U?"عُلّمت الكلمة، ويُحدَّد النوع لاحقا":"سُجّل: "+errNm(o.t),o.w,true)}
+  if(M.rev){errRev(M.rev);return}snack(o.t===ERR_U?"عُلّمت":errNm(o.t),o.w,true)}
 function errDel(i){const L=curErr(),o=L[i];if(!o)return;L.splice(i,1);M.undo={del:o,i};paintErr();dfSave();if(M.rev)errRev(M.rev);else closePick();if(M.sid)snack("حُذف: "+errNm(o.t),o.w,false)}
 function errUndo(){const u=M.undo,L=curErr();if(!u)return;M.undo=null;if(u.del)L.splice(Math.min(u.i,L.length),0,u.del);else{const i=L.indexOf(u.o);if(i>=0){if(u.was)L[i]=u.was;else L.splice(i,1)}}snackOff();paintErr();dfSave();if($("#mus .errpick.rev"))errRev(M.rev)}
 let SNT=0;function snackOff(){clearTimeout(SNT);const s=$("#mus .esnack");if(s)s.remove()}
 function snack(t,wd,more){snackOff();const s=document.createElement("div");s.className="esnack";s.setAttribute("role","status");
-  s.innerHTML=`<span>${wd?`<i>${esc(qd(wd))}</i>`:""}${esc(t)}</span><div>${more&&M.ep?`<button data-a="emore">خطأ آخر فيها</button>`:""}<button data-a="eundo">تراجع</button></div>`;
-  $("#mus").appendChild(s);const rv=$("#mus .errpick.rev"),f=$("#mus .foot"),a=$("#mask"),b=rv?rv.offsetHeight:(f?f.offsetHeight:0)+(a&&!a.hidden?a.offsetHeight:0);s.style.bottom=(b+10)+"px";SNT=setTimeout(snackOff,7000)}
+  s.innerHTML=`<span>${wd?`<i>${esc(qd(wd))}</i>`:""}${esc(t)}</span><div>${more&&M.ep?`<button data-a="emore">خطأ آخر</button>`:""}<button data-a="eundo">تراجع</button></div>`;
+  const rv=$("#mus .errpick.rev"),f=$("#mus .foot");if(rv||!f){s.classList.add("up");s.style.bottom=((rv?rv.offsetHeight:0)+10)+"px";$("#mus").appendChild(s)}else f.prepend(s);SNT=setTimeout(snackOff,7000)}
 /* مراجعة أخطاء اليوم: كل خطأ بموضعه، مع التعديل والحذف. mode="fin" عند إنهاء القراءة وفيها ما لم يُحدَّد نوعه */
 const errOrd=k=>{const[i,n,j]=k.split(":").map(Number),c=M.chain?M.chain.indexOf(i):-1;return(c<0?i+200:c)*1e6+n*1e3+(j||0)};
 function errRev(mode){M.rev=mode||"list";const L=curErr().map((e,i)=>({e,i})).sort((a,b)=>errOrd(a.e.k)-errOrd(b.e.k)),U=L.filter(o=>o.e.t===ERR_U).length;

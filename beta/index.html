@@ -1194,8 +1194,9 @@ function mqInfo(si,ay,L,add,nextC){const Q=L.map(l=>l.c),loc=(si+1)+":"+ay,laz=[
     if("عسن".includes(c)){if(!end){if(n==="م")put("إدغام بغنة",`نون «${MQ_N[c]}» في ميم «ميم»`,["S283"]);else put("إخفاء حقيقي",`نون «${MQ_N[c]}» عند ${MQ_N[n]}`)}
       else if(loc==="36:1"||loc==="68:1")put("إظهار مطلق","حفص يُظهر النون هنا عند الواو وصلا، ولا يدغمها",["S281"]);
       else if(nextC&&TJ_IKH.includes(nextC))put("إخفاء حقيقي",`نون «${MQ_N[c]}» عند وصلها بما بعدها`)}
+    if(c==="م"&&end&&nextC&&!"بم".includes(nextC))put("إظهار شفوي",(nextC==="و"?"ميم «ميم» عند وصلها بما بعدها، أشد إظهارا، لقرب مخرج الميم من الواو":"ميم «ميم» عند وصلها بما بعدها"));
     if("لم".includes(c)&&!end){if(n==="م")put("إدغام شفوي",`ميم «${MQ_N[c]}» في ميم «ميم» بغنة`);else put("إظهار شفوي",`ميم «${MQ_N[c]}»`)}
-    if(c==="ص"){if(loc==="19:1")put("قلقلة كبرى","دال «صاد» عند الوقف، وعند وصلها بـ«ذكر» يُظهرها حفص بقلقلة صغرى ولا يدغمها",["J39","S282"]);else if(end&&loc==="38:1")put("قلقلة كبرى","دال «صاد» عند الوقف، وصغرى عند الوصل");else put(end?"قلقلة كبرى":"قلقلة صغرى","دال «صاد»")}});
+    if(c==="ص"){if(loc==="19:1")put("قلقلة كبرى","دال «صاد» عند الوقف، وعند وصلها بـ«ذكر» يُظهرها حفص بقلقلة صغرى ولا يدغمها",["J39","S282"]);else if(end)put("قلقلة كبرى","دال «صاد» عند الوقف، وصغرى عند الوصل");else put("قلقلة صغرى","دال «صاد»")}});
   if(Q.includes("ر"))put("تفخيم الراء","«را» مفتوحة",["S358"]);
   if(Q.some(c=>"صقط".includes(c)))put("حروف الاستعلاء","تُفخَّم");
   if(laz.length)add("مد لازم",[...new Set(laz)].join("، ")+(loc==="3:1"?". وعند وصل الميم بلفظ الجلالة تُفتح الميم، ويجوز في مدها 6 أو حركتان":""),["S177","S178"]);
@@ -1327,14 +1328,15 @@ const TJ_LOC=[["24:31","أيه","الوقف على المرسوم",NOA,"S382"],[
 const TJ_LOCM=(()=>{const o={};TJ_LOC.forEach(r=>(o[r[0]]=o[r[0]]||[]).push(r));return o})();
 const RA_YA=["89:4","54:16","54:18","54:21","54:30","54:37","54:39"];
 /* كل ما في الكلمة: [{t:الحكم, n:الشرح, v:[الأدلة]}] */
+const BSM_U={k:"C",c:"ب",v:"i"};
 function tajInfo(si,ay,wj){
   if(typeof QURAN==="undefined"||!QURAN||!QURAN[si]||!QURAN[si][ay-1])return[];
   const A=tjAyah(si,ay),L=A.L[wj],P=A.P[wj];if(!L)return[];
   const raw=A.words[wj],last=wj===A.words.length-1,stop=TJ_STOP.test(raw),end=last||stop,loc=(si+1)+":"+ay,out=[];
   const add=(t,n,v,q)=>{if(!t)return;const o=out.find(x=>x.t===t);if(o){if(n&&!o.n.includes(n))o.n+=(o.n?"، ":"")+n;if(q)(v||[]).forEach(k=>{if(!o.v.includes(k))o.v=[...o.v,k];if(q[k]&&!(o.q||{})[k])o.q={...o.q,[k]:q[k]}});return}out.push({t,n:n||"",v:v||TAJ_V[t]||[],q:q||{}})};
-  const nxP=A.P[wj+1],nb=last&&QURAN[si][ay]?tjAyah(si,ay+1):null,naP=nb&&!isMq(si,ay+1,0,nb.L[0])?nb.P[0]:null,N0=nxP&&nxP[0],NA=naP&&naP[0];
-  if(isMq(si,ay,wj,L)){const f=N0||NA;mqInfo(si,ay,L,add,f&&f.k==="C"?f.c:"");return out}
-  const nextU=p=>P[p+1]||(last?null:N0),fin=P.length-1,U=P[fin];
+  const nxP=A.P[wj+1],nb=last&&QURAN[si][ay]?tjAyah(si,ay+1):null,naP=nb&&!isMq(si,ay+1,0,nb.L[0])?nb.P[0]:null,N0=nxP&&nxP[0],NA=naP&&naP[0],NW=last?(nb?NA:BSM_U):N0,WX=last?(nb?"عند وصل الآية بما بعدها":si===7?"عند الوصل بأول التوبة":"عند الوصل بالبسملة"):stop?"عند الوصل":"",wn=x=>WX?WX+(x?"، ":"")+(x||""):x||"";
+  if(isMq(si,ay,wj,L)){const f=N0||NA||(nb&&{k:"C",c:nb.L[0].c});mqInfo(si,ay,L,add,f&&f.k==="C"?f.c:"");return out}
+  const nextU=p=>P[p+1]||NW,fin=P.length-1,U=P[fin];
   const sk=MM_SK(raw).replace(/\u0651/g,"");
   /* النداء والتنبيه: «يا» و«ها» كلمتان مستقلتان وإن اتصلتا رسما، فالمد بعدهما منفصل */
   const s0=P.findIndex(u=>u.k==="M"),nida=s0>0&&/^(?:و?ي[أإءؤ]|[أوف]?هؤلاء|هأنتم)/.test(tjSk(L));
@@ -1344,9 +1346,9 @@ function tajInfo(si,ay,wj){
         if(tjHz(q)){if(nida&&p===s0)add("مد منفصل","حكما، لأن «"+(P[p-1].c==="ي"?"يا":"ها")+"» كلمة مستقلة. يُمد 4 أو 5 حركات");
           else add("مد متصل",p+1===fin&&end&&q.tn!=="a"?"يُمد 4 أو 5 حركات، وعند الوقف 4 أو 5 أو 6":"يُمد 4 أو 5 حركات")}
         else if(q.k==="C"&&(q.sh||q.suk||q.bare)&&!(q.bare&&p+1===fin))add("مد لازم",(q.suk?"كلمي مخفف":"كلمي مثقل")+"، يُمد 6 حركات"+(TJ_IST.includes(loc)&&p===1&&P[0].c==="ء"?" على وجه الإبدال":""));
-        else if(q.k==="C"&&p+1===fin&&end&&(q.c==="ة"||(q.tn!=="a"&&!P.tal))&&!P.alif){add("مد عارض للسكون",(stop&&!last?"عند الوقف: ":"")+"2 أو 4 أو 6 حركات");if(!last)add(base,"حركتان عند الوصل")}
+        else if(q.k==="C"&&p+1===fin&&end&&(q.c==="ة"||(q.tn!=="a"&&!P.tal))&&!P.alif){add("مد عارض للسكون","عند الوقف: 2 أو 4 أو 6 حركات");add(base,out.some(x=>x.t===base&&x.n)?"ومثله المد الأخير "+WX:"حركتان "+WX)}
         else add(base,"حركتان")}
-      else if(!last&&N0&&N0.k==="W")add("حذف حرف المد وصلا","يسقط قبل همزة الوصل، ويثبت حركتين عند الوقف");
+      else if(NW&&NW.k==="W")add("حذف حرف المد وصلا",last?"يسقط عند وصل الآية بما بعدها، ويثبت حركتين عند الوقف":"يسقط قبل همزة الوصل، ويثبت حركتين عند الوقف");
       else if(tjHz(N0))add("مد منفصل","يُمد 4 أو 5 حركات"+(stop?"، وعند الوقف حركتان":""));
       else if(last&&tjHz(NA))add("مد منفصل","عند وصل الآية بما بعدها 4 أو 5 حركات، وعند الوقف حركتان");
       else add(base,"حركتان");
@@ -1354,19 +1356,19 @@ function tajInfo(si,ay,wj){
     if(u.k!=="C")return;
     // النون الساكنة والتنوين
     if(u.c==="ن"&&u.sh)add("غنة النون والميم المشددتين","غنة بمقدار حركتين");
-    if(u.iq){if(!(fl&&last))add("إقلاب","قلب النون ميما مع الغنة")}
+    if(u.iq)add("إقلاب",fl?wn("قلب النون ميما مع الغنة"):"قلب النون ميما مع الغنة");
     else if(u.c==="ن"&&!u.sh&&!u.v&&!u.tn){
-      if(u.suk){if(!u.sakt&&nc){if(TJ_HALQ.includes(nc))add("إظهار حلقي");else if(!fl&&"ينمو".includes(nc))add("إظهار مطلق","النون وما بعدها في كلمة واحدة، فلا إدغام")}}
-      else if(nc&&!(fl&&last))add(tjKind(nc),"ينموىلر".includes(nc)?"":nc==="ب"?"":TJ_IKH.includes(nc)?"مع الغنة بمقدار حركتين":"")}
-    if(u.tn&&!u.iq&&fl&&!last){if(nc)add(tjKind(nc),TJ_IKH.includes(nc)?"مع الغنة بمقدار حركتين":"");else if(N0&&N0.k==="W")add("كسر التنوين وصلا","يلتقي ساكنان، فتُكسر نون التنوين عند الوصل")}
+      if(u.suk){if(!u.sakt&&nc){if(TJ_HALQ.includes(nc))add("إظهار حلقي",fl?wn(""):"");else if(!fl&&"ينمو".includes(nc))add("إظهار مطلق","النون وما بعدها في كلمة واحدة، فلا إدغام")}}
+      else if(nc)add(tjKind(nc),(fl?wn:x=>x)(TJ_IKH.includes(nc)?"مع الغنة بمقدار حركتين":""))}
+    if(u.tn&&!u.iq&&fl){if(nc){const o=WX&&out.find(x=>x.t===tjKind(nc));add(tjKind(nc),o?(o.n?"ومثله التنوين ":"في النون الساكنة، وفي التنوين ")+WX:wn(TJ_IKH.includes(nc)?"مع الغنة بمقدار حركتين":""))}else if(NW&&NW.k==="W")add("كسر التنوين وصلا","يلتقي ساكنان، فتُكسر نون التنوين "+(WX||"عند الوصل"))}
     // الميم الساكنة
     if(u.c==="م"){if(u.sh)add("غنة النون والميم المشددتين","غنة بمقدار حركتين");
-      else if(u.suk)add("إظهار شفوي","وف".includes(nc||"-")?"أشد إظهارا، لقرب مخرج الميم من "+(nc==="و"?"الواو":"الفاء"):"");
-      else if(u.bare&&nc&&!(fl&&last)){if(nc==="ب")add("إخفاء شفوي","مع الغنة بمقدار حركتين");else if(nc==="م")add("إدغام شفوي","مع الغنة بمقدار حركتين")}}
+      else if(u.suk)add("إظهار شفوي","وف".includes(nc||"-")?fl&&WX?(out.some(x=>x.t==="إظهار شفوي"&&x.n)?`والميم الأخيرة كذلك ${WX}، لقربها من ${nc==="و"?"الواو":"الفاء"}`:`${WX} أشد إظهارا، لقرب مخرج الميم من ${nc==="و"?"الواو":"الفاء"}`):"أشد إظهارا، لقرب مخرج الميم من "+(nc==="و"?"الواو":"الفاء"):"");
+      else if(u.bare&&nc){const g=(fl?wn:x=>x)("مع الغنة بمقدار حركتين");if(nc==="ب")add("إخفاء شفوي",g);else if(nc==="م")add("إدغام شفوي",g)}}
     // القلقلة
     if("قطبجد".includes(u.c)){const wq=fl&&end&&u.tn!=="a"&&!P.tal&&!P.alif;
       if(wq)add("قلقلة كبرى",u.sh?"عند الوقف، وهي في المشدد أقوى":"عند الوقف");
-      if(u.suk&&!(fl&&last))add("قلقلة صغرى",wq?"عند الوصل":"")}
+      if(u.suk)add("قلقلة صغرى",wq?WX||"عند الوصل":"")}
     // الصلة
     if(u.sil&&fl){const hz=last?tjHz(NA):tjHz(N0);add(hz?"مد صلة كبرى":"مد صلة صغرى",(hz?"4 أو 5 حركات كالمنفصل":"حركتان")+(last||stop?"، عند الوصل فقط":""))}
     // الراء
@@ -1391,9 +1393,10 @@ function tajInfo(si,ay,wj){
       else add(NM[a],why,ev)}
     if(TJ_ISTI.includes(u.c))add("حروف الاستعلاء","تُفخَّم");
     // إدغام الحروف
-    if(u.bare&&loc!=="68:6"&&!"نم".includes(u.c)&&nx&&nx.k==="C"&&!(fl&&last)&&!tjArt(L,u.i)){
-      if(nx.sh){if(u.c===nx.c)add("إدغام متماثلين",u.c==="و"?"الواو الأولى لينة لا مدية":"");
-        else{const pr=TJ_PAIRS.find(([s])=>s.includes(u.c)&&s.includes(nx.c));if(pr)add(pr[1],loc==="77:20"?"الإدغام الكامل مقدّم، ويجوز الناقص مع بقاء صفة الاستعلاء":`${u.c} في ${nx.c}`,loc==="77:20"?["J46"]:u.c==="ب"||(u.c==="ث"&&nx.c==="ذ")?["S284"]:u.c==="ت"?(nx.c==="ط"?["S275"]:["S274","S275"]):undefined)}}
+    if(u.bare&&loc!=="68:6"&&!"نم".includes(u.c)&&nx&&nx.k==="C"&&!tjArt(L,u.i)){
+      const wl=fl?wn:x=>x;
+      if(nx.sh||nx===BSM_U&&u.c==="ب"){if(u.c===nx.c)add("إدغام متماثلين",wl(u.c==="و"?"الواو الأولى لينة لا مدية":""));
+        else{const pr=TJ_PAIRS.find(([s])=>s.includes(u.c)&&s.includes(nx.c));if(pr)add(pr[1],loc==="77:20"?"الإدغام الكامل مقدّم، ويجوز الناقص مع بقاء صفة الاستعلاء":wl(`${u.c} في ${nx.c}`),loc==="77:20"?["J46"]:u.c==="ب"||(u.c==="ث"&&nx.c==="ذ")?["S284"]:u.c==="ت"?(nx.c==="ط"?["S275"]:["S274","S275"]):undefined)}}
       else if(u.c==="ط"&&nx.c==="ت")add("إدغام متجانسين","ناقص: تبقى صفة الإطباق في الطاء بلا قلقلة",["J46"])}
     if(u.sakt){if(u.c!=="ص"&&loc!=="69:28")add("السكت","سكتة لطيفة بلا تنفس عند الوصل، وتمنع الإدغام")}
     if(u.im)add("الإمالة","إمالة كبرى للألف والراء، ولا إمالة لحفص في غيرها");
@@ -1410,7 +1413,8 @@ function tajInfo(si,ay,wj){
   // لفظ الجلالة
   if(P.jal){let v="",src="";const w0=P.findIndex(u=>u.k==="W"),pre=w0>0?P[w0-1]:null;
     if(w0<0){v=L[0].c==="ء"?"a":"i"}else if(pre)v=pre.v;
-    else if(wj===0){v="a";src="عند البدء بها"}
+    else if(wj===0){v="a";src="عند البدء بها";if(ay>1){const B=tjAyah(si,ay-1),l=B.P.length-1,z=isMq(si,ay-1,l,B.L[l])?null:B.P[l][B.P[l].length-1],b=!z?"a":z.k==="M"?{"ا":"a","و":"u","ي":"i"}[z.t]:(z.tn||(z.iq&&!z.v))?"i":z.v||"a";
+      if(b==="i")add("ترقيق لام الجلالة","عند وصلها بالآية قبلها"+(z.tn?"، لأن نون التنوين تُكسر":"، بعد كسر"));else src="عند البدء بها، وعند وصلها بالآية قبلها"}}
     else{const pp=A.P[wj-1],z=pp[pp.length-1];v=!z?"a":z.k==="M"?{"ا":"a","و":"u","ي":"i"}[z.t]:(z.tn||(z.iq&&!z.v))?"i":z.v||"a";if(TJ_STOP.test(A.words[wj-1])&&v==="i"){add("تفخيم لام الجلالة","عند البدء بها");src="عند وصلها بما قبلها"}
       else if(z&&z.tn)src="لأن نون التنوين تُكسر وصلا"}
     add(v==="i"?"ترقيق لام الجلالة":"تفخيم لام الجلالة",src||(v==="i"?"بعد كسر":v==="u"?"بعد ضم":"بعد فتح"))}
@@ -1469,18 +1473,18 @@ const MQ_F={"ا":"ءلف","ل":"لام","م":"ميم","ص":"صاد","ر":"را",
 function harfs(si,ay,wj){const A=tjAyah(si,ay),L=A.L[wj],P=A.P[wj];if(!L)return[];const out=[],raw=A.words[wj],last=wj===A.words.length-1,stop=TJ_STOP.test(raw),loc=(si+1)+":"+ay;
   const put=(c,x)=>{const id=c+(x.md?"م":"")+(c==="ا"&&x.tf>0?"خ":"")+(x.gh?"غ":"")+(x.wq||"");const o=out.find(z=>z.id===id);if(o){for(const k in x)if(x[k]&&!o[k])o[k]=x[k];return}out.push({id,c,...x})};
   if(isMq(si,ay,wj,L)){L.forEach(l=>[...(MQ_F[l.c]||"")].forEach((c,i,a)=>{const lin=l.c==="ع"&&c==="ي";if("اوي".includes(c)&&!lin)put(c,{md:1});else put(c,{suk:i===a.length-1?1:0,lin})}));return out}
-  const N0=(A.P[wj+1]||[])[0],nb=last&&QURAN[si][ay]?tjAyah(si,ay+1).P[0][0]:null,rules=new Map(tajInfo(si,ay,wj).map(r=>[r.t,r.n]));
-  const tnw=u=>{if((u.tn||u.iq&&u.v)&&!last&&N0){const nc=N0.k==="C"?(TJ_HZ.includes(N0.c)?"ء":N0.c):"";if(u.iq)put("م",{gh:1,wq:"وصلا"});else if(!nc||"ءهعحغخ".includes(nc))put("ن",{suk:nc?1:0,wq:"وصلا"});else if(!N0.sh)put("ن",{gh:1,wq:"وصلا"})}};
+  const N0=(A.P[wj+1]||[])[0],nb=last?(QURAN[si][ay]?tjAyah(si,ay+1).P[0][0]:BSM_U):null,NX=last?nb:N0,rules=new Map(tajInfo(si,ay,wj).map(r=>[r.t,r.n]));
+  const tnw=u=>{if((u.tn||u.iq&&u.v)&&NX){const nc=NX.k==="C"?(TJ_HZ.includes(NX.c)?"ء":NX.c):"";if(u.iq)put("م",{gh:1,wq:"وصلا"});else if(!nc||"ءهعحغخ".includes(nc))put("ن",{suk:nc?1:0,wq:"وصلا"});else if(!NX.sh)put("ن",{gh:1,wq:"وصلا"})}};
   P.forEach((u,p)=>{const q=P[p+1]||(last?nb:N0),pv=P[p-1],fin=p===P.length-1;
     if(u.k==="W"){if(p===0&&(wj===0||TJ_STOP.test(A.words[wj-1])))put("ء",{});return}
-    if(u.k==="M"){const pc=pv&&pv.k==="C"?pv.c:"";put(u.t,{md:1,...(fin&&!last&&rules.has("حذف حرف المد وصلا")?{wq:"وقفا"}:{}),tf:u.t==="ا"?(TJ_ISTI.includes(pc)&&pc?1:pc==="ر"?(rules.has("الإمالة")?0:1):u.al&&rules.has("تفخيم لام الجلالة")?1:-1):0});return}
+    if(u.k==="M"){const pc=pv&&pv.k==="C"?pv.c:"";put(u.t,{md:1,...(fin&&rules.has("حذف حرف المد وصلا")?{wq:"وقفا"}:{}),tf:u.t==="ا"?(TJ_ISTI.includes(pc)&&pc?1:pc==="ر"?(rules.has("الإمالة")?0:1):u.al&&rules.has("تفخيم لام الجلالة")?1:-1):0});return}
     let c=TJ_HZ.includes(u.c)?"ء":u.c;if(c==="ى")c="ي";
     if(c==="ص"&&/تُقرأ بالسين/.test(rules.get("الصاد والسين")||""))c="س";
     if(c==="ة"){if(last||stop){put("ه",{wq:"وقفا"});put("ت",{wq:"وصلا"})}else{put("ت",{wq:"وصلا"});put("ه",{wq:"وقفا"})}tnw(u);return}
     if(!HR_N[c])return;
-    if(c==="ن"&&u.iq&&!u.v){put("م",{gh:1});return}
+    if(c==="ن"&&u.iq&&!u.v){if(fin&&(last||stop)){put("م",{gh:1,wq:"وصلا"});put("ن",{suk:1,fin:1,wq:"وقفا"})}else put("م",{gh:1});return}
     /* الحرف العاري من العلامات مدغم أو مخفى */
-    if(u.bare&&!fin||u.bare&&fin&&q&&q.k==="C"){if(q&&q.k==="C"&&q.sh&&loc!=="77:20")return;if("نم".includes(c)){put(c,{gh:1});return}}
+    if(u.bare&&!fin||u.bare&&fin&&q&&q.k==="C"){const w2=fin&&(last||stop);if(q&&q.k==="C"&&q.sh&&loc!=="77:20"){if(w2)put(c,{suk:1,fin:1,wq:"وقفا"});return}if("نم".includes(c)){if(w2){put(c,{gh:1,wq:"وصلا"});put(c,{suk:1,fin:1,wq:"وقفا"})}else put(c,{gh:1});return}}
     put(c,{suk:u.suk||u.bare?1:0,fin:fin?1:0,lin:"وي".includes(c)&&u.suk&&pv&&pv.k==="C"&&pv.v==="a"?1:0,sh:u.sh?1:0});
     if(c==="ص"&&/بالصاد والسين/.test(rules.get("الصاد والسين")||""))put("س",{});
     if(u.sil)put(u.v==="u"?"و":"ي",{md:1});

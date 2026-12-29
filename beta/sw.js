@@ -1,5 +1,5 @@
 /* سجل الحلقة: حفظ الصفحة ومكتباتها على الجهاز للعمل دون اتصال */
-const V = 'halaqa-beta-54';
+const V = 'halaqa-beta-55';
 const LOCAL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './mushaf-f44a13eed7.json', './poems.json', './qr.js'];
 const REMOTE = [
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',

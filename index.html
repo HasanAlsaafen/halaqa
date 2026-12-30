@@ -334,7 +334,7 @@ th{font-weight:700;background:var(--soft)}
 #mus .askh{display:flex;justify-content:space-between;align-items:center;gap:8px}#mus .askh small{color:var(--mute);font-size:14px;font-weight:600}#mus .ask p{margin:0}
 #mus .askq{font-size:16px;line-height:1.7}#mus .askw1{background:none;border:0;color:var(--ink);min-height:0;padding:0 2px;font:400 23px/1.5 "QPC Hafs","Amiri Quran","Amiri",serif}
 #mus .ask .row2,.errpick .row2{display:flex;gap:8px;flex-wrap:wrap}#mus .ask .row2 button{flex:1;min-height:46px}#mus .foot{margin-top:0}
-#mus .askb{min-height:44px;justify-self:start;padding:0 16px}#mus .aska{font-size:16px;font-weight:600;line-height:1.7}#mus .ask .emv{font-size:14.5px;line-height:1.8}#mus .askno{color:var(--bad)}.wjl{margin:0;padding-inline-start:22px;font-size:16px;line-height:1.65}.wjl .pf{font-weight:600}.wjl .pf b{color:var(--green)}#mus .wjn,#mus .wjs{margin:0;font-size:14.5px;line-height:1.6}#mus .wjs{color:var(--mute);font-size:13.5px}.wjv{font-size:15px;line-height:1.7}.wjv summary{cursor:pointer;min-height:40px;list-style:none;display:block;padding:4px 0}.wjv summary::-webkit-details-marker{display:none}.wjv summary b{color:var(--green)}.wjv summary i{font-style:normal;font-weight:600;color:var(--green);border-bottom:1px solid;margin-inline-start:8px;white-space:nowrap}.wjv p{margin:0 0 6px}#mus .ask .askr{position:sticky;bottom:-10px;background:var(--paper);padding:6px 0 10px;margin-bottom:-10px}#mus:has(.askr) .foot .sel,#mus:has(.askr) .foot .erevb{display:none}.wjd .equick{width:100%;margin-top:6px}
+#mus .askb{min-height:44px;justify-self:start;padding:0 16px}#mus .aska{font-size:16px;font-weight:600;line-height:1.7}#mus .ask .emv{font-size:14.5px;line-height:1.8}#mus .askno{color:var(--bad)}@media (max-height:620px){#mus:has(.askl) .foot .sel{display:none}}#mus .askl{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}#mus .askl button{flex:none;min-height:44px;padding:2px 10px;background:none;color:var(--ink);border:1px solid var(--rule);border-radius:8px;display:grid;justify-items:center;gap:0}#mus .askl button.on{border:2px solid var(--gold);background:var(--soft)}#mus .askl span{font:400 18px/1.35 "QPC Hafs","Amiri Quran","Amiri",serif}#mus .askl small{color:var(--mute);font-size:12.5px;line-height:1.3}.wjl{margin:0;padding-inline-start:22px;font-size:16px;line-height:1.65}.wjl .pf{font-weight:600}.wjl .pf b{color:var(--green)}#mus .wjn,#mus .wjs{margin:0;font-size:14.5px;line-height:1.6}#mus .wjs{color:var(--mute);font-size:13.5px}.wjv{font-size:15px;line-height:1.7}.wjv summary{cursor:pointer;min-height:40px;list-style:none;display:block;padding:4px 0}.wjv summary::-webkit-details-marker{display:none}.wjv summary b{color:var(--green)}.wjv summary i{font-style:normal;font-weight:600;color:var(--green);border-bottom:1px solid;margin-inline-start:8px;white-space:nowrap}.wjv p{margin:0 0 6px}#mus .ask .askr{position:sticky;bottom:-10px;background:var(--paper);padding:6px 0 10px;margin-bottom:-10px}#mus:has(.askr) .foot .sel,#mus:has(.askr) .foot .erevb{display:none}.wjd .equick{width:100%;margin-top:6px}
 #mus .w.askw{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--gold) 60%,transparent)}.shq{color:var(--green);font-weight:600}
 #mus .ephint{color:var(--mute);font-size:14px}
 #mus .w.flash,#mus .ay.flash{outline:3px solid var(--perr);outline-offset:2px;background:var(--soft)}
@@ -1587,7 +1587,7 @@ async function openMus(sid,stage){
   const st=S.students.find(x=>x.id===sid);if(!st)return;
   if(me()&&!getSess()&&cur.date===today&&stage!=="next"){try{localStorage.setItem(sessKey(),JSON.stringify({start:Date.now()}))}catch(_){}}
   const r=S.records[rid(cur.date,sid)],g=reached(sid),a=alloc(),pn=isP(me())?activeNext(st):null;M.warned=false;
-  Object.assign(M,{sid,t0:Date.now(),allot:a?a.per:0,tab:isP(me())?"p":"q",errMode:false,perrOpen:false,perrCat:"",asked:new Set(),ask:null,askOpen:false,qerr:r&&Array.isArray(r.qerr)?[...r.qerr]:[],perr:r&&Array.isArray(r.perr)?[...r.perr]:[],stage:"",isTest:!!(r&&r.ptest)||!!(pn&&pn.k==="t"&&!(r&&r.poem)),tres:r&&r.ptres||""});
+  Object.assign(M,{sid,t0:Date.now(),allot:a?a.per:0,tab:isP(me())?"p":"q",errMode:false,perrOpen:false,perrCat:"",asked:new Set(),askPick:"",askKeep:null,ask:null,askOpen:false,qerr:r&&Array.isArray(r.qerr)?[...r.qerr]:[],perr:r&&Array.isArray(r.perr)?[...r.perr]:[],stage:"",isTest:!!(r&&r.ptest)||!!(pn&&pn.k==="t"&&!(r&&r.poem)),tres:r&&r.ptres||""});
   M.chain=null;
   if(r&&r.surah){M.surah=M.qs=r.surah;M.qe=r.esurah||r.surah;M.a=r.from||null;M.b=r.to||null}else{M.surah=M.qs=M.qe=g.q&&g.q.nx?g.q.nx.s:(g.q?g.q.s:"الفاتحة");M.a=g.q&&g.q.nx?g.q.nx.a:null;M.b=null}
   if(r&&r.poem){M.poem=r.poem;M.pf=r.pfrom||null;M.pt=r.pto||null}
@@ -1745,22 +1745,24 @@ const wjHTML=x=>`<ol class="wjl">${x.w.map((t,i)=>`<li${!x.nf&&!i?' class="pf"':
 const wjDal=x=>{if(!x.v.length)return"";const q=x.q||{},k=x.v.filter(v=>q[v]);return`<details class="wjv"><summary><b>الدليل:</b> ${k.map(v=>`${v[0]==="J"?"الجزرية":"الشاطبية"} ${v.slice(1)}: «${esc(q[v])}»`).join("، ")}<i>نص البيت</i></summary>${x.v.map(v=>`<p>${esc(tajVerse(v))}</p>`).join("")}</details>`};
 let ASKL=null;
 function askList(){if(ASKL)return ASKL;if(!QURAN)return[];const L=[],push=(si,ay,wj,o)=>{if(!L.some(x=>x.si===si&&x.ay===ay&&x.wj===wj&&x.t===o.t))L.push({si,ay,wj,id:si+":"+ay+":"+wj+o.t[0],...o})},each=(loc,f)=>{const[a,b]=loc.split(":").map(Number);(QURAN[a-1][b-1]||"").split(" ").forEach((w,j)=>f(a-1,b,j))};
-  for(const n in MMX){let one={};for(const loc in MMX[n].p||{})each(loc,(si,ay,j)=>mmInfo(si,ay,j).forEach(i=>{if(i.n!==n||!i.nm||!i.first||one[loc])return;one[loc]=1;push(si,ay,j,{t:i.t,i,mm:1})}))}
-  for(const n in TA_L)for(const loc in TA_L[n])each(loc,(si,ay,j)=>{const r=taInfo(si,ay,j);if(r&&r.nm)push(si,ay,j,{t:"التاء المفتوحة",i:r})});
+  for(const n in MMX){let one={};for(const loc in MMX[n].p||{})each(loc,(si,ay,j)=>mmInfo(si,ay,j).forEach(i=>{if(i.n!==n||!i.nm||!i.first||one[loc])return;one[loc]=1;push(si,ay,j,{t:i.t,i,mm:1,nw:n})}))}
+  for(const n in TA_L)for(const loc in TA_L[n])each(loc,(si,ay,j)=>{const r=taInfo(si,ay,j);if(r&&r.nm)push(si,ay,j,{t:"التاء المفتوحة",i:r,nw:n})});
   WJ_AT.forEach((r,k)=>{if(!r.first)return;const[a,b,j]=k.split(":").map(Number);push(a-1,b,j,{t:r.x.t,wj2:r.x,g:r.x.g,id:k+"w"})});
   return ASKL=L.sort((a,b)=>a.si-b.si||a.ay-b.ay||a.wj-b.wj)}
 const askEl=x=>{const a=$("#ay"+x.si+"_"+x.ay);return a&&a.querySelector(`.w[data-w="${x.wj}"]`)};
-/* أول موضع ظاهر على الشاشة أو قريب تحتها، ولم يُسأل عنه بعد */
-function askNear(){const pg=$("#mpage"),bx=$("#mask");if(!pg||!M.chain)return null;const r=pg.getBoundingClientRect(),h=r.height+(bx?bx.offsetHeight:0),lim=r.top+h*1.3;
-  for(const x of askList()){if(!M.chain.includes(x.si)||M.asked.has(x.id)||x.g&&M.asked.has("g:"+x.g))continue;const w=askEl(x);if(!w)continue;const q=w.getBoundingClientRect();if(q.bottom>r.top+6&&q.top<lim)return x}return null}
-function askDone(){if(M.ask){M.asked.add(M.ask.id);if(M.ask.g)M.asked.add("g:"+M.ask.g)}M.ask=null;M.askOpen=false;paintAsk(true)}
+/* المواضع الظاهرة على الشاشة أو القريبة تحتها، مما لم يُسأل عنه بعد، بترتيب القراءة */
+function askNears(){const pg=$("#mpage"),bx=$("#mask"),L=[];if(!pg||!M.chain)return L;const r=pg.getBoundingClientRect(),h=r.height+(bx?bx.offsetHeight:0),lim=r.top+h*1.3,kp=M.askKeep&&Math.abs(pg.scrollTop-M.askKeep.top)<h*.6?M.askKeep.ids:null;
+  for(const x of askList()){if(!M.chain.includes(x.si)||M.asked.has(x.id)||x.g&&M.asked.has("g:"+x.g))continue;const w=askEl(x);if(!w)continue;const q=w.getBoundingClientRect();if((q.bottom>r.top+6&&q.top<lim||kp&&kp.has(x.id))&&!(x.g&&L.some(y=>y.g===x.g)))L.push(x)}return L}
+const askPickOf=L=>L.find(x=>x.id===M.askPick)||L[0]||null,askNear=()=>askPickOf(askNears());
+/* إذا أصاب، فالسؤال نفسه المكرر على الشاشة (الكلمة ذاتها والحكم ذاته) لا يُعاد */
+function askDone(ok){const x=M.ask;if(x){if(ok&&!x.wj2)askNears().forEach(y=>{if(!y.wj2&&y.t===x.t&&y.nw===x.nw)M.asked.add(y.id)});M.asked.add(x.id);if(x.g)M.asked.add("g:"+x.g)}M.ask=null;M.askPick="";M.askOpen=false;paintAsk(true)}
 function askQ(x){const W=QURAN[x.si][x.ay-1].split(" "),cl=t=>qd(String(t||"").replace(/[\u06D6-\u06DE\u06E9]/g,""));
   if(x.wj2){const y=x.wj2,n=y.w.length;return{w:cl(W[x.wj]),q:`${n===2?"فيها وجهان":"فيها ثلاثة أوجه"}${y.on?" "+y.on:""}. ما ${n===2?"هما":"هي"}؟${y.nf&&!/اختُلف/.test(y.nf)?"":" وأيهما المقدَّم؟"}`}}
   if(!x.mm)return{w:cl(W[x.wj])+(W[x.wj+1]?" "+cl(W[x.wj+1]):""),q:"كيف رُسمت تاؤها؟ وكيف يوقف عليها؟"};
   return{w:cl(W[x.wj])+" "+cl(W[x.wj+1])+(x.t==="مقطوع"&&W[x.wj+2]?" "+cl(W[x.wj+2]):""),q:x.i.n==="مال"?"لام الجر هنا: مقطوعة أم موصولة؟":`«${x.i.n}» هنا: مقطوعة أم موصولة؟`}}
-function paintAsk(force){const bx=$("#mask");if(!bx||M.tab!=="q"||M.stage==="next")return;const n=M.askOpen&&M.ask?M.ask:askNear();
-  if(!force&&(n&&n.id)===(M.ask&&M.ask.id))return;M.ask=n;if(!n){M.askOpen=false;bx.hidden=true;bx.innerHTML="";return}
-  const {w,q}=askQ(n);let h=`<div class="askh"><small>${n.wj2?"كلمة فيها أكثر من وجه":"اقترب موضع سؤال"}: ${esc(SURAH[n.si])} ${n.ay}</small><button class="txt" data-a="askskip">تخطي</button></div><p class="askq"><button class="askw1" data-a="askgo" aria-label="الانتقال إلى الموضع">${esc(w)}</button> ${esc(q)}</p>`;
+function paintAsk(force){const bx=$("#mask");if(!bx||M.tab!=="q"||M.stage==="next")return;const L=askNears(),n=M.askOpen&&M.ask?M.ask:askPickOf(L),sg=L.map(x=>x.id).join();
+  if(!force&&(n&&n.id)===(M.ask&&M.ask.id)&&sg===M.askSg)return;M.ask=n;M.askSg=sg;if(!n){M.askOpen=false;bx.hidden=true;bx.innerHTML="";return}
+  const {w,q}=askQ(n);let h=`<div class="askh"><small>${n.wj2?"كلمة فيها أكثر من وجه":"اقترب موضع سؤال"}: ${esc(SURAH[n.si])} ${n.ay}</small><button class="txt" data-a="askskip">تخطي</button></div>${L.length>1&&L.includes(n)?`<div class="askl" role="group" aria-label="المواضع القريبة">${L.map(x=>`<button data-a="askto" data-id="${esc(x.id)}" class="${x===n?"on":""}" aria-pressed="${x===n}"><span>${esc(askQ(x).w)}</span><small>${x.wj2?"الأوجه":x.mm?"القطع والوصل":"التاء"}</small></button>`).join("")}</div>`:""}<p class="askq"><button class="askw1" data-a="askgo" aria-label="الانتقال إلى الموضع">${esc(w)}</button> ${esc(q)}</p>`;
   if(!M.askOpen)h+=`<button class="lite askb" data-a="askshow">أظهر الجواب</button>`;
   else if(n.wj2){const y=n.wj2;h+=`${wjHTML(y)}${wjDal(y)}<div class="row2 askr"><button data-a="askok">أصاب</button><button class="lite askno" data-a="askbad">أخطأ، سجّله</button></div>`;if(!POEMS&&y.v.length)loadPoems().then(()=>M.ask===n&&paintAsk(true)).catch(()=>{})}
   else{const v=n.i.v.filter(k=>k[0]==="J");h+=`<p class="aska">${esc(n.mm?mmNote(n.i):n.i.n)}.</p><div class="row2"><button data-a="askok">أصاب</button><button class="lite askno" data-a="askbad">أخطأ، سجّله</button></div>${v.slice(0,2).map(k=>dalHTML([],k,n.i.q[k])).join("")}`;if(!POEMS)loadPoems().then(()=>M.ask===n&&paintAsk(true)).catch(()=>{})}
@@ -1944,7 +1946,8 @@ document.addEventListener("click",e=>{
   else if(a==="elet"){const d=b.closest(".errpick");if(d)errLet(d,+b.dataset.i)}
   else if(a==="esub"){const d=b.closest(".errpick");if(d)errSub(d,b.dataset.t)}
   else if(a==="askshow"){M.askOpen=true;paintAsk(true);askSee()}
-  else if(a==="askskip"||a==="askok"){askDone()}
+  else if(a==="askskip"||a==="askok"){askDone(a==="askok")}
+  else if(a==="askto"){/* ما سبق في القائمة يبقى فيها ولو خرج من الشاشة بالانتقال */const kp=new Set(askNears().map(x=>x.id));M.askPick=b.dataset.id;M.ask=null;M.askOpen=false;paintAsk(true);askSee();M.askKeep={ids:kp,top:$("#mpage").scrollTop};paintAsk(true)}
   else if(a==="askbad"){const x=M.ask;askDone();if(x){M.ep=null;errAdd({k:errKey("q",x.si,x.ay,x.wj),t:x.wj2?x.t+": "+WJ_E:x.t,w:qWord(x.si,x.ay,x.wj)})}}
   else if(a==="askgo"){const x=M.ask,w=x&&askEl(x);if(w){w.scrollIntoView({block:"center",behavior:"smooth"});w.classList.add("flash");setTimeout(()=>w.classList.remove("flash"),2200)}}
   else if(a==="eback"){const e=M.ep;if(e)errPick("q",e.x,e.y,e.wj)}

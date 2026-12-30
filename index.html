@@ -1116,7 +1116,7 @@ function tickMine(){clearInterval(mineTimer);const f=()=>{if(view()!=="mine"||!$
 let QURAN=null,qp=null;
 /* نص المصحف: نص مجمع الملك فهد (حفص، الإصدار 18)، مقابَل حرفا حرفا وحركة حركة على نص تنزيل.
    بصمة الملف تُفحص عند كل تحميل، فإن تغيّر منه حرف واحد لم يُعرض. لا تُغيَّر البصمة إلا بعد إعادة المقابلة كاملة. */
-const MSH_F="mushaf-f44a13eed7.json",MSH_H="f44a13eed72f4b00e51f3b17d0f86dd8e4b999c524d6ab96d726509f8ca1e3b7";
+const MSH_F="mushaf-c855f125e5.json",MSH_H="c855f125e574e7caa2e95e913caff3e9120387bb79f9b728d506d8999a83f2c4";
 function loadQuran(){if(QURAN)return Promise.resolve(QURAN);if(qp)return qp;
   qp=fetch(MSH_F).then(async r=>{if(!r.ok)throw 0;const b=await r.arrayBuffer();
     if(window.crypto&&crypto.subtle){const d=[...new Uint8Array(await crypto.subtle.digest("SHA-256",b))].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -1686,7 +1686,9 @@ function qPages(i){if(QSEGC[i])return QSEGC[i];const out=[],s0=QOFF[i],s1=QOFF[i
   return QSEGC[i]=out}
 const QH={w:0,k:0,m:{}};let QIO=null,QMT=0,QLS=0;
 const qEst=(key,c)=>QH.m[key]||Math.max(60,Math.round(c*(QH.k||2.2)));
-function qBlock(i){return`<div class="sname" data-si="${i}">سورة ${esc(SURAH[i])}</div>${i>0&&i!==8?`<div class="basmala">${qd(QURAN[0][0])}</div>`:""}${qPages(i).map((g,x)=>`<div class="qpg" data-s="${i}" data-x="${x}" style="height:${qEst(i+"_"+x,g.c)}px"></div>`).join("")}`}
+/* بسملة التين والقدر باؤها مشددة في المصحف: قبلها ﴿فارغب﴾ و﴿واقترب﴾، فتدغم الباء في الباء وصلا */
+const qBsm=i=>i===94||i===96?QURAN[0][0].replace("\u0628\u0650","\u0628\u0651\u0650"):QURAN[0][0];
+function qBlock(i){return`<div class="sname" data-si="${i}">سورة ${esc(SURAH[i])}</div>${i>0&&i!==8?`<div class="basmala">${qd(qBsm(i))}</div>`:""}${qPages(i).map((g,x)=>`<div class="qpg" data-s="${i}" data-x="${x}" style="height:${qEst(i+"_"+x,g.c)}px"></div>`).join("")}`}
 function qPageHTML(i,g){const ay=QURAN[i];let h=`<div class="qtext">`;
   for(let n=g.a;n<=g.b;n++)h+=`<span class="ay" data-a="ayah" data-s="${i}" data-n="${n}" id="ay${i}_${n}">${ay[n-1].split(" ").map((x,j)=>`<span class="w" data-w="${j}">${esc(qd(x))}</span>`).join(" ")} <span class="an">﴿${n}﴾</span></span> `;
   return h+`</div>${g.end?`<div class="pno">صفحة ${g.p}</div>`:""}`}

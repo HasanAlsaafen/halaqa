@@ -1,6 +1,6 @@
 /* سجل الحلقة: حفظ الصفحة ومكتباتها على الجهاز للعمل دون اتصال */
-const V = 'halaqa-v63';
-const LOCAL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './mushaf-f44a13eed7.json', './poems.json'];
+const V = 'halaqa-v64';
+const LOCAL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './mushaf-c855f125e5.json', './poems.json'];
 const REMOTE = [
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js',

@@ -1746,7 +1746,7 @@ const wjDal=x=>{if(!x.v.length)return"";const q=x.q||{},k=x.v.filter(v=>q[v]);re
 let ASKL=null;
 function askList(){if(ASKL)return ASKL;if(!QURAN)return[];const L=[],push=(si,ay,wj,o)=>{if(!L.some(x=>x.si===si&&x.ay===ay&&x.wj===wj&&x.t===o.t))L.push({si,ay,wj,id:si+":"+ay+":"+wj+o.t[0],...o})},each=(loc,f)=>{const[a,b]=loc.split(":").map(Number);(QURAN[a-1][b-1]||"").split(" ").forEach((w,j)=>f(a-1,b,j))};
   for(const n in MMX){let one={};for(const loc in MMX[n].p||{})each(loc,(si,ay,j)=>mmInfo(si,ay,j).forEach(i=>{if(i.n!==n||!i.nm||!i.first||one[loc])return;one[loc]=1;push(si,ay,j,{t:i.t,i,mm:1,nw:n})}))}
-  for(const n in TA_L)for(const loc in TA_L[n])each(loc,(si,ay,j)=>{const r=taInfo(si,ay,j);if(r&&r.nm)push(si,ay,j,{t:"التاء المفتوحة",i:r,nw:n})});
+  for(const n in TA_L)for(const loc in TA_L[n])each(loc,(si,ay,j)=>{const r=taInfo(si,ay,j);if(r&&r.nm&&MM_SK(QURAN[si][ay-1].split(" ")[j]).replace(/\u0651/g,"").endsWith(n))push(si,ay,j,{t:"التاء المفتوحة",i:r,nw:n})});
   WJ_AT.forEach((r,k)=>{if(!r.first)return;const[a,b,j]=k.split(":").map(Number);push(a-1,b,j,{t:r.x.t,wj2:r.x,g:r.x.g,id:k+"w"})});
   return ASKL=L.sort((a,b)=>a.si-b.si||a.ay-b.ay||a.wj-b.wj)}
 const askEl=x=>{const a=$("#ay"+x.si+"_"+x.ay);return a&&a.querySelector(`.w[data-w="${x.wj}"]`)};

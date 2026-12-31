@@ -713,7 +713,7 @@ function vSheikhs(){
     <div class="two"><label class="f">تعديل المغرب (دقائق)<input id="c-madj" type="number" inputmode="numeric" step="1" value="${(S.cfg||{}).madj??ADJ0.madj}"></label><label class="f">تعديل العشاء (دقائق)<input id="c-iadj" type="number" inputmode="numeric" step="1" value="${(S.cfg||{}).iadj??ADJ0.iadj}"></label></div>
     <button data-a="cfgsave" style="width:100%;margin-top:10px">حفظ</button></div>`}
   h+=bkCard();
-  h+=`<h2 class="sec">بيانات التجربة</h2><div class="card"><p style="margin-top:0">الحذف يشمل كل الطلاب وسجلات الحضور والتسميع والدروس، في النسختين. المشايخ والقصائد لا تُحذف. تُحفظ نسخة احتياطية قبل الحذف، ولا يتم إن تعذر حفظها.</p>
+  h+=`<h2 class="sec">بيانات التجربة</h2><div class="card"><p style="margin-top:0">الحذف يشمل كل الطلاب وسجلات الحضور والتسميع والدروس في هذه النسخة وحدها. المشايخ والقصائد لا تُحذف. تُحفظ نسخة احتياطية قبل الحذف، ولا يتم إن تعذر حفظها.</p>
     <label class="f">للتأكيد اكتب كلمة: احذف<input id="wipe-in" autocomplete="off"></label>
     <button class="warn" data-a="wipe" style="width:100%;margin-top:10px">حذف كل بيانات الطلاب (${S.students.length} طالبا، ${Object.keys(S.records).length} سجلا)</button>
     <button data-a="demo" style="width:100%;margin-top:10px"${QSH().length?"":" disabled"}>إضافة بيانات تجريبية (20 طالبا مع تسميع آخر عشرة دروس وأخطائها)</button></div>`;
@@ -922,8 +922,10 @@ async function addDemo(){
   clearIdx();PROG=null;render();toast("أُضيفت بيانات تجريبية")}
 
 /* ---------- حسابات المشايخ ---------- */
-let ROLE=null;try{ROLE=JSON.parse(localStorage.getItem("halaqa-role")||"null")}catch(_){}
-const setRole=r=>{ROLE=r;try{r?localStorage.setItem("halaqa-role",JSON.stringify(r)):localStorage.removeItem("halaqa-role")}catch(_){}};
+/* الدخول محفوظ لكل رابط وحده: من دخل في نسخة لا يُعد داخلا في غيرها ولو كان المتصفح نفسه. الحفظ القديم المشترك يُلغى. */
+const roleK=()=>syK().replace("halaqa-sync:","halaqa-role:");
+let ROLE=null;try{localStorage.removeItem("halaqa-role");ROLE=JSON.parse(localStorage.getItem(roleK())||"null")}catch(_){}
+const setRole=r=>{ROLE=r;try{r?localStorage.setItem(roleK(),JSON.stringify(r)):localStorage.removeItem(roleK())}catch(_){}};
 const LG={who:"",step:""};
 async function pinHash(id,pin){const k=new URLSearchParams(location.search).get("k")||"";const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(k+":"+id+":"+pin));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function whoUI(){const e=$("#who");if(!e)return;

@@ -713,10 +713,10 @@ function vSheikhs(){
     <div class="two"><label class="f">تعديل المغرب (دقائق)<input id="c-madj" type="number" inputmode="numeric" step="1" value="${(S.cfg||{}).madj??ADJ0.madj}"></label><label class="f">تعديل العشاء (دقائق)<input id="c-iadj" type="number" inputmode="numeric" step="1" value="${(S.cfg||{}).iadj??ADJ0.iadj}"></label></div>
     <button data-a="cfgsave" style="width:100%;margin-top:10px">حفظ</button></div>`}
   h+=bkCard();
-  h+=`<h2 class="sec">بيانات التجربة</h2><div class="card"><p style="margin-top:0">الحذف يشمل كل الطلاب وسجلات الحضور والتسميع والدروس في هذه النسخة وحدها. المشايخ والقصائد لا تُحذف. تُحفظ نسخة احتياطية قبل الحذف، ولا يتم إن تعذر حفظها.</p>
+  h+=`<h2 class="sec">${isTrial()?"بيانات التجربة":"حذف بيانات الطلاب"}</h2><div class="card"><p style="margin-top:0">الحذف يشمل كل الطلاب وسجلات الحضور والتسميع والدروس في هذه النسخة وحدها. المشايخ والقصائد لا تُحذف. تُحفظ نسخة احتياطية قبل الحذف، ولا يتم إن تعذر حفظها.</p>
     <label class="f">للتأكيد اكتب كلمة: احذف<input id="wipe-in" autocomplete="off"></label>
     <button class="warn" data-a="wipe" style="width:100%;margin-top:10px">حذف كل بيانات الطلاب (${S.students.length} طالبا، ${Object.keys(S.records).length} سجلا)</button>
-    <button data-a="demo" style="width:100%;margin-top:10px"${QSH().length?"":" disabled"}>إضافة بيانات تجريبية (20 طالبا مع تسميع آخر عشرة دروس وأخطائها)</button></div>`;
+    ${isTrial()?`<button data-a="demo" style="width:100%;margin-top:10px"${QSH().length?"":" disabled"}>إضافة بيانات تجريبية (20 طالبا مع تسميع آخر عشرة دروس وأخطائها)</button>`:""}</div>`;
   return h;
 }
 
@@ -2049,7 +2049,7 @@ document.addEventListener("click",e=>{
     if(BK.col&&!b.dataset.ok){b.disabled=true;toast("تُحفظ نسخة احتياطية قبل الحذف...");bkSafe().then(ok=>{if(!ok)throw 0;b.disabled=false;b.dataset.ok=1;b.click()}).catch(()=>{b.disabled=false;toast("لم يُحذف شيء: يلزم اتصال بالإنترنت لحفظ نسخة قبل الحذف")});return}
     S.students.forEach(x=>w(db.doc("students/"+x.id).delete()));Object.keys(S.records).forEach(k=>w(db.doc("records/"+k).delete()));Object.keys(S.sessions).forEach(k=>w(db.doc("sessions/"+k).delete()));
     S.students=[];S.records={};S.sessions={};clearIdx();PROG=null;render();toast("حُذفت بيانات الطلاب")}
-  else if(a==="demo")addDemo();
+  else if(a==="demo"){if(isTrial())addDemo()}
   else if(a==="bknow"){toast("جارٍ حفظ النسخة...");bkServer(true).then(r=>{toast(r?"حُفظت نسخة على الخادم":SY.on?"لم يتغير شيء منذ آخر نسخة":"يلزم اتصال بالإنترنت");render()}).catch(()=>toast("تعذر حفظ النسخة. تأكد من الاتصال."))}
   else if(a==="bkfile")bkFile().catch(()=>toast("تعذر حفظ الملف"));
   else if(a==="bkpick"){toast("جارٍ فتح النسخة...");bkPick(b.dataset.s).catch(x=>toast((x&&x.message)||"تعذر فتح النسخة"))}

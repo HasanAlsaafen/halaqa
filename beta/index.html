@@ -202,7 +202,7 @@ th{font-weight:700;background:var(--soft)}
 
 <style>
 .qrcard{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;margin:14px 0}.qrcard p{margin:2px 0 10px;color:var(--mute);font-size:15px}
-.qrcard .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qrcard button{color:var(--ink);border-color:var(--green)}
+.qrcard .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qrcard button{color:var(--ink);border-color:var(--green)}.qrcard button[data-a=biotest]{color:var(--on)}
 #qrx{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;align-items:flex-start;justify-content:center;overflow:auto}
 #qrx .qxb{width:100%;max-width:520px;padding:calc(18px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;text-align:center}
 #qrx h3{font-size:24px}#qrx p{margin:0;line-height:1.7}#qrx .qxn{color:var(--mute);font-size:15px}
@@ -720,7 +720,7 @@ function vSheikhs(){
   h+=`<h2 class="sec">ضبط أوقات الأذان</h2><div class="card"><p style="margin-top:0">أوقات الأذان تقريبية، والعبرة بأذان المسجد. يحسب التطبيق المغرب والعشاء فلكيا لمدينة ${esc(CITY)}. اليوم: المغرب <b>${hhmm(m)}</b>، والعشاء <b>${hhmm(i)}</b>. إن اختلف أذان مسجدكم فأضف الفرق بالدقائق (موجبا للتأخير، وسالبا للتقديم).</p>
     <div class="two"><label class="f">تعديل المغرب (دقائق)<input id="c-madj" type="number" inputmode="numeric" step="1" value="${(S.cfg||{}).madj??ADJ0.madj}"></label><label class="f">تعديل العشاء (دقائق)<input id="c-iadj" type="number" inputmode="numeric" step="1" value="${(S.cfg||{}).iadj??ADJ0.iadj}"></label></div>
     <button data-a="cfgsave" style="width:100%;margin-top:10px">حفظ</button></div>`}
-  h+=bkCard();
+  h+=bkCard()+(()=>{const c=bioCard();return c?`<h2 class="sec">دخول المسؤول</h2>${c}`:""})();
   h+=`<h2 class="sec">${isTrial()?"بيانات التجربة":"حذف بيانات الطلاب"}</h2><div class="card"><p style="margin-top:0">الحذف يشمل كل الطلاب وسجلات الحضور والتسميع والدروس في هذه النسخة وحدها. المشايخ والقصائد لا تُحذف. تُحفظ نسخة احتياطية قبل الحذف، ولا يتم إن تعذر حفظها.</p>
     <label class="f">للتأكيد اكتب كلمة: احذف<input id="wipe-in" autocomplete="off"></label>
     <button class="warn" data-a="wipe" style="width:100%;margin-top:10px">حذف كل بيانات الطلاب (${S.students.length} طالبا، ${Object.keys(S.records).length} سجلا)</button>
@@ -957,27 +957,47 @@ const bioSave=o=>{try{localStorage.setItem(BIO_K(),JSON.stringify(o))}catch(_){}
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const bioDoc=who=>who==="_admin"?S.admin:S.sheikhs.find(x=>x.id===who);
 function bioOf(who){const r=bioAll()[who],d=bioDoc(who);if(!r||!d||!d.pin)return null;if(r.pin!==d.pin){const o=bioAll();delete o[who];bioSave(o);return null}return r}
-let BIO_OK=false;try{window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v=>{BIO_OK=!!v}).catch(()=>{})}catch(_){}
+let BIO_OK=false;try{window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v=>{BIO_OK=!!v;if(v&&S.ready&&ROLE)render()}).catch(()=>{})}catch(_){}
 function finishLogin(who){const isA=who==="_admin";setRole(isA?{t:"admin"}:{t:"sheikh",id:who});LG.who="";
   if(!isA){location.hash="mine";loadQuran().catch(()=>{})}else if(location.hash==="#mine")location.hash="today";render();toast("أهلا وسهلا")}
 /* لا سبيل إلى معرفة هل المفتاح ما زال على الهاتف إلا بطلبه، وطلبُ المفقود يُظهر نافذة «Scan QR Code» المربكة.
-   لذلك تُطلب البصمة تلقائيا فقط إن نجحت آخر مرة على هذا الجهاز، وإلا فبزرها. وبعد فشلين متتاليين يُنسى المفتاح ويُعرض التفعيل من جديد بعد الدخول بالرمز. */
-const bioMark=(who,ok)=>{const o=bioAll(),r=o[who];if(!r)return;if(ok){r.ok=1;r.bad=0}else{r.ok=0;r.bad=(r.bad||0)+1;if(r.bad>=2)delete o[who]}bioSave(o);return!o[who]};
-async function bioLogin(who){const r=bioOf(who);if(!r)return false;
-  try{const c=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:"public-key",id:unb64(r.id),transports:["internal"]}],userVerification:"required",timeout:60000}});
-    const f=new Uint8Array(c.response.authenticatorData)[32];if(!(f&4)){toast("لم يتم التحقق، ادخل بالرمز");return false}/* التأكد أن الهاتف تحقق من صاحبه */
-    bioMark(who,true);finishLogin(who);return true}catch(_){const gone=bioMark(who,false);toast(gone?"بصمة هذا الهاتف لم تعد تعمل. ادخل بالرمز، ثم فعّلها من جديد.":"لم تتم البصمة. ادخل بالرمز.");if(LG.who===who&&!ROLE){render();setTimeout(()=>{const i=$("#pin1");i&&i.focus()},50)}return false}}
+   لذلك: تُجرَّب البصمة فور تفعيلها، ولا تُطلب تلقائيا إلا إن نجحت آخر مرة على هذا الجهاز، وإلا فبزرها.
+   والمفتاح يحمل هوية ثابتة للشيخ في هذا الرابط وحده، فلا يمحو مفتاحُ نسخةٍ مفتاحَ الأخرى، والموقع واحد. */
+const BIO_U={},bioPrep=who=>{if(who&&!BIO_U[who])crypto.subtle.digest("SHA-256",new TextEncoder().encode("halaqa-pk|"+BIO_K()+"|"+who)).then(x=>{BIO_U[who]=new Uint8Array(x)}).catch(()=>{})};
+const BIO_P={"fbfc3007-154e-4ecc-8c0b-6e020557d7bd":"كلمات السر في الآيفون","dd4ec289-e01d-41c9-bb89-70fa845d4bf2":"كلمات السر في الآيفون","ea9b8d66-4d01-1d21-3ce4-b6b48cb575d4":"حساب Google"};
+const bioMark=(who,ok)=>{const o=bioAll(),r=o[who];if(!r)return true;if(ok){r.ok=1;r.bad=0}else{r.ok=0;r.bad=(r.bad||0)+1;
+  if(r.bad>=(!IOS?3:r.v===2?2:1)){delete o[who];try{const k=BIO_K()+":no",n=JSON.parse(localStorage.getItem(k)||"{}");delete n[who];localStorage.setItem(k,JSON.stringify(n))}catch(_){}}}bioSave(o);return!o[who]};
+/* المحاولة الأولى بالمفتاح المحفوظ. فإن لم يجده الآيفون، بحث في كل مفاتيح الموقع عن مفتاح هذا الشيخ. */
+async function bioGet(who){const r=bioOf(who),any=IOS&&r.v===2&&r.bad===1;
+  const c=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,...(any?{}:{allowCredentials:[{type:"public-key",id:unb64(r.id),transports:["internal"]}]}),userVerification:"required",timeout:60000}});
+  if(!(new Uint8Array(c.response.authenticatorData)[32]&4))throw new Error("uv");/* التأكد أن الهاتف تحقق من صاحبه */
+  const id=b64(c.rawId);if(id!==r.id){const u=c.response.userHandle;if(!u||!BIO_U[who]||b64(u)!==b64(BIO_U[who])){const e=new Error("other");e.other=1;throw e}const o=bioAll();o[who].id=id;bioSave(o)}
+  bioMark(who,true)}
+async function bioLogin(who){if(!bioOf(who))return false;
+  try{await bioGet(who);finishLogin(who);return true}
+  catch(e){const gone=!e.other&&bioMark(who,false);toast(e.other?"هذا المفتاح ليس لهذا الحساب. اختر غيره، أو ادخل بالرمز.":gone?"بصمة هذا الهاتف لم تعد تعمل. ادخل بالرمز، ثم فعّلها من جديد.":"لم تتم البصمة. ادخل بالرمز.");
+    if(LG.who===who&&!ROLE){render();setTimeout(()=>{const i=$("#pin1");i&&i.focus()},50)}return false}}
 async function bioEnable(who){const d=bioDoc(who);if(!d||!d.pin)return;
-  try{const nm=who==="_admin"?"المسؤول":full(d);
+  try{const nm=(who==="_admin"?"المسؤول":full(d))+(isTrial()?" (النسخة التجريبية)":" (سجل الحلقة)");
     const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"سجل الحلقة",id:location.hostname},
-      user:{id:crypto.getRandomValues(new Uint8Array(16)),name:nm,displayName:nm},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
-      authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},attestation:"none",timeout:60000}});
-    const o=bioAll();o[who]={id:b64(c.rawId),pin:d.pin};bioSave(o);hideBioOffer();toast("فُعّل الدخول بالبصمة على هذا الجهاز")}catch(_){toast("لم يتم التفعيل")}}
-function bioOff(who){const o=bioAll();delete o[who];bioSave(o);toast("أُلغي الدخول بالبصمة من هذا الجهاز");render()}
-function showBioOffer(who){if(!BIO_OK||bioOf(who))return;let no={};try{no=JSON.parse(localStorage.getItem(BIO_K()+":no")||"{}")}catch(_){}if(no[who])return;
-  let d=$("#biooffer");if(!d){d=document.createElement("div");d.id="biooffer";d.setAttribute("role","dialog");d.setAttribute("aria-label","الدخول بالبصمة");document.body.appendChild(d)}
-  d.innerHTML=`<p><b>الدخول بالبصمة؟</b><br>في المرات القادمة تدخل من هذا الجهاز بالبصمة أو بصمة الوجه بدل الرمز. يبقى الرمز متاحا دائما.</p>
-    <div><button data-a="bioon" data-s="${esc(who)}">تفعيل</button><button class="lite" data-a="biono" data-s="${esc(who)}">ليس الآن</button></div>`;d.style.display="block"}
+      user:{id:BIO_U[who]||crypto.getRandomValues(new Uint8Array(16)),name:nm,displayName:nm},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:IOS?"required":"discouraged",requireResidentKey:IOS},attestation:"none",timeout:60000}});
+    let pv="";try{const a=[...new Uint8Array(c.response.getAuthenticatorData()).slice(37,53)].map(x=>x.toString(16).padStart(2,"0")).join("");pv=BIO_P[a.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,"$1-$2-$3-$4-$5")]||""}catch(_){}
+    const o=bioAll();o[who]={id:b64(c.rawId),pin:d.pin,v:2,ok:0,bad:0,pv};bioSave(o);bioBox(who,"try");if(S.ready)render()}catch(_){toast("لم يتم التفعيل")}}
+/* تجربة البصمة وصاحبها داخل، فيُعرف الخلل الآن لا وقت الدرس */
+async function bioTest(who){if(!bioOf(who))return;try{await bioGet(who);hideBioOffer();toast("البصمة تعمل على هذا الهاتف")}
+  catch(e){if(!e.other)bioMark(who,false);bioBox(who,"bad")}render()}
+function bioOff(who){const o=bioAll();delete o[who];bioSave(o);hideBioOffer();toast("أُلغي الدخول بالبصمة من هذا الجهاز");render()}
+function bioBox(who,st){let d=$("#biooffer");if(!d){d=document.createElement("div");d.id="biooffer";d.setAttribute("role","dialog");d.setAttribute("aria-label","الدخول بالبصمة");document.body.appendChild(d)}
+  bioPrep(who);const r=bioOf(who),B=(a,t,c)=>`<button${c?' class="lite"':""} data-a="${a}" data-s="${esc(who)}">${t}</button>`;
+  d.innerHTML=st==="try"?`<p><b>جرّب البصمة الآن</b><br>${r&&r.pv?`حُفظ المفتاح في ${esc(r.pv)}. `:""}اضغط «جرّبها» لنتأكد أنها تعمل على هذا الهاتف.</p><div>${B("biotest","جرّبها")}${B("bioclose","لاحقا",1)}</div>`
+    :st==="bad"?`<p><b>لم تتم البصمة</b><br>${r?"إن ألغيتها أنت فجرّب مرة أخرى. ":""}${IOS?"وإن لم يجد الآيفون المفتاح، فافتح الإعدادات، ثم «عام»، ثم «التعبئة التلقائية وكلمات السر» (AutoFill &amp; Passwords)، وشغّل «كلمات السر» (Passwords)، ثم فعّل البصمة من جديد واحفظها فيها.":"تأكد أن فتح الشاشة بالبصمة مفعّل في إعدادات الهاتف."}</p><div>${r?B("biotest","جرّب مرة أخرى"):""}${B("bioon","فعّل من جديد",!!r)}${B("bioclose","إغلاق",1)}</div>`
+    :`<p><b>الدخول بالبصمة؟</b><br>في المرات القادمة تدخل من هذا الجهاز بالبصمة أو بصمة الوجه بدل الرمز. يبقى الرمز متاحا دائما.</p><div>${B("bioon","تفعيل")}${B("biono","ليس الآن",1)}</div>`;
+  d.style.display="block"}
+function showBioOffer(who){if(!BIO_OK||bioOf(who))return;let no={};try{no=JSON.parse(localStorage.getItem(BIO_K()+":no")||"{}")}catch(_){}if(no[who])return;bioBox(who,"ask")}
+/* بطاقة دائمة في صفحة الشيخ والمسؤول: التفعيل والتجربة والإلغاء في أي وقت */
+function bioCard(){if(!BIO_OK||!ROLE)return"";const who=ROLE.t==="admin"?"_admin":ROLE.id,d=bioDoc(who);if(!d||!d.pin)return"";bioPrep(who);const r=bioOf(who),s=esc(who);
+  return`<section class="qrcard"><b>الدخول بالبصمة</b><p>${!r?"ادخل من هذا الهاتف بالبصمة أو بصمة الوجه بدل الرمز.":r.ok?"تعمل على هذا الهاتف.":"مفعّلة، لكنها لم تنجح بعد على هذا الهاتف."}</p>${!r?`<button class="lite" data-a="bioon" data-s="${s}" style="width:100%">تفعيل البصمة</button>`:`<div class="row2">${r.ok?"":`<button data-a="biotest" data-s="${s}">جرّبها الآن</button>`}<button class="lite" data-a="biooff" data-s="${s}">إلغاء البصمة</button></div>`}</section>`}
 function hideBioOffer(){const d=$("#biooffer");if(d)d.style.display="none"}
 
 function vLogin(){
@@ -992,7 +1012,7 @@ function vLogin(){
       ${Pp.length?`<p class="lgh">مشايخ الشعر</p><div class="opt">${Pp.map(x=>B(x)).join("")}</div>`:""}
       <div class="opt" style="margin-top:16px"><button class="adm" data-a="lgwho" data-s="_admin">المسؤول (كل الصلاحيات)</button></div>`})()}</div>`;
   const isA=LG.who==="_admin",doc=isA?S.admin:S.sheikhs.find(x=>x.id===LG.who),nm=isA?"المسؤول":full(doc||{});
-  const has=!!(doc&&doc.pin),bio=has&&bioOf(LG.who);
+  const has=!!(doc&&doc.pin),bio=has&&bioOf(LG.who);bioPrep(LG.who);
   return`<div class="login card"><button class="txt" data-a="lgback">رجوع</button><h2 style="font-size:22px;margin:6px 0">${esc(nm)}</h2>
     <p class="note" style="margin-top:0">${has?"أدخل رمز الدخول المكوّن من أربعة أرقام.":"أول دخول: اختر رمزا من أربعة أرقام لحسابك، وتذكّره."}</p>
     <label class="f" for="pin1" style="font-size:16px;color:var(--ink)">${has?"رمز الدخول":"الرمز الجديد (أربعة أرقام)"}</label>
@@ -1116,7 +1136,7 @@ function vMine(){
       ${se&&!dn&&!ab?`<span class="alloc" data-alloc>&nbsp;</span>`:""}</div></div>
       <div class="acts"${OPEN?"":" hidden"}>${dn?`<button class="lite" data-a="read" data-s="${esc(st.id)}">تعديل القراءة</button>${P?`<button class="lite" data-a="nextset" data-s="${esc(st.id)}">${pq?"تعديل المطلوب":"المطلوب القادم"}</button>`:""}`:ab?`<button class="lite" data-a="mabs" data-s="${esc(st.id)}">حاضر</button>`:`<button data-a="read" data-s="${esc(st.id)}">ابدأ القراءة</button><button class="lite" data-a="mabs" data-s="${esc(st.id)}" style="flex:0 0 auto">غائب</button>`}</div></div>`}).join("");
   if(!me())h+=`<p class="credit">نص المصحف وخطه: مجمع الملك فهد لطباعة المصحف الشريف (حفص، الإصدار 18)، والنص مقابَل على نص تنزيل (tanzil.net) حرفا وحركة. وبدايات صفحات مصحف المدينة من حزمة quran-meta، برخصة MIT. ورمز QR بمكتبات qrcode-generator وfflate (MIT) وjsQR (Apache 2.0). نصوص تحفة الأطفال والمقدمة الجزرية والشاطبية مشكولة ومقابلة على المطبوع (طبعة د. أيمن سويد للشاطبية) من مشروع hifz-al-mutun، برخصة Apache 2.0. ونصا الدرة المضية وطيبة النشر مؤقتان غير مشكولين، من المكتبة الشاملة عبر مشروع OpenITI.</p>`;
-  h+=pushCard();if(!QO)h+=qrCard();
+  h+=pushCard()+bioCard();if(!QO)h+=qrCard();
   return h}
 let mineTimer=null,lastOpen=null;
 setInterval(()=>{if(!ROLE||ROLE.t==="admin")return;const o=editOpen();if(lastOpen!==null&&o!==lastOpen&&view()==="mine"&&!$("#mus:not([hidden])"))render();lastOpen=o},20000);
@@ -1940,7 +1960,9 @@ document.addEventListener("click",e=>{
   if(a==="lgwho"){LG.who=b.dataset.s;try{if(LG.who!=="_admin")localStorage.setItem("halaqa-lastwho",LG.who)}catch(_){}render();
     if((bioOf(LG.who)||{}).ok)bioLogin(LG.who);/* يُطلب أثناء الضغطة نفسها لأن الهاتف يشترط ذلك */else setTimeout(()=>{const i=$("#pin1");i&&i.focus()},50)}
   else if(a==="biogo")bioLogin(LG.who);
-  else if(a==="biooff")bioOff(LG.who);
+  else if(a==="biooff")bioOff(b.dataset.s||LG.who);
+  else if(a==="biotest")bioTest(b.dataset.s);
+  else if(a==="bioclose")hideBioOffer();
   else if(a==="bioon")bioEnable(b.dataset.s);
   else if(a==="biono"){try{const k=BIO_K()+":no",o=JSON.parse(localStorage.getItem(k)||"{}");o[b.dataset.s]=1;localStorage.setItem(k,JSON.stringify(o))}catch(_){}hideBioOffer()}
   else if(a==="lgback"){LG.who="";render()}

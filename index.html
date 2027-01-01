@@ -960,10 +960,13 @@ function bioOf(who){const r=bioAll()[who],d=bioDoc(who);if(!r||!d||!d.pin)return
 let BIO_OK=false;try{window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v=>{BIO_OK=!!v}).catch(()=>{})}catch(_){}
 function finishLogin(who){const isA=who==="_admin";setRole(isA?{t:"admin"}:{t:"sheikh",id:who});LG.who="";
   if(!isA){location.hash="mine";loadQuran().catch(()=>{})}else if(location.hash==="#mine")location.hash="today";render();toast("أهلا وسهلا")}
+/* لا سبيل إلى معرفة هل المفتاح ما زال على الهاتف إلا بطلبه، وطلبُ المفقود يُظهر نافذة «Scan QR Code» المربكة.
+   لذلك تُطلب البصمة تلقائيا فقط إن نجحت آخر مرة على هذا الجهاز، وإلا فبزرها. وبعد فشلين متتاليين يُنسى المفتاح ويُعرض التفعيل من جديد بعد الدخول بالرمز. */
+const bioMark=(who,ok)=>{const o=bioAll(),r=o[who];if(!r)return;if(ok){r.ok=1;r.bad=0}else{r.ok=0;r.bad=(r.bad||0)+1;if(r.bad>=2)delete o[who]}bioSave(o);return!o[who]};
 async function bioLogin(who){const r=bioOf(who);if(!r)return false;
-  try{const c=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:"public-key",id:unb64(r.id),transports:["internal","hybrid"]}],userVerification:"required",timeout:60000}});
+  try{const c=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:"public-key",id:unb64(r.id),transports:["internal"]}],userVerification:"required",timeout:60000}});
     const f=new Uint8Array(c.response.authenticatorData)[32];if(!(f&4)){toast("لم يتم التحقق، ادخل بالرمز");return false}/* التأكد أن الهاتف تحقق من صاحبه */
-    finishLogin(who);return true}catch(_){toast("لم تتم البصمة، يمكنك الدخول بالرمز");return false}}
+    bioMark(who,true);finishLogin(who);return true}catch(_){const gone=bioMark(who,false);toast(gone?"بصمة هذا الهاتف لم تعد تعمل. ادخل بالرمز، ثم فعّلها من جديد.":"لم تتم البصمة. ادخل بالرمز.");if(LG.who===who&&!ROLE){render();setTimeout(()=>{const i=$("#pin1");i&&i.focus()},50)}return false}}
 async function bioEnable(who){const d=bioDoc(who);if(!d||!d.pin)return;
   try{const nm=who==="_admin"?"المسؤول":full(d);
     const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"سجل الحلقة",id:location.hostname},
@@ -1935,7 +1938,7 @@ document.addEventListener("click",e=>{
   if(!S.ready)return;
   if(a==="pushon"){pushOn();return}if(a==="pushoff"){pushOff();return}if(a==="qrsend"){qrSend();return}if(a==="qrrecv"){qrRecv();return}if(a==="qrx"){qrClose();return}
   if(a==="lgwho"){LG.who=b.dataset.s;try{if(LG.who!=="_admin")localStorage.setItem("halaqa-lastwho",LG.who)}catch(_){}render();
-    if(bioOf(LG.who))bioLogin(LG.who);/* يُطلب أثناء الضغطة نفسها لأن الهاتف يشترط ذلك */else setTimeout(()=>{const i=$("#pin1");i&&i.focus()},50)}
+    if((bioOf(LG.who)||{}).ok)bioLogin(LG.who);/* يُطلب أثناء الضغطة نفسها لأن الهاتف يشترط ذلك */else setTimeout(()=>{const i=$("#pin1");i&&i.focus()},50)}
   else if(a==="biogo")bioLogin(LG.who);
   else if(a==="biooff")bioOff(LG.who);
   else if(a==="bioon")bioEnable(b.dataset.s);
